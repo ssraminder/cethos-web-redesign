@@ -265,3 +265,7 @@ If a decision is later reversed or refined, mark the old one **superseded** rath
 - `images.unsplash.com` added to `next.config.js` `images.remotePatterns` so blog `featured_image` can be an Unsplash URL (free Unsplash License, no attribution required; credit given in alt/caption anyway).
 - Why: the cloud workspace cannot download images or deploy upload helpers, and Unsplash asks API users to hotlink. Supabase `blog-post-images` bucket remains the default for uploaded images.
 - First use: LV guide drafts "Clinician review in linguistic validation" and "Back translation vs dual forward translation" (saved as drafts, awaiting Raminder's approval).
+
+## 2026-12-08 — Blog pages get self-referencing canonicals
+- Found live: every blog post (and /blog, category pages) inherited the [locale] layout canonical = https://www.cethos.com/ (home page). Fixed by setting `alternates.canonical` per post (post.canonical_url, else https://www.cethos.com/blog/<slug>), on /blog and on category pages.
+- First LV guide posts published 8 Dec: /blog/clinician-review-linguistic-validation and /blog/back-translation-vs-dual-forward-translation.
