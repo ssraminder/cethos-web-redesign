@@ -10,10 +10,10 @@ export function OrganizationJsonLd() {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    '@id': 'https://cethos.com/#organization',
+    '@id': 'https://www.cethos.com/#organization',
     name: 'Cethos Solutions Inc.',
     legalName: 'Cethos Solutions Inc.',
-    url: 'https://cethos.com',
+    url: 'https://www.cethos.com',
     logo: {
       '@type': 'ImageObject',
       url: 'https://lmzoyezvsjgsxveoakdr.supabase.co/storage/v1/object/public/web-assets/final_logo_light_bg_cethosAsset%201.svg',
@@ -111,12 +111,12 @@ export function WebSiteJsonLd() {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    '@id': 'https://cethos.com/#website',
+    '@id': 'https://www.cethos.com/#website',
     name: 'Cethos Solutions Inc.',
-    url: 'https://cethos.com',
+    url: 'https://www.cethos.com',
     description: 'Professional translation services in 200+ languages with precision and speed.',
     publisher: {
-      '@id': 'https://cethos.com/#organization',
+      '@id': 'https://www.cethos.com/#organization',
     },
   }
 

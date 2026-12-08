@@ -97,7 +97,7 @@ export default function LocationPageTemplate({
     "@type": "LocalBusiness",
     "name": `Cethos Translation Services - ${city}`,
     "description": `${city} translation services - Certified IRCC translation for immigration, birth certificates, marriage certificates`,
-    "url": `https://cethos.com/locations/${city.toLowerCase()}`,
+    "url": `https://www.cethos.com/locations/${city.toLowerCase()}`,
     "telephone": "(587) 600-0786",
     "email": "info@cethos.com",
     "priceRange": "$$",

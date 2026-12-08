@@ -5,12 +5,12 @@ export const metadata: Metadata = {
   title: 'Marriage Certificate Translation Canada | IRCC Certified',
   description: 'Certified marriage certificate translation for IRCC spousal sponsorship. Same-day service available. Divorce decrees included. 100% acceptance guarantee. (587) 600-0786.',
   alternates: {
-    canonical: 'https://cethos.com/services/certified/marriage-certificate-translation',
+    canonical: 'https://www.cethos.com/services/certified/marriage-certificate-translation',
   },
   openGraph: {
     title: 'Marriage Certificate Translation Canada | IRCC Certified',
     description: 'Certified marriage certificate translation for IRCC spousal sponsorship. Same-day service.',
-    url: 'https://cethos.com/services/certified/marriage-certificate-translation',
+    url: 'https://www.cethos.com/services/certified/marriage-certificate-translation',
     siteName: 'Cethos Solutions Inc.',
     type: 'website',
   },

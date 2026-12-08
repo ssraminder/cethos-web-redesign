@@ -6,13 +6,13 @@ export const metadata: Metadata = {
   description:
     'Certified legal translation services for contracts, court documents, patents, immigration documents, and regulatory filings. Precise, confidential, and certified.',
   alternates: {
-    canonical: 'https://cethos.com/services/legal',
+    canonical: 'https://www.cethos.com/services/legal',
   },
   openGraph: {
     title: 'Legal Translation Services | Cethos Solutions Inc.',
     description:
       'Certified legal translation services for contracts, court documents, patents, immigration documents, and regulatory filings. Precise, confidential, and certified.',
-    url: 'https://cethos.com/services/legal',
+    url: 'https://www.cethos.com/services/legal',
     siteName: 'Cethos Solutions Inc.',
     locale: 'en_CA',
     type: 'website',

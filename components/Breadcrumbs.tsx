@@ -67,7 +67,7 @@ export function Breadcrumbs({ items, className = '' }: BreadcrumbsProps) {
 
 export function BreadcrumbJsonLd({ items, locale = 'en' }: { items: BreadcrumbItem[]; locale?: string }) {
   const homeLabel = locale === 'fr' ? 'Accueil' : 'Home'
-  const homeUrl = locale === 'fr' ? 'https://cethos.com/fr/' : 'https://cethos.com/'
+  const homeUrl = locale === 'fr' ? 'https://www.cethos.com/fr/' : 'https://www.cethos.com/'
   const allItems = [{ name: homeLabel, url: homeUrl }, ...items]
 
   const jsonLd = {
@@ -77,7 +77,7 @@ export function BreadcrumbJsonLd({ items, locale = 'en' }: { items: BreadcrumbIt
       '@type': 'ListItem',
       position: index + 1,
       name: item.name,
-      item: item.url.startsWith('http') ? item.url : `https://cethos.com${item.url}`,
+      item: item.url.startsWith('http') ? item.url : `https://www.cethos.com${item.url}`,
     })),
   }
 

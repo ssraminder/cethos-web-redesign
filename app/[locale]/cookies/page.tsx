@@ -6,12 +6,12 @@ export const metadata: Metadata = {
   description: 'Learn about how Cethos Solutions Inc. uses cookies and similar tracking technologies on our website.',
   keywords: ['cookie policy', 'cookies', 'tracking', 'privacy', 'website cookies'],
   alternates: {
-    canonical: 'https://cethos.com/cookies',
+    canonical: 'https://www.cethos.com/cookies',
   },
   openGraph: {
     title: 'Cookie Policy',
     description: 'Learn about how Cethos Solutions Inc. uses cookies and similar tracking technologies on our website.',
-    url: 'https://cethos.com/cookies',
+    url: 'https://www.cethos.com/cookies',
     siteName: 'Cethos Solutions Inc.',
     type: 'website',
   },

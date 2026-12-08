@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: 'Certified Translator Calgary | Translation & Interpretation',
   description: 'Certified translator in Calgary — IRCC-accepted translation & interpretation services. Birth certificates, marriage certificates, immigration documents. 146 five-star reviews. Same-day available. From $55.',
   alternates: {
-    canonical: 'https://cethos.com/locations/calgary'
+    canonical: 'https://www.cethos.com/locations/calgary'
   }
 };
 

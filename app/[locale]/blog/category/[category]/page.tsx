@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title: `${category.name} | Cethos Blog`,
       description: category.description || `Articles about ${category.name}`,
-      url: `https://cethos.com/blog/category/${category.slug}`,
+      url: `https://www.cethos.com/blog/category/${category.slug}`,
     },
   };
 }

@@ -9,12 +9,12 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Clinical Trial Translation Services',
     description: 'GCP-compliant clinical trial document translation for global studies across 150+ languages.',
-    url: 'https://cethos.com/services/lifesciences/clinical-trials',
+    url: 'https://www.cethos.com/services/lifesciences/clinical-trials',
     siteName: 'Cethos Solutions Inc.',
     type: 'website',
   },
   alternates: {
-    canonical: 'https://cethos.com/services/lifesciences/clinical-trials',
+    canonical: 'https://www.cethos.com/services/lifesciences/clinical-trials',
   },
 }
 
@@ -25,7 +25,7 @@ const structuredData = {
   "provider": {
     "@type": "Organization",
     "name": "Cethos Solutions Inc.",
-    "url": "https://cethos.com"
+    "url": "https://www.cethos.com"
   },
   "description": "GCP-compliant translation of clinical trial documentation including protocols, informed consent forms, and patient-facing materials.",
   "areaServed": "Worldwide",
@@ -36,10 +36,10 @@ const breadcrumbData = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   "itemListElement": [
-    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://cethos.com" },
-    { "@type": "ListItem", "position": 2, "name": "Services", "item": "https://cethos.com/services" },
-    { "@type": "ListItem", "position": 3, "name": "Life Sciences", "item": "https://cethos.com/services/lifesciences" },
-    { "@type": "ListItem", "position": 4, "name": "Clinical Trials", "item": "https://cethos.com/services/lifesciences/clinical-trials" }
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.cethos.com" },
+    { "@type": "ListItem", "position": 2, "name": "Services", "item": "https://www.cethos.com/services" },
+    { "@type": "ListItem", "position": 3, "name": "Life Sciences", "item": "https://www.cethos.com/services/lifesciences" },
+    { "@type": "ListItem", "position": 4, "name": "Clinical Trials", "item": "https://www.cethos.com/services/lifesciences/clinical-trials" }
   ]
 }
 

@@ -8,12 +8,12 @@ export const metadata: Metadata = {
   description: 'FDA, EMA & PMDA compliant pharmaceutical translation. Clinical trials, IFUs, SPCs, PILs, regulatory submissions. GCP-trained linguists. 50+ pharma clients worldwide.',
   keywords: ['pharmaceutical translation', 'clinical trial translation', 'FDA translation', 'regulatory translation', 'medical translation', 'pharma localization'],
   alternates: {
-    canonical: 'https://cethos.com/industries/pharmaceutical',
+    canonical: 'https://www.cethos.com/industries/pharmaceutical',
   },
   openGraph: {
     title: 'Pharmaceutical Translation Services',
     description: 'FDA, EMA & PMDA compliant pharmaceutical translation services for global clinical trials and regulatory submissions.',
-    url: 'https://cethos.com/industries/pharmaceutical',
+    url: 'https://www.cethos.com/industries/pharmaceutical',
   },
 }
 
@@ -51,7 +51,7 @@ export default function PharmaceuticalPage() {
       <ServiceJsonLd
         name="Pharmaceutical Translation Services"
         description="FDA, EMA & PMDA compliant pharmaceutical translation for clinical trials and regulatory submissions."
-        url="https://cethos.com/industries/pharmaceutical"
+        url="https://www.cethos.com/industries/pharmaceutical"
       />
       <FAQJsonLd faqs={faqs} />
       <BreadcrumbJsonLd items={breadcrumbItems} />

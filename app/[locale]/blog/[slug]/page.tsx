@@ -72,19 +72,19 @@ export default async function BlogPostPage({
     author: {
       '@type': 'Person',
       name: post.author?.name || 'Cethos Solutions',
-      url: post.author?.slug ? `https://cethos.com/blog/author/${post.author.slug}` : 'https://cethos.com/about',
+      url: post.author?.slug ? `https://www.cethos.com/blog/author/${post.author.slug}` : 'https://www.cethos.com/about',
     },
     publisher: {
       '@type': 'Organization',
       name: 'Cethos Solutions Inc.',
       logo: {
         '@type': 'ImageObject',
-        url: 'https://cethos.com/images/logo.svg',
+        url: 'https://www.cethos.com/images/logo.svg',
       },
     },
     mainEntityOfPage: {
       '@type': 'WebPage',
-      '@id': `https://cethos.com/blog/${post.slug}`,
+      '@id': `https://www.cethos.com/blog/${post.slug}`,
     },
     wordCount: post.content ? post.content.split(/\s+/).length : undefined,
     articleSection: post.category?.name || undefined,

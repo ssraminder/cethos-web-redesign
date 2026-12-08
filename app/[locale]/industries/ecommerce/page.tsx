@@ -7,12 +7,12 @@ export const metadata: Metadata = {
   description: 'E-commerce translation for product listings, descriptions, customer service & marketing. Amazon, Shopify, Magento integration. Multilingual SEO included.',
   keywords: ['ecommerce translation', 'product listing translation', 'amazon translation', 'shopify localization', 'ecommerce localization', 'multilingual ecommerce'],
   alternates: {
-    canonical: 'https://cethos.com/industries/ecommerce',
+    canonical: 'https://www.cethos.com/industries/ecommerce',
   },
   openGraph: {
     title: 'E-commerce Translation & Localization',
     description: 'E-commerce translation for product listings, customer service, and marketing with multilingual SEO.',
-    url: 'https://cethos.com/industries/ecommerce',
+    url: 'https://www.cethos.com/industries/ecommerce',
   },
 }
 
@@ -45,7 +45,7 @@ export default function EcommercePage() {
       <ServiceJsonLd
         name="E-commerce Translation & Localization Services"
         description="E-commerce translation for product listings, customer service, and marketing with multilingual SEO."
-        url="https://cethos.com/industries/ecommerce"
+        url="https://www.cethos.com/industries/ecommerce"
       />
       <FAQJsonLd faqs={faqs} />
       <EcommercePageContent />

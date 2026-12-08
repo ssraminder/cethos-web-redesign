@@ -9,11 +9,11 @@ import { getTranslations } from 'next-intl/server'
 export const metadata: Metadata = {
   title: { absolute: "Cethos | Certified Translation & Life Sciences" },
   description: 'ISO 17100:2015 certified translation services. Certified translator & life sciences translation with a rigorous multi-step quality process. Enterprise solutions across Canada, Dubai & India.',
-  alternates: { canonical: 'https://cethos.com' },
+  alternates: { canonical: 'https://www.cethos.com' },
   openGraph: {
     title: "Cethos | Certified Translation & Life Sciences",
     description: 'ISO 17100:2015 certified translation services. Certified translator & life sciences translation with a rigorous multi-step quality process. Enterprise solutions across Canada, Dubai & India.',
-    url: 'https://cethos.com',
+    url: 'https://www.cethos.com',
     siteName: 'Cethos Solutions Inc.',
     type: 'website',
   },

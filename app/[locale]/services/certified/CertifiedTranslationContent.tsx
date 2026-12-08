@@ -207,7 +207,7 @@ export default function CertifiedTranslationContent() {
       <ServiceJsonLd
         name={tHero('jsonld_name')}
         description={tHero('jsonld_desc')}
-        url="https://cethos.com/services/certified"
+        url="https://www.cethos.com/services/certified"
       />
       <FAQJsonLd faqs={faqs} />
       <BreadcrumbJsonLd items={breadcrumbItems} />

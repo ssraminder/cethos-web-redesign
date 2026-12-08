@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: 'Edmonton Translation Services | Certified IRCC Translation',
   description: 'Certified translation services in Edmonton. IRCC accepted for immigration, PR & citizenship. Birth certificate & marriage certificate translation. 139 five-star reviews. From $55.',
   alternates: {
-    canonical: 'https://cethos.com/locations/edmonton'
+    canonical: 'https://www.cethos.com/locations/edmonton'
   }
 };
 

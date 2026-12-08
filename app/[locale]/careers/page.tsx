@@ -6,12 +6,12 @@ export const metadata: Metadata = {
   description: 'Join our global team of language professionals. Explore career opportunities at Cethos Solutions Inc. in translation, project management, quality assurance, and more.',
   keywords: ['translation careers', 'language jobs', 'translator positions', 'localization careers', 'remote translation jobs'],
   alternates: {
-    canonical: 'https://cethos.com/careers',
+    canonical: 'https://www.cethos.com/careers',
   },
   openGraph: {
     title: 'Careers',
     description: 'Join our global team of language professionals. Explore career opportunities at Cethos Solutions Inc.',
-    url: 'https://cethos.com/careers',
+    url: 'https://www.cethos.com/careers',
     siteName: 'Cethos Solutions Inc.',
     type: 'website',
   },

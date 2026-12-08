@@ -8,12 +8,12 @@ export const metadata: Metadata = {
   description: 'Contact Cethos Solutions for professional translation services. Offices in Canada, Dubai, and India. Call (587) 600-0786 or email info@cethos.com.',
   keywords: ['contact cethos', 'translation services contact', 'language services', 'translation company Canada', 'get quote'],
   alternates: {
-    canonical: 'https://cethos.com/contact',
+    canonical: 'https://www.cethos.com/contact',
   },
   openGraph: {
     title: 'Contact Us | Cethos Solutions Inc.',
     description: 'Contact Cethos Solutions Inc. for translation services. Offices in Canada, Dubai, and India.',
-    url: 'https://cethos.com/contact',
+    url: 'https://www.cethos.com/contact',
     siteName: 'Cethos Solutions Inc.',
     type: 'website',
   },
@@ -26,7 +26,7 @@ export default function ContactPage() {
       <LocalBusinessJsonLd location="dubai" />
       <LocalBusinessJsonLd location="india" />
       <BreadcrumbJsonLd items={[
-        { name: 'Contact', url: 'https://cethos.com/contact' },
+        { name: 'Contact', url: 'https://www.cethos.com/contact' },
       ]} />
       <ContactPageContent />
     </>

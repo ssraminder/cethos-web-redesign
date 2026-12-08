@@ -16,13 +16,13 @@ export const metadata: Metadata = {
     "Alberta registry approved translation",
   ],
   alternates: {
-    canonical: 'https://cethos.com/services/certified/drivers-license-translation/alberta-registries',
+    canonical: 'https://www.cethos.com/services/certified/drivers-license-translation/alberta-registries',
   },
   openGraph: {
     title: "Driver's License Translation for Alberta Registries | Calgary, Lethbridge & Edmonton",
     description:
       "Certified translations accepted by Alberta Registries. Trusted partners across Calgary, Lethbridge, and Edmonton. Same-day available.",
-    url: 'https://cethos.com/services/certified/drivers-license-translation/alberta-registries',
+    url: 'https://www.cethos.com/services/certified/drivers-license-translation/alberta-registries',
     siteName: 'Cethos Solutions Inc.',
     type: 'website',
   },

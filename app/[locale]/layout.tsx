@@ -31,7 +31,7 @@ export async function generateMetadata({
   const ogImageUrl = await getSettingServer('default_og_image') || DEFAULT_OG_IMAGE_FALLBACK
 
   const isDefault = locale === 'en'
-  const baseUrl = 'https://cethos.com'
+  const baseUrl = 'https://www.cethos.com'
 
   return {
     title: {

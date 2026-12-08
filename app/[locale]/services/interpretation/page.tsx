@@ -28,17 +28,17 @@ export const metadata: Metadata = {
     'on-site interpreters',
   ],
   alternates: {
-    canonical: 'https://cethos.com/services/interpretation',
+    canonical: 'https://www.cethos.com/services/interpretation',
   },
   openGraph: {
     title: 'Interpretation Services Across Canada | In-Person, Phone & Video',
     description: 'Professional interpretation services across Canada. On-site, OPI, and VRI in 200+ languages. 24/7 availability with certified interpreters.',
-    url: 'https://cethos.com/services/interpretation',
+    url: 'https://www.cethos.com/services/interpretation',
     siteName: 'Cethos Solutions Inc.',
     type: 'website',
     images: [
       {
-        url: 'https://cethos.com/og-interpretation-services.jpg',
+        url: 'https://www.cethos.com/og-interpretation-services.jpg',
         width: 1200,
         height: 630,
         alt: 'Cethos Interpretation Services',
@@ -72,8 +72,8 @@ const jsonLd = {
   provider: {
     '@type': 'Organization',
     name: 'Cethos Solutions Inc.',
-    url: 'https://cethos.com',
-    logo: 'https://cethos.com/logo.svg',
+    url: 'https://www.cethos.com',
+    logo: 'https://www.cethos.com/logo.svg',
     address: {
       '@type': 'PostalAddress',
       streetAddress: '421 7 Avenue SW, Floor 30',
@@ -143,7 +143,7 @@ const jsonLd = {
       },
     ],
   },
-  url: 'https://cethos.com/services/interpretation',
+  url: 'https://www.cethos.com/services/interpretation',
 }
 
 export default function InterpretationPage() {

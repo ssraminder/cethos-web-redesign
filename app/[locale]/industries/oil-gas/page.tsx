@@ -7,13 +7,13 @@ export const metadata: Metadata = {
   description: 'Specialized oil & gas translation: drilling, pipelines, LNG, refining, HSE documentation, and regulatory filings in 200+ languages. Calgary-based energy translation experts.',
   keywords: ['oil and gas translation', 'oilfield translation', 'petroleum translation', 'LNG translation', 'pipeline translation', 'HSE translation', 'drilling documentation translation', 'energy translation Calgary'],
   alternates: {
-    canonical: 'https://cethos.com/industries/oil-gas',
+    canonical: 'https://www.cethos.com/industries/oil-gas',
   },
   openGraph: {
     title: 'Oil & Gas Translation Services | Cethos Solutions',
     description: 'Technical, HSE, and regulatory translation for upstream, midstream, and downstream oil & gas operations worldwide. Headquartered in Calgary.',
     type: 'website',
-    url: 'https://cethos.com/industries/oil-gas',
+    url: 'https://www.cethos.com/industries/oil-gas',
   },
 }
 
@@ -40,7 +40,7 @@ export default function OilGasPage() {
             "provider": {
               "@type": "Organization",
               "name": "Cethos Solutions Inc.",
-              "url": "https://cethos.com",
+              "url": "https://www.cethos.com",
               "address": {
                 "@type": "PostalAddress",
                 "streetAddress": "421 7 Avenue SW, Floor 30",

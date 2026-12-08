@@ -6,12 +6,12 @@ export const metadata: Metadata = {
   description: 'Life sciences, certified, website, software, and legal translation services in 200+ languages. Rigorous multi-step quality process. Same-day available.',
   keywords: ['translation services', 'localization services', 'life sciences translation', 'linguistic validation', 'certified translation', 'software localization', 'interpretation services', 'transcription services'],
   alternates: {
-    canonical: 'https://cethos.com/services',
+    canonical: 'https://www.cethos.com/services',
   },
   openGraph: {
     title: 'Professional Translation Services | Cethos Solutions',
     description: 'From life sciences to website localization, we deliver accurate translations in 200+ languages.',
-    url: 'https://cethos.com/services',
+    url: 'https://www.cethos.com/services',
     siteName: 'Cethos Solutions Inc.',
     type: 'website',
   },

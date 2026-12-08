@@ -8,12 +8,12 @@ export function LandingLocalBusinessJsonLd({ areaServed = ['Canada'] }: LandingL
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
-    '@id': 'https://cethos.com/#localbusiness',
+    '@id': 'https://www.cethos.com/#localbusiness',
     name: 'Cethos Solutions Inc.',
     image: 'https://lmzoyezvsjgsxveoakdr.supabase.co/storage/v1/object/public/web-assets/final_logo_light_bg_cethosAsset%201.svg',
     telephone: '+1-587-600-0786',
     email: 'info@cethos.com',
-    url: 'https://cethos.com',
+    url: 'https://www.cethos.com',
     address: {
       '@type': 'PostalAddress',
       streetAddress: '421 7 Avenue SW, Floor 30',

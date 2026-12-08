@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Translation Blog | Cethos Solutions Inc.',
     description: 'Expert insights on translation, localization, and global communication.',
-    url: 'https://cethos.com/blog',
+    url: 'https://www.cethos.com/blog',
     type: 'website',
   },
 };

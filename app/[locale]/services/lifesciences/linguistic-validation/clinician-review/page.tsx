@@ -9,12 +9,12 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Clinician Review in Linguistic Validation',
     description: 'ISPOR- and PROMIS/FACIT-guided clinician review by qualified in-country physicians for clinical outcome assessment translations.',
-    url: 'https://cethos.com/services/lifesciences/linguistic-validation/clinician-review',
+    url: 'https://www.cethos.com/services/lifesciences/linguistic-validation/clinician-review',
     siteName: 'Cethos Solutions Inc.',
     type: 'website',
   },
   alternates: {
-    canonical: 'https://cethos.com/services/lifesciences/linguistic-validation/clinician-review',
+    canonical: 'https://www.cethos.com/services/lifesciences/linguistic-validation/clinician-review',
   },
 }
 
@@ -25,7 +25,7 @@ const structuredData = {
   "provider": {
     "@type": "Organization",
     "name": "Cethos Solutions Inc.",
-    "url": "https://cethos.com"
+    "url": "https://www.cethos.com"
   },
   "description": "In-country clinician review within ISPOR- and PROMIS/FACIT-guided linguistic validation, confirming medical terminology accuracy and conceptual equivalence of clinical outcome assessment translations.",
   "areaServed": "Worldwide",
@@ -33,7 +33,7 @@ const structuredData = {
   "isPartOf": {
     "@type": "Service",
     "name": "Linguistic Validation Services",
-    "url": "https://cethos.com/services/lifesciences/linguistic-validation"
+    "url": "https://www.cethos.com/services/lifesciences/linguistic-validation"
   }
 }
 
@@ -41,11 +41,11 @@ const breadcrumbData = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   "itemListElement": [
-    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://cethos.com" },
-    { "@type": "ListItem", "position": 2, "name": "Services", "item": "https://cethos.com/services" },
-    { "@type": "ListItem", "position": 3, "name": "Life Sciences", "item": "https://cethos.com/services/lifesciences" },
-    { "@type": "ListItem", "position": 4, "name": "Linguistic Validation", "item": "https://cethos.com/services/lifesciences/linguistic-validation" },
-    { "@type": "ListItem", "position": 5, "name": "Clinician Review", "item": "https://cethos.com/services/lifesciences/linguistic-validation/clinician-review" }
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.cethos.com" },
+    { "@type": "ListItem", "position": 2, "name": "Services", "item": "https://www.cethos.com/services" },
+    { "@type": "ListItem", "position": 3, "name": "Life Sciences", "item": "https://www.cethos.com/services/lifesciences" },
+    { "@type": "ListItem", "position": 4, "name": "Linguistic Validation", "item": "https://www.cethos.com/services/lifesciences/linguistic-validation" },
+    { "@type": "ListItem", "position": 5, "name": "Clinician Review", "item": "https://www.cethos.com/services/lifesciences/linguistic-validation/clinician-review" }
   ]
 }
 

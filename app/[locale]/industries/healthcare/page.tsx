@@ -7,12 +7,12 @@ export const metadata: Metadata = {
   description: 'Expert healthcare translation for patient materials, medical records, telehealth & clinical content. HIPAA compliant. Culturally sensitive. 100+ languages.',
   keywords: ['healthcare translation', 'medical translation', 'patient material translation', 'HIPAA translation', 'telehealth localization', 'medical record translation'],
   alternates: {
-    canonical: 'https://cethos.com/industries/healthcare',
+    canonical: 'https://www.cethos.com/industries/healthcare',
   },
   openGraph: {
     title: 'Healthcare Translation Services',
     description: 'Expert healthcare translation for patient materials, medical records, and telehealth platforms.',
-    url: 'https://cethos.com/industries/healthcare',
+    url: 'https://www.cethos.com/industries/healthcare',
   },
 }
 
@@ -45,7 +45,7 @@ export default function HealthcarePage() {
       <ServiceJsonLd
         name="Healthcare Translation Services"
         description="Expert healthcare translation for patient materials, medical records, and telehealth platforms."
-        url="https://cethos.com/industries/healthcare"
+        url="https://www.cethos.com/industries/healthcare"
       />
       <FAQJsonLd faqs={faqs} />
       <HealthcarePageContent />

@@ -9,12 +9,12 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Cognitive Debriefing Services',
     description: 'ISPOR-aligned cognitive debriefing in 200+ languages, with participants from our 5,000+ member research panel.',
-    url: 'https://cethos.com/services/lifesciences/cognitive-debriefing',
+    url: 'https://www.cethos.com/services/lifesciences/cognitive-debriefing',
     siteName: 'Cethos Solutions Inc.',
     type: 'website',
   },
   alternates: {
-    canonical: 'https://cethos.com/services/lifesciences/cognitive-debriefing',
+    canonical: 'https://www.cethos.com/services/lifesciences/cognitive-debriefing',
   },
 }
 
@@ -25,7 +25,7 @@ const structuredData = {
   "provider": {
     "@type": "Organization",
     "name": "Cethos Solutions Inc.",
-    "url": "https://cethos.com"
+    "url": "https://www.cethos.com"
   },
   "description": "ISPOR-compliant cognitive debriefing services for linguistic validation of clinical outcome assessments.",
   "areaServed": "Worldwide",
@@ -36,10 +36,10 @@ const breadcrumbData = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   "itemListElement": [
-    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://cethos.com" },
-    { "@type": "ListItem", "position": 2, "name": "Services", "item": "https://cethos.com/services" },
-    { "@type": "ListItem", "position": 3, "name": "Life Sciences", "item": "https://cethos.com/services/lifesciences" },
-    { "@type": "ListItem", "position": 4, "name": "Cognitive Debriefing", "item": "https://cethos.com/services/lifesciences/cognitive-debriefing" }
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.cethos.com" },
+    { "@type": "ListItem", "position": 2, "name": "Services", "item": "https://www.cethos.com/services" },
+    { "@type": "ListItem", "position": 3, "name": "Life Sciences", "item": "https://www.cethos.com/services/lifesciences" },
+    { "@type": "ListItem", "position": 4, "name": "Cognitive Debriefing", "item": "https://www.cethos.com/services/lifesciences/cognitive-debriefing" }
   ]
 }
 

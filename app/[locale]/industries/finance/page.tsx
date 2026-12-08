@@ -7,12 +7,12 @@ export const metadata: Metadata = {
   description: 'Expert financial translation for banking, investment, insurance & fintech. SEC/FCA compliant. Annual reports, prospectuses, fund documents. Confidential & accurate.',
   keywords: ['financial translation', 'banking translation', 'investment translation', 'SEC translation', 'annual report translation', 'fund document translation'],
   alternates: {
-    canonical: 'https://cethos.com/industries/finance',
+    canonical: 'https://www.cethos.com/industries/finance',
   },
   openGraph: {
     title: 'Financial Translation Services',
     description: 'Expert financial translation for banking, investment, insurance, and fintech.',
-    url: 'https://cethos.com/industries/finance',
+    url: 'https://www.cethos.com/industries/finance',
   },
 }
 
@@ -45,7 +45,7 @@ export default function FinancePage() {
       <ServiceJsonLd
         name="Financial Translation Services"
         description="Expert financial translation for banking, investment, insurance, and fintech."
-        url="https://cethos.com/industries/finance"
+        url="https://www.cethos.com/industries/finance"
       />
       <FAQJsonLd faqs={faqs} />
       <FinancePageContent />

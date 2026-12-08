@@ -7,12 +7,12 @@ export const metadata: Metadata = {
   description: 'Certified legal translation for contracts, court documents, patents, depositions & litigation. ATA-certified translators. Notarization available. Confidential & secure.',
   keywords: ['legal translation', 'certified legal translation', 'court document translation', 'contract translation', 'patent translation', 'litigation translation'],
   alternates: {
-    canonical: 'https://cethos.com/industries/legal',
+    canonical: 'https://www.cethos.com/industries/legal',
   },
   openGraph: {
     title: 'Legal Translation Services',
     description: 'Certified legal translation for contracts, court documents, patents, and litigation materials.',
-    url: 'https://cethos.com/industries/legal',
+    url: 'https://www.cethos.com/industries/legal',
   },
 }
 
@@ -45,7 +45,7 @@ export default function LegalPage() {
       <ServiceJsonLd
         name="Legal Translation Services"
         description="Certified legal translation for contracts, court documents, patents, and litigation materials."
-        url="https://cethos.com/industries/legal"
+        url="https://www.cethos.com/industries/legal"
       />
       <FAQJsonLd faqs={faqs} />
       <LegalIndustryPageContent />

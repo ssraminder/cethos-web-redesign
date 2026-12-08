@@ -75,11 +75,11 @@ export default function WebsitePageContent() {
       <ServiceJsonLd
         name="Website Localization Services"
         description="Full website localization services including content translation, SEO localization, CMS integration, and cultural adaptation in 200+ languages."
-        url="https://cethos.com/services/website"
+        url="https://www.cethos.com/services/website"
       />
       <BreadcrumbJsonLd items={[
-        { name: 'Services', url: 'https://cethos.com/services' },
-        { name: 'Website Localization', url: 'https://cethos.com/services/website' },
+        { name: 'Services', url: 'https://www.cethos.com/services' },
+        { name: 'Website Localization', url: 'https://www.cethos.com/services/website' },
       ]} />
       {/* HERO SECTION */}
       <section className="pt-20 bg-gradient-to-br from-[#0C2340] via-[#0C2340] to-[#164e63]">

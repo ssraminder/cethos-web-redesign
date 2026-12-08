@@ -9,12 +9,12 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Regulatory Affairs Translation',
     description: 'Expert translation for global regulatory submissions to FDA, EMA, PMDA, and other agencies.',
-    url: 'https://cethos.com/services/lifesciences/regulatory-affairs',
+    url: 'https://www.cethos.com/services/lifesciences/regulatory-affairs',
     siteName: 'Cethos Solutions Inc.',
     type: 'website',
   },
   alternates: {
-    canonical: 'https://cethos.com/services/lifesciences/regulatory-affairs',
+    canonical: 'https://www.cethos.com/services/lifesciences/regulatory-affairs',
   },
 }
 
@@ -25,7 +25,7 @@ const structuredData = {
   "provider": {
     "@type": "Organization",
     "name": "Cethos Solutions Inc.",
-    "url": "https://cethos.com"
+    "url": "https://www.cethos.com"
   },
   "description": "Professional translation of regulatory documentation for global drug, biologic, and medical device submissions.",
   "areaServed": "Worldwide",
@@ -36,10 +36,10 @@ const breadcrumbData = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   "itemListElement": [
-    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://cethos.com" },
-    { "@type": "ListItem", "position": 2, "name": "Services", "item": "https://cethos.com/services" },
-    { "@type": "ListItem", "position": 3, "name": "Life Sciences", "item": "https://cethos.com/services/lifesciences" },
-    { "@type": "ListItem", "position": 4, "name": "Regulatory Affairs", "item": "https://cethos.com/services/lifesciences/regulatory-affairs" }
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.cethos.com" },
+    { "@type": "ListItem", "position": 2, "name": "Services", "item": "https://www.cethos.com/services" },
+    { "@type": "ListItem", "position": 3, "name": "Life Sciences", "item": "https://www.cethos.com/services/lifesciences" },
+    { "@type": "ListItem", "position": 4, "name": "Regulatory Affairs", "item": "https://www.cethos.com/services/lifesciences/regulatory-affairs" }
   ]
 }
 

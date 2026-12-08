@@ -5,12 +5,12 @@ export const metadata: Metadata = {
   title: 'Spousal Sponsorship Translation Services | IRCC Certified',
   description: 'IRCC-certified translations for spousal and partner sponsorship applications. Marriage certificates, relationship evidence, police certificates, and identity documents. 100% acceptance guarantee. From $55.',
   alternates: {
-    canonical: 'https://cethos.com/services/certified/spousal-sponsorship',
+    canonical: 'https://www.cethos.com/services/certified/spousal-sponsorship',
   },
   openGraph: {
     title: 'Spousal Sponsorship Translation Services | IRCC Certified',
     description: 'IRCC-certified translations for spousal and partner sponsorship applications. Marriage certificates, relationship evidence, police certificates, and identity documents. From $55.',
-    url: 'https://cethos.com/services/certified/spousal-sponsorship',
+    url: 'https://www.cethos.com/services/certified/spousal-sponsorship',
     siteName: 'Cethos Solutions Inc.',
     type: 'website',
   },
