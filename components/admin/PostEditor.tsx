@@ -586,7 +586,7 @@ export default function PostEditor({ postId }: PostEditorProps) {
               <SerpPreview
                 title={metaTitle || title}
                 description={metaDescription || description}
-                url={`https://cethos.com/blog/${slug}`}
+                url={`https://www.cethos.com/blog/${slug}`}
               />
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Focus Keyword</label>

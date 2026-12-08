@@ -7,12 +7,12 @@ export const metadata: Metadata = {
   description: 'Expert manufacturing translation for technical manuals, safety docs, quality systems & machinery documentation. Rigorous multi-step quality process. 50+ languages. Industry specialists.',
   keywords: ['manufacturing translation', 'technical manual translation', 'industrial translation', 'machinery documentation', 'quality documentation translation'],
   alternates: {
-    canonical: 'https://cethos.com/industries/manufacturing',
+    canonical: 'https://www.cethos.com/industries/manufacturing',
   },
   openGraph: {
     title: 'Manufacturing Translation Services',
     description: 'Expert manufacturing translation for technical manuals, safety documentation, and quality systems.',
-    url: 'https://cethos.com/industries/manufacturing',
+    url: 'https://www.cethos.com/industries/manufacturing',
   },
 }
 
@@ -45,7 +45,7 @@ export default function ManufacturingPage() {
       <ServiceJsonLd
         name="Manufacturing Translation Services"
         description="Expert manufacturing translation for technical manuals, safety documentation, and quality systems."
-        url="https://cethos.com/industries/manufacturing"
+        url="https://www.cethos.com/industries/manufacturing"
       />
       <FAQJsonLd faqs={faqs} />
       <ManufacturingPageContent />

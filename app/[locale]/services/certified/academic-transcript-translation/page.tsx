@@ -5,12 +5,12 @@ export const metadata: Metadata = {
   title: 'Academic Transcript Translation Canada | WES IQAS Certified',
   description: 'Certified academic transcript translation for WES, IQAS, Express Entry. Diplomas, degrees, transcripts. Same-day service available. 100% acceptance guarantee.',
   alternates: {
-    canonical: 'https://cethos.com/services/certified/academic-transcript-translation',
+    canonical: 'https://www.cethos.com/services/certified/academic-transcript-translation',
   },
   openGraph: {
     title: 'Academic Transcript Translation Canada | WES IQAS Certified',
     description: 'Certified academic transcript translation for WES, IQAS, Express Entry. Same-day service.',
-    url: 'https://cethos.com/services/certified/academic-transcript-translation',
+    url: 'https://www.cethos.com/services/certified/academic-transcript-translation',
     siteName: 'Cethos Solutions Inc.',
     type: 'website',
   },

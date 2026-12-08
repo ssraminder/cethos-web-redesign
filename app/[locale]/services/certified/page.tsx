@@ -8,13 +8,13 @@ export const metadata: Metadata = {
   description:
     'Need a certified translator in Calgary? IRCC-accepted translations for immigration, diplomas & birth certificates. From $55, same-day available, 100% acceptance guaranteed.',
   alternates: {
-    canonical: 'https://cethos.com/services/certified',
+    canonical: 'https://www.cethos.com/services/certified',
   },
   openGraph: {
     title: 'Certified Translator Calgary | IRCC-Accepted from $55',
     description:
       'IRCC-accepted certified translator in Calgary — birth certificates, diplomas, marriage and immigration documents. From $55, same-day available, 100% acceptance guaranteed.',
-    url: 'https://cethos.com/services/certified',
+    url: 'https://www.cethos.com/services/certified',
     siteName: 'Cethos Solutions Inc.',
     type: 'website',
   },

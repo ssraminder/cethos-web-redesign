@@ -9,6 +9,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/api/', '/admin/', '/dashboard/', '/_next/', '/embed/', '/private/'],
       },
     ],
-    sitemap: 'https://cethos.com/sitemap.xml',
+    sitemap: 'https://www.cethos.com/sitemap.xml',
   }
 }

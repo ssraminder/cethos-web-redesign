@@ -7,12 +7,12 @@ export const metadata: Metadata = {
   description: 'Expert technology translation for software, apps, documentation, APIs & technical content. Continuous localization. 100+ languages. Agile-friendly workflows.',
   keywords: ['technology translation', 'software localization', 'technical translation', 'IT translation', 'app localization', 'API documentation translation'],
   alternates: {
-    canonical: 'https://cethos.com/industries/technology',
+    canonical: 'https://www.cethos.com/industries/technology',
   },
   openGraph: {
     title: 'Technology Translation & Software Localization',
     description: 'Expert technology translation and software localization for apps, documentation, and technical content.',
-    url: 'https://cethos.com/industries/technology',
+    url: 'https://www.cethos.com/industries/technology',
   },
 }
 
@@ -45,7 +45,7 @@ export default function TechnologyPage() {
       <ServiceJsonLd
         name="Technology Translation & Software Localization Services"
         description="Expert technology translation and software localization for apps, documentation, and technical content."
-        url="https://cethos.com/industries/technology"
+        url="https://www.cethos.com/industries/technology"
       />
       <FAQJsonLd faqs={faqs} />
       <TechnologyPageContent />

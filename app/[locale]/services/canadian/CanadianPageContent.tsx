@@ -92,7 +92,7 @@ export default function CanadianPageContent() {
       <ServiceJsonLd
         name="Canadian Translation Services"
         description="Specialized Canadian translation services including Quebec French, Bill 96 compliance, Health Canada submissions, and Indigenous language services."
-        url="https://cethos.com/services/canadian"
+        url="https://www.cethos.com/services/canadian"
       />
       <FAQJsonLd faqs={faqs} />
 

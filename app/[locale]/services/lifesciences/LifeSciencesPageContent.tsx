@@ -129,7 +129,7 @@ export default function LifeSciencesPageContent() {
       <ServiceJsonLd
         name={t('hero_jsonld_name')}
         description={t('hero_jsonld_desc')}
-        url="https://cethos.com/services/lifesciences"
+        url="https://www.cethos.com/services/lifesciences"
       />
       <FAQJsonLd faqs={faqs} />
       <BreadcrumbJsonLd items={breadcrumbItems} />

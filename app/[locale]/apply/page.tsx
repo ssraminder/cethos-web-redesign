@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: 'Apply to Cethos — Full-time roles & freelance network',
   description:
     'Apply to Cethos: explore full-time, fully-remote positions, or join our global freelance/vendor network of translators, interpreters, transcribers, and clinical reviewers.',
-  alternates: { canonical: 'https://cethos.com/apply' },
+  alternates: { canonical: 'https://www.cethos.com/apply' },
 }
 
 export default function ApplyPage({ params }: { params: { locale: string } }) {

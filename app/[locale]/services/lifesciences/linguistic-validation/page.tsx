@@ -9,12 +9,12 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Linguistic Validation Services',
     description: 'ISPOR-aligned linguistic validation in 200+ languages. ISO 17100:2015 certified and open to client audit.',
-    url: 'https://cethos.com/services/lifesciences/linguistic-validation',
+    url: 'https://www.cethos.com/services/lifesciences/linguistic-validation',
     siteName: 'Cethos Solutions Inc.',
     type: 'website',
   },
   alternates: {
-    canonical: 'https://cethos.com/services/lifesciences/linguistic-validation',
+    canonical: 'https://www.cethos.com/services/lifesciences/linguistic-validation',
   },
 }
 
@@ -25,7 +25,7 @@ const structuredData = {
   "provider": {
     "@type": "Organization",
     "name": "Cethos Solutions Inc.",
-    "url": "https://cethos.com"
+    "url": "https://www.cethos.com"
   },
   "description": "ISPOR-compliant linguistic validation services for clinical outcome assessments used in clinical trials and regulatory submissions.",
   "areaServed": "Worldwide",
@@ -36,10 +36,10 @@ const breadcrumbData = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   "itemListElement": [
-    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://cethos.com" },
-    { "@type": "ListItem", "position": 2, "name": "Services", "item": "https://cethos.com/services" },
-    { "@type": "ListItem", "position": 3, "name": "Life Sciences", "item": "https://cethos.com/services/lifesciences" },
-    { "@type": "ListItem", "position": 4, "name": "Linguistic Validation", "item": "https://cethos.com/services/lifesciences/linguistic-validation" }
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.cethos.com" },
+    { "@type": "ListItem", "position": 2, "name": "Services", "item": "https://www.cethos.com/services" },
+    { "@type": "ListItem", "position": 3, "name": "Life Sciences", "item": "https://www.cethos.com/services/lifesciences" },
+    { "@type": "ListItem", "position": 4, "name": "Linguistic Validation", "item": "https://www.cethos.com/services/lifesciences/linguistic-validation" }
   ]
 }
 

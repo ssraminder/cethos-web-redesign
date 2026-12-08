@@ -9,21 +9,21 @@ Key facts:
 
 ## Life sciences services
 
-- [Linguistic validation](https://cethos.com/services/lifesciences/linguistic-validation): COA translation and validation following ISPOR good practice
-- [Cognitive debriefing](https://cethos.com/services/lifesciences/cognitive-debriefing): patient interviews that test comprehension of translated instruments
-- [Clinician review](https://cethos.com/services/lifesciences/linguistic-validation/clinician-review): in-country clinician review of translated COAs (ISPOR and PROMIS/FACIT)
-- [eCOA migration](https://cethos.com/services/lifesciences/ecoa-migration): migration of validated instruments to electronic platforms with screenshot review
-- [Clinical trial translation](https://cethos.com/services/lifesciences/clinical-trials)
-- [Life sciences overview](https://cethos.com/services/lifesciences)
+- [Linguistic validation](https://www.cethos.com/services/lifesciences/linguistic-validation): COA translation and validation following ISPOR good practice
+- [Cognitive debriefing](https://www.cethos.com/services/lifesciences/cognitive-debriefing): patient interviews that test comprehension of translated instruments
+- [Clinician review](https://www.cethos.com/services/lifesciences/linguistic-validation/clinician-review): in-country clinician review of translated COAs (ISPOR and PROMIS/FACIT)
+- [eCOA migration](https://www.cethos.com/services/lifesciences/ecoa-migration): migration of validated instruments to electronic platforms with screenshot review
+- [Clinical trial translation](https://www.cethos.com/services/lifesciences/clinical-trials)
+- [Life sciences overview](https://www.cethos.com/services/lifesciences)
 
 ## Guides
 
-- [What linguistic validation is, and why your clinical trial cannot skip it](https://cethos.com/blog/linguistic-validation-clinical-trials)
-- [COA, PRO, ClinRO, ObsRO and PerfO explained](https://cethos.com/blog/coa-pro-clinro-obsro-clinical-outcome-assessments-explained)
+- [What linguistic validation is, and why your clinical trial cannot skip it](https://www.cethos.com/blog/linguistic-validation-clinical-trials)
+- [COA, PRO, ClinRO, ObsRO and PerfO explained](https://www.cethos.com/blog/coa-pro-clinro-obsro-clinical-outcome-assessments-explained)
 
 ## Company
 
-- [About Cethos](https://cethos.com/about)
-- [Research panel](https://cethos.com/research)
-- [Contact](https://cethos.com/contact)
-- [Request a quote](https://cethos.com/get-quote)
+- [About Cethos](https://www.cethos.com/about)
+- [Research panel](https://www.cethos.com/research)
+- [Contact](https://www.cethos.com/contact)
+- [Request a quote](https://www.cethos.com/get-quote)

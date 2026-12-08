@@ -14,12 +14,12 @@ export const metadata: Metadata = {
     "Government of Alberta approved translator",
   ],
   alternates: {
-    canonical: 'https://cethos.com/services/certified/drivers-license-translation',
+    canonical: 'https://www.cethos.com/services/certified/drivers-license-translation',
   },
   openGraph: {
     title: "Driver's License Translation | Government of Alberta Approved",
     description: 'Certified translations for Service Alberta and Alberta Registries. From $55.',
-    url: 'https://cethos.com/services/certified/drivers-license-translation',
+    url: 'https://www.cethos.com/services/certified/drivers-license-translation',
     siteName: 'Cethos Solutions Inc.',
     type: 'website',
   },

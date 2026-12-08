@@ -16,13 +16,13 @@ export const metadata: Metadata = {
     'notarized document translation',
   ],
   alternates: {
-    canonical: 'https://cethos.com/services/certified/documents',
+    canonical: 'https://www.cethos.com/services/certified/documents',
   },
   openGraph: {
     title: 'Certified Translated Documents Calgary | IRCC Accepted | From $55',
     description:
       'Birth certificates, marriage certificates, driver’s licenses, transcripts, immigration documents and more. Certified translations accepted by IRCC, registries, and Canadian government bodies.',
-    url: 'https://cethos.com/services/certified/documents',
+    url: 'https://www.cethos.com/services/certified/documents',
     siteName: 'Cethos Solutions Inc.',
     type: 'website',
   },

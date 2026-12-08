@@ -9,12 +9,12 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Medical Device Translation Services',
     description: 'Expert medical device translation for EU MDR/IVDR compliance and global market access.',
-    url: 'https://cethos.com/services/lifesciences/medical-devices',
+    url: 'https://www.cethos.com/services/lifesciences/medical-devices',
     siteName: 'Cethos Solutions Inc.',
     type: 'website',
   },
   alternates: {
-    canonical: 'https://cethos.com/services/lifesciences/medical-devices',
+    canonical: 'https://www.cethos.com/services/lifesciences/medical-devices',
   },
 }
 
@@ -25,7 +25,7 @@ const structuredData = {
   "provider": {
     "@type": "Organization",
     "name": "Cethos Solutions Inc.",
-    "url": "https://cethos.com"
+    "url": "https://www.cethos.com"
   },
   "description": "Professional translation of medical device documentation for EU MDR/IVDR compliance and global regulatory submissions.",
   "areaServed": "Worldwide",
@@ -36,10 +36,10 @@ const breadcrumbData = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   "itemListElement": [
-    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://cethos.com" },
-    { "@type": "ListItem", "position": 2, "name": "Services", "item": "https://cethos.com/services" },
-    { "@type": "ListItem", "position": 3, "name": "Life Sciences", "item": "https://cethos.com/services/lifesciences" },
-    { "@type": "ListItem", "position": 4, "name": "Medical Devices", "item": "https://cethos.com/services/lifesciences/medical-devices" }
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.cethos.com" },
+    { "@type": "ListItem", "position": 2, "name": "Services", "item": "https://www.cethos.com/services" },
+    { "@type": "ListItem", "position": 3, "name": "Life Sciences", "item": "https://www.cethos.com/services/lifesciences" },
+    { "@type": "ListItem", "position": 4, "name": "Medical Devices", "item": "https://www.cethos.com/services/lifesciences/medical-devices" }
   ]
 }
 

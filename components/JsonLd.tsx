@@ -4,7 +4,7 @@
 export function LocalBusinessJsonLd({ location }: { location?: 'calgary' | 'dubai' | 'india' }) {
   const locations = {
     calgary: {
-      '@id': 'https://cethos.com/#calgary',
+      '@id': 'https://www.cethos.com/#calgary',
       name: 'Cethos Solutions Inc. - Calgary (Headquarters)',
       telephone: '+1-587-600-0786',
       address: {
@@ -24,7 +24,7 @@ export function LocalBusinessJsonLd({ location }: { location?: 'calgary' | 'duba
       },
     },
     dubai: {
-      '@id': 'https://cethos.com/#dubai',
+      '@id': 'https://www.cethos.com/#dubai',
       name: 'Cethos Solutions Inc. - Dubai',
       address: {
         '@type': 'PostalAddress',
@@ -41,7 +41,7 @@ export function LocalBusinessJsonLd({ location }: { location?: 'calgary' | 'duba
       },
     },
     india: {
-      '@id': 'https://cethos.com/#india',
+      '@id': 'https://www.cethos.com/#india',
       name: 'Cethos Solutions Inc. - India',
       address: {
         '@type': 'PostalAddress',
@@ -70,12 +70,12 @@ export function LocalBusinessJsonLd({ location }: { location?: 'calgary' | 'duba
     ...loc,
     image: 'https://lmzoyezvsjgsxveoakdr.supabase.co/storage/v1/object/public/web-assets/final_logo_light_bg_cethosAsset%201.svg',
     email: 'info@cethos.com',
-    url: 'https://cethos.com',
+    url: 'https://www.cethos.com',
     priceRange: '$$',
     parentOrganization: {
       '@type': 'Organization',
       name: 'Cethos Solutions Inc.',
-      '@id': 'https://cethos.com/#organization',
+      '@id': 'https://www.cethos.com/#organization',
     },
   }
 
@@ -134,7 +134,7 @@ export function ServiceJsonLd({ name, description, url }: ServiceJsonLdProps) {
     provider: {
       '@type': 'Organization',
       name: 'Cethos Solutions Inc.',
-      url: 'https://cethos.com',
+      url: 'https://www.cethos.com',
     },
   }
 
@@ -168,7 +168,7 @@ export function ArticleJsonLd({ title, description, date, author, url }: Article
     publisher: {
       '@type': 'Organization',
       name: 'Cethos Solutions Inc.',
-      url: 'https://cethos.com',
+      url: 'https://www.cethos.com',
     },
     mainEntityOfPage: {
       '@type': 'WebPage',

@@ -53,11 +53,11 @@ export default function BusinessPageContent() {
       <ServiceJsonLd
         name="Business Translation Services"
         description="Professional business translation for corporate communications, marketing materials, annual reports, and training documents in 200+ languages."
-        url="https://cethos.com/services/business"
+        url="https://www.cethos.com/services/business"
       />
       <BreadcrumbJsonLd items={[
-        { name: 'Services', url: 'https://cethos.com/services' },
-        { name: 'Business Translation', url: 'https://cethos.com/services/business' },
+        { name: 'Services', url: 'https://www.cethos.com/services' },
+        { name: 'Business Translation', url: 'https://www.cethos.com/services/business' },
       ]} />
       {/* HERO SECTION */}
       <section className="pt-20 bg-gradient-to-br from-[#0C2340] via-[#0C2340] to-[#164e63]">

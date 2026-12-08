@@ -268,7 +268,7 @@ export default function Sidebar({ open, onClose, collapsed, onToggleCollapse }: 
                   Settings
                 </Link>
                 <a
-                  href="https://cethos.com"
+                  href="https://www.cethos.com"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2.5 px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/5"

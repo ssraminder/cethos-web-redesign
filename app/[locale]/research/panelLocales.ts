@@ -19,7 +19,7 @@ export function isRtlLang(lang: string): boolean {
   return RTL_LANGS.has(lang)
 }
 
-const BASE_URL = 'https://cethos.com'
+const BASE_URL = 'https://www.cethos.com'
 
 /** Absolute URL of the research page in a given language. */
 export function researchUrl(lang: string): string {

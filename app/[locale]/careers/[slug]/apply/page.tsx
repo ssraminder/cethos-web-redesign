@@ -25,7 +25,7 @@ export async function generateMetadata({
   return {
     title: `Apply — ${role.title}`,
     description: `Apply for ${role.title} at Cethos — ${role.location}.`,
-    alternates: { canonical: `https://cethos.com/careers/${role.slug}/apply` },
+    alternates: { canonical: `https://www.cethos.com/careers/${role.slug}/apply` },
     robots: { index: false, follow: true },
   }
 }

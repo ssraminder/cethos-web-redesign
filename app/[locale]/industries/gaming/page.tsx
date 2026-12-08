@@ -7,12 +7,12 @@ export const metadata: Metadata = {
   description: 'Expert video game localization for AAA & indie games. In-game text, UI, voiceover, subtitles & marketing. 50+ languages. Culturalization & LQA included.',
   keywords: ['game localization', 'video game translation', 'game translation services', 'gaming localization', 'game culturalization', 'game LQA'],
   alternates: {
-    canonical: 'https://cethos.com/industries/gaming',
+    canonical: 'https://www.cethos.com/industries/gaming',
   },
   openGraph: {
     title: 'Video Game Localization Services',
     description: 'Expert video game localization for AAA and indie games with culturalization and LQA.',
-    url: 'https://cethos.com/industries/gaming',
+    url: 'https://www.cethos.com/industries/gaming',
   },
 }
 
@@ -45,7 +45,7 @@ export default function GamingPage() {
       <ServiceJsonLd
         name="Video Game Localization Services"
         description="Expert video game localization for AAA and indie games with culturalization and LQA."
-        url="https://cethos.com/industries/gaming"
+        url="https://www.cethos.com/industries/gaming"
       />
       <FAQJsonLd faqs={faqs} />
       <GamingPageContent />

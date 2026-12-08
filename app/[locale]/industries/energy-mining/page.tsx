@@ -6,13 +6,13 @@ export const metadata: Metadata = {
   description: 'Technical translation services for oil & gas, mining, and renewable energy companies. HSE documentation, regulatory filings, and technical manuals in 200+ languages. Based in Calgary, Canada.',
   keywords: ['oil and gas translation', 'energy translation services', 'mining translation', 'HSE translation', 'technical translation Calgary', 'oilfield translation', 'petroleum translation', 'energy sector translation'],
   alternates: {
-    canonical: 'https://cethos.com/industries/energy-mining',
+    canonical: 'https://www.cethos.com/industries/energy-mining',
   },
   openGraph: {
     title: 'Energy & Mining Translation Services | Cethos Solutions',
     description: 'Technical translation for global energy operations. Based in Calgary, serving oil & gas, mining, and renewable energy companies worldwide.',
     type: 'website',
-    url: 'https://cethos.com/industries/energy-mining',
+    url: 'https://www.cethos.com/industries/energy-mining',
   },
 }
 
@@ -30,7 +30,7 @@ export default function EnergyMiningPage() {
             "provider": {
               "@type": "Organization",
               "name": "Cethos Solutions Inc.",
-              "url": "https://cethos.com",
+              "url": "https://www.cethos.com",
               "address": {
                 "@type": "PostalAddress",
                 "streetAddress": "421 7 Avenue SW, Floor 30",

@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: 'Toronto Translation Services | Certified IRCC Translation',
   description: 'Certified translation services in Toronto & GTA. IRCC accepted. Birth certificate, marriage certificate & immigration document translation. 139 five-star reviews. From $55.',
   alternates: {
-    canonical: 'https://cethos.com/locations/toronto'
+    canonical: 'https://www.cethos.com/locations/toronto'
   }
 };
 

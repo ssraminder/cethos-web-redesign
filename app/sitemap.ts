@@ -4,7 +4,7 @@ import { RESEARCH_LANG_VARIANTS, researchUrl, researchHreflangAlternates } from 
 import { fullTimeRoles } from '@/lib/careers';
 
 const locales = ['en', 'fr'] as const;
-const baseUrl = 'https://cethos.com';
+const baseUrl = 'https://www.cethos.com';
 
 /** Build the full URL for a path + locale. English uses no prefix (canonical). */
 function localizedUrl(path: string, locale: string): string {

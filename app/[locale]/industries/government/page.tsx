@@ -7,13 +7,13 @@ export const metadata: Metadata = {
   description: 'Certified translation for government and public sector: immigration (IRCC), courts, official languages, citizen services, and policy documents in 200+ languages. PIPEDA-compliant.',
   keywords: ['government translation', 'public sector translation', 'IRCC translation', 'court translation', 'official languages translation', 'municipal translation', 'certified government translation', 'PIPEDA translation'],
   alternates: {
-    canonical: 'https://cethos.com/industries/government',
+    canonical: 'https://www.cethos.com/industries/government',
   },
   openGraph: {
     title: 'Government & Public Sector Translation Services | Cethos Solutions',
     description: 'Certified, privacy-compliant translation for federal, provincial, and municipal government — immigration, courts, official languages, and citizen services.',
     type: 'website',
-    url: 'https://cethos.com/industries/government',
+    url: 'https://www.cethos.com/industries/government',
   },
 }
 
@@ -40,7 +40,7 @@ export default function GovernmentPage() {
             "provider": {
               "@type": "Organization",
               "name": "Cethos Solutions Inc.",
-              "url": "https://cethos.com",
+              "url": "https://www.cethos.com",
               "address": {
                 "@type": "PostalAddress",
                 "streetAddress": "421 7 Avenue SW, Floor 30",

@@ -53,11 +53,11 @@ export default function SoftwarePageContent() {
       <ServiceJsonLd
         name="Software Localization Services"
         description="Software and app localization services. UI/UX string translation, documentation, QA testing, and continuous localization in 40+ file formats."
-        url="https://cethos.com/services/software"
+        url="https://www.cethos.com/services/software"
       />
       <BreadcrumbJsonLd items={[
-        { name: 'Services', url: 'https://cethos.com/services' },
-        { name: 'Software Localization', url: 'https://cethos.com/services/software' },
+        { name: 'Services', url: 'https://www.cethos.com/services' },
+        { name: 'Software Localization', url: 'https://www.cethos.com/services/software' },
       ]} />
       {/* HERO SECTION */}
       <section className="pt-20 bg-gradient-to-br from-[#0C2340] via-[#0C2340] to-[#164e63]">

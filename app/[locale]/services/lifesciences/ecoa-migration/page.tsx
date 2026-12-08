@@ -9,12 +9,12 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'eCOA Migration Services',
     description: 'Professional eCOA migration and ePRO platform translation for clinical outcome assessment digitization.',
-    url: 'https://cethos.com/services/lifesciences/ecoa-migration',
+    url: 'https://www.cethos.com/services/lifesciences/ecoa-migration',
     siteName: 'Cethos Solutions Inc.',
     type: 'website',
   },
   alternates: {
-    canonical: 'https://cethos.com/services/lifesciences/ecoa-migration',
+    canonical: 'https://www.cethos.com/services/lifesciences/ecoa-migration',
   },
 }
 
@@ -25,7 +25,7 @@ const structuredData = {
   "provider": {
     "@type": "Organization",
     "name": "Cethos Solutions Inc.",
-    "url": "https://cethos.com"
+    "url": "https://www.cethos.com"
   },
   "description": "Professional eCOA migration services for adapting paper-based clinical outcome assessments to electronic platforms.",
   "areaServed": "Worldwide",
@@ -36,10 +36,10 @@ const breadcrumbData = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   "itemListElement": [
-    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://cethos.com" },
-    { "@type": "ListItem", "position": 2, "name": "Services", "item": "https://cethos.com/services" },
-    { "@type": "ListItem", "position": 3, "name": "Life Sciences", "item": "https://cethos.com/services/lifesciences" },
-    { "@type": "ListItem", "position": 4, "name": "eCOA Migration", "item": "https://cethos.com/services/lifesciences/ecoa-migration" }
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.cethos.com" },
+    { "@type": "ListItem", "position": 2, "name": "Services", "item": "https://www.cethos.com/services" },
+    { "@type": "ListItem", "position": 3, "name": "Life Sciences", "item": "https://www.cethos.com/services/lifesciences" },
+    { "@type": "ListItem", "position": 4, "name": "eCOA Migration", "item": "https://www.cethos.com/services/lifesciences/ecoa-migration" }
   ]
 }
 

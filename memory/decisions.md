@@ -255,3 +255,8 @@ If a decision is later reversed or refined, mark the old one **superseded** rath
 - Replaced with verified facts: ISO 17100:2015 (ATCISO2567), open to client audit, 2,000+ vetted linguists in 118 countries, 5,000+ registered research panel members, 200+ languages everywhere, ISPOR Principles of Good Practice (Wild et al., 2005) as the method reference.
 - Page body text lives in Supabase (cethosweb_i18n_translations); the matching SQL and a rollback are kept outside the repo. Code holds only metadata, JSON-LD FAQs and llms.txt.
 - Never publish: IQVIA audit, client names, vendor names, prices, word-count ratios.
+
+## 2026-12-08 — Canonical host is www.cethos.com
+- Vercel serves www.cethos.com and 308-redirects cethos.com to it, but canonicals, hreflang, sitemap, robots and JSON-LD all pointed at https://cethos.com, so every canonical pointed at a redirect. Google Search Console already reports pages under www.
+- Decision: keep the Vercel setup and switch all public absolute URLs in code to https://www.cethos.com (admin/api fallbacks left alone). Emails (info@cethos.com) unchanged.
+- Any new page or schema must use https://www.cethos.com.

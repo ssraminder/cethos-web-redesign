@@ -194,7 +194,7 @@ export default function InterpretationPageContent() {
       <ServiceJsonLd
         name={tHero('jsonld_name')}
         description={tHero('jsonld_desc')}
-        url="https://cethos.com/services/interpretation"
+        url="https://www.cethos.com/services/interpretation"
       />
       <FAQJsonLd faqs={faqs} />
 

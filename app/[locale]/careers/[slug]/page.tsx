@@ -19,7 +19,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const role = getRole(params.slug)
   if (!role) return {}
-  const url = `https://cethos.com/careers/${role.slug}`
+  const url = `https://www.cethos.com/careers/${role.slug}`
   return {
     title: `${role.title} — Careers`,
     description: role.blurb,
@@ -86,7 +86,7 @@ export default function CareerRolePage({
     hiringOrganization: {
       '@type': 'Organization',
       name: 'Cethos Solutions Inc.',
-      sameAs: 'https://cethos.com',
+      sameAs: 'https://www.cethos.com',
     },
     directApply: true,
   }

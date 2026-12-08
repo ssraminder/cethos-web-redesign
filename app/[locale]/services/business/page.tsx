@@ -7,13 +7,13 @@ export const metadata: Metadata = {
   description:
     'Professional business translation services in 200+ languages. Annual reports, marketing materials, corporate communications, and more. Rigorous multi-step quality process.',
   alternates: {
-    canonical: 'https://cethos.com/services/business',
+    canonical: 'https://www.cethos.com/services/business',
   },
   openGraph: {
     title: 'Business Translation Services | Cethos Solutions Inc.',
     description:
       'Professional business translation services in 200+ languages. Annual reports, marketing materials, corporate communications, and more. Rigorous multi-step quality process.',
-    url: 'https://cethos.com/services/business',
+    url: 'https://www.cethos.com/services/business',
     siteName: 'Cethos Solutions Inc.',
     locale: 'en_CA',
     type: 'website',

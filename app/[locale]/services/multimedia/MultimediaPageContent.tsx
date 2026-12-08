@@ -53,11 +53,11 @@ export default function MultimediaPageContent() {
       <ServiceJsonLd
         name="Multimedia Translation Services"
         description="Video subtitling, voiceover, dubbing, eLearning localization, and multimedia adaptation services in 200+ languages."
-        url="https://cethos.com/services/multimedia"
+        url="https://www.cethos.com/services/multimedia"
       />
       <BreadcrumbJsonLd items={[
-        { name: 'Services', url: 'https://cethos.com/services' },
-        { name: 'Multimedia Translation', url: 'https://cethos.com/services/multimedia' },
+        { name: 'Services', url: 'https://www.cethos.com/services' },
+        { name: 'Multimedia Translation', url: 'https://www.cethos.com/services/multimedia' },
       ]} />
       {/* HERO SECTION */}
       <section className="pt-20 bg-gradient-to-br from-[#0C2340] via-[#0C2340] to-[#164e63]">

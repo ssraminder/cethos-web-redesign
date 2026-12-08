@@ -17,12 +17,12 @@ export const metadata: Metadata = {
     'apostille marriage certificate canada',
   ],
   alternates: {
-    canonical: 'https://cethos.com/services/apostille',
+    canonical: 'https://www.cethos.com/services/apostille',
   },
   openGraph: {
     title: 'Apostille Services Canada | Hague Convention Authentication',
     description: 'Canada-wide apostille concierge. We submit to Global Affairs Canada or the correct provincial authority on your behalf. From $159.',
-    url: 'https://cethos.com/services/apostille',
+    url: 'https://www.cethos.com/services/apostille',
     siteName: 'Cethos Solutions Inc.',
     type: 'website',
   },

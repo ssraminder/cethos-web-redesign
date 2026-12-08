@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 export const metadata = {
   title: 'Apply to join the CETHOS vendor network',
   description: 'Join CETHOS as a freelance translator, interpreter, transcriber, clinician reviewer, or cognitive debriefing consultant.',
-  alternates: { canonical: 'https://cethos.com/join' },
+  alternates: { canonical: 'https://www.cethos.com/join' },
 }
 
 // /{locale}/join short-link → redirects straight to the applicant intake form.
