@@ -6,6 +6,7 @@ import BlogListInfinite from '@/components/blog/BlogListInfinite';
 export const metadata: Metadata = {
   title: 'Translation Blog | Industry Insights & Tips',
   description: 'Expert insights on translation, localization, and global communication from Cethos Solutions Inc.',
+  alternates: { canonical: 'https://www.cethos.com/blog' },
   openGraph: {
     title: 'Translation Blog | Cethos Solutions Inc.',
     description: 'Expert insights on translation, localization, and global communication.',

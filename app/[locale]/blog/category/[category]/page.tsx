@@ -29,6 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${category.name} | Cethos Blog`,
     description: category.description || `Articles about ${category.name} from Cethos Solutions Inc.`,
+    alternates: { canonical: `https://www.cethos.com/blog/category/${category.slug}` },
     openGraph: {
       title: `${category.name} | Cethos Blog`,
       description: category.description || `Articles about ${category.name}`,

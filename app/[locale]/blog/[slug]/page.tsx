@@ -27,14 +27,20 @@ export async function generateMetadata({
   }
 
   const description = post.meta_description || post.excerpt || 'Read this article on the Cethos blog.';
+  // Self-referencing canonical. Without it, posts inherited the layout's
+  // home-page canonical and Google treated every post as a copy of "/".
+  const canonical = (post as { canonical_url?: string | null }).canonical_url
+    || `https://www.cethos.com/blog/${post.slug}`;
 
   return {
     title: post.meta_title || `${post.title} | Cethos Blog`,
     description,
+    alternates: { canonical },
     openGraph: {
       title: post.meta_title || post.title,
       description,
       type: 'article',
+      url: canonical,
       publishedTime: post.published_at ?? undefined,
       authors: [post.author?.name || 'Cethos Team'].filter(Boolean),
       images: post.featured_image ? [{ url: post.featured_image, width: 1200, height: 630 }] : undefined,
