@@ -1,0 +1,29 @@
+# Cethos Solutions Inc.
+
+> Cethos is an ISO 17100:2015 certified translation company headquartered in Calgary, Canada. Its life sciences practice delivers linguistic validation of clinical outcome assessments (PRO, ClinRO, ObsRO, PerfO): forward and back translation, reconciliation, clinician review, cognitive debriefing with patients, harmonization and quality review, following the ISPOR Principles of Good Practice. Cethos also provides certified, business and technical translation in 200+ languages.
+
+Key facts:
+- ISO 17100:2015 certified (certificate ATCISO2567). Open to client audit.
+- 2,000+ vetted linguists in 118 countries.
+- Own research panel with 5,000+ registered members in 120+ countries for cognitive debriefing recruitment.
+
+## Life sciences services
+
+- [Linguistic validation](https://cethos.com/services/lifesciences/linguistic-validation): COA translation and validation following ISPOR good practice
+- [Cognitive debriefing](https://cethos.com/services/lifesciences/cognitive-debriefing): patient interviews that test comprehension of translated instruments
+- [Clinician review](https://cethos.com/services/lifesciences/linguistic-validation/clinician-review): in-country clinician review of translated COAs (ISPOR and PROMIS/FACIT)
+- [eCOA migration](https://cethos.com/services/lifesciences/ecoa-migration): migration of validated instruments to electronic platforms with screenshot review
+- [Clinical trial translation](https://cethos.com/services/lifesciences/clinical-trials)
+- [Life sciences overview](https://cethos.com/services/lifesciences)
+
+## Guides
+
+- [What linguistic validation is, and why your clinical trial cannot skip it](https://cethos.com/blog/linguistic-validation-clinical-trials)
+- [COA, PRO, ClinRO, ObsRO and PerfO explained](https://cethos.com/blog/coa-pro-clinro-obsro-clinical-outcome-assessments-explained)
+
+## Company
+
+- [About Cethos](https://cethos.com/about)
+- [Research panel](https://cethos.com/research)
+- [Contact](https://cethos.com/contact)
+- [Request a quote](https://cethos.com/get-quote)

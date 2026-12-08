@@ -4,11 +4,11 @@ import CognitiveDebriefingContent from './CognitiveDebriefingContent'
 
 export const metadata: Metadata = {
   title: 'Cognitive Debriefing Services | ISPOR-Compliant Patient Interviews',
-  description: 'Professional cognitive debriefing services with 1,000+ trained moderators in 150+ languages. ISPOR-compliant patient interviews for PRO, ClinRO, ObsRO validation. FDA & EMA accepted.',
+  description: 'Cognitive debriefing interviews for PRO, ClinRO and ObsRO validation in 200+ languages, following ISPOR good practice. Participants from our own research panel of 5,000+ registered members. ISO 17100:2015 certified.',
   keywords: ['cognitive debriefing', 'linguistic validation', 'PRO validation', 'patient interviews', 'ISPOR guidelines', 'clinical outcome assessment'],
   openGraph: {
     title: 'Cognitive Debriefing Services',
-    description: 'ISPOR-compliant cognitive debriefing with 1,000+ trained moderators in 150+ languages.',
+    description: 'ISPOR-aligned cognitive debriefing in 200+ languages, with participants from our 5,000+ member research panel.',
     url: 'https://cethos.com/services/lifesciences/cognitive-debriefing',
     siteName: 'Cethos Solutions Inc.',
     type: 'website',
@@ -48,7 +48,7 @@ const faqs = [
   { question: 'What interview formats are available for cognitive debriefing?', answer: 'We offer video call, telephone, and in-person cognitive debriefing interviews depending on your study requirements, participant population, and geographic locations.' },
   { question: 'How long does cognitive debriefing take?', answer: 'Cognitive debriefing typically takes 2-4 weeks depending on the number of languages, participant recruitment complexity, and interview scheduling requirements.' },
   { question: 'Can you recruit specialized patient populations?', answer: 'Yes, we have extensive experience recruiting pediatric patients (ages 5-17), geriatric populations, rare disease patients, and individuals with cognitive impairment.' },
-  { question: 'Is cognitive debriefing required by FDA and EMA?', answer: 'Yes, both FDA and EMA require cognitive debriefing as part of linguistic validation to demonstrate content validity for translated clinical outcome assessments.' },
+  { question: 'Is cognitive debriefing required by FDA and EMA?', answer: 'Both agencies expect evidence that translated clinical outcome assessments are understood as intended. Cognitive debriefing is the standard way to provide that evidence under ISPOR good practice.' },
 ]
 
 export default function CognitiveDebriefingPage() {

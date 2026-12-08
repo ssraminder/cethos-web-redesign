@@ -153,7 +153,7 @@ export default function LinguisticValidationContent() {
         </div>
       </section>
 
-      {/* ISPOR 9-Step Process */}
+      {/* Linguistic validation process (based on ISPOR Principles of Good Practice) */}
       <section id="process" className="py-16 md:py-20 bg-gray-50">
         <div className="container mx-auto px-4">
           <div className="text-center max-w-3xl mx-auto">
