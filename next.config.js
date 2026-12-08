@@ -29,6 +29,12 @@ const nextConfig = {
         hostname: 'flagcdn.com',
         pathname: '/**',
       },
+      {
+        // Royalty-free blog photos (Unsplash License), hotlinked as Unsplash asks.
+        protocol: 'https',
+        hostname: 'images.unsplash.com',
+        pathname: '/**',
+      },
     ],
   },
   async redirects() {

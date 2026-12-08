@@ -260,3 +260,8 @@ If a decision is later reversed or refined, mark the old one **superseded** rath
 - Vercel serves www.cethos.com and 308-redirects cethos.com to it, but canonicals, hreflang, sitemap, robots and JSON-LD all pointed at https://cethos.com, so every canonical pointed at a redirect. Google Search Console already reports pages under www.
 - Decision: keep the Vercel setup and switch all public absolute URLs in code to https://www.cethos.com (admin/api fallbacks left alone). Emails (info@cethos.com) unchanged.
 - Any new page or schema must use https://www.cethos.com.
+
+## 2026-12-08 — Blog photos may come from Unsplash (hotlinked)
+- `images.unsplash.com` added to `next.config.js` `images.remotePatterns` so blog `featured_image` can be an Unsplash URL (free Unsplash License, no attribution required; credit given in alt/caption anyway).
+- Why: the cloud workspace cannot download images or deploy upload helpers, and Unsplash asks API users to hotlink. Supabase `blog-post-images` bucket remains the default for uploaded images.
+- First use: LV guide drafts "Clinician review in linguistic validation" and "Back translation vs dual forward translation" (saved as drafts, awaiting Raminder's approval).
