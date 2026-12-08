@@ -4,11 +4,11 @@ import LinguisticValidationContent from './LinguisticValidationContent'
 
 export const metadata: Metadata = {
   title: 'Linguistic Validation Services | ISPOR-Compliant COA Translation',
-  description: 'Expert linguistic validation services following ISPOR 9-step methodology. PRO, ClinRO, ObsRO, and PerfO instrument translation for 25+ therapeutic areas. FDA & EMA compliant.',
+  description: 'Linguistic validation of PRO, ClinRO, ObsRO and PerfO instruments following the ISPOR Principles of Good Practice: forward and back translation, clinician review, cognitive debriefing and harmonization. ISO 17100:2015 certified.',
   keywords: ['linguistic validation', 'ISPOR guidelines', 'PRO translation', 'ClinRO validation', 'COA translation', 'clinical outcome assessment', 'back translation'],
   openGraph: {
     title: 'Linguistic Validation Services',
-    description: 'ISPOR-compliant linguistic validation with 5,000+ specialized linguists across 150+ languages.',
+    description: 'ISPOR-aligned linguistic validation in 200+ languages. ISO 17100:2015 certified and open to client audit.',
     url: 'https://cethos.com/services/lifesciences/linguistic-validation',
     siteName: 'Cethos Solutions Inc.',
     type: 'website',
@@ -44,8 +44,8 @@ const breadcrumbData = {
 }
 
 const faqs = [
-  { question: 'What is the difference between linguistic validation and standard translation?', answer: 'Linguistic validation follows a rigorous multi-step process (ISPOR 9-step methodology) that includes dual forward translation, back translation, cognitive debriefing with patients, and harmonization review. Standard translation lacks these quality controls and patient input, making it unsuitable for clinical outcome assessments.' },
-  { question: 'Which regulatory agencies require linguistic validation?', answer: 'FDA, EMA, PMDA, Health Canada, MHRA, and other major regulatory agencies require linguistic validation for PRO instruments used to support labeling claims in clinical trials. This includes all patient-reported outcome measures used as primary or secondary endpoints.' },
+  { question: 'What is the difference between linguistic validation and standard translation?', answer: 'Linguistic validation follows the ISPOR Principles of Good Practice (Wild et al., 2005), a multi-step process that includes dual forward translation, reconciliation, back translation, cognitive debriefing with patients, and harmonization. Standard translation lacks these quality controls and patient input, making it unsuitable for clinical outcome assessments.' },
+  { question: 'Which regulatory agencies require linguistic validation?', answer: 'FDA guidance on patient-reported outcomes, the EMA, PMDA, Health Canada and MHRA all expect documented evidence that translated instruments are conceptually equivalent to the original when they support trial endpoints or labeling claims. Linguistic validation is the accepted way to provide that evidence.' },
   { question: 'How long does a full linguistic validation project take?', answer: 'A typical linguistic validation project takes 6-12 weeks depending on the number of languages, instrument complexity, and cognitive debriefing requirements. We can accommodate accelerated timelines when needed.' },
   { question: 'Do you provide licensing support for validated instruments?', answer: 'Yes, we work with instrument developers and copyright holders to ensure proper licensing agreements are in place before beginning translation. We can also advise on public domain instruments and help navigate licensing requirements.' },
   { question: 'What documentation do you provide for regulatory submissions?', answer: 'We provide comprehensive linguistic validation reports including translation certificates, back translation certificates, cognitive debriefing reports, harmonization meeting minutes, and a complete audit trail suitable for regulatory submission.' },

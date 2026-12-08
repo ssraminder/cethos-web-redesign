@@ -249,3 +249,9 @@ If a decision is later reversed or refined, mark the old one **superseded** rath
 - **Scope reminder:** certified translation for individuals stays OUT of the ISO scope operationally (per-client scope flag in the portal); the public wording uses the certificate's own scope statement, which already carries the "unless agreed otherwise with the client" carve-out.
 - **Status:** active
 - **Affects:** `app/[locale]/page.tsx`, `app/[locale]/about/AboutPageContent.tsx`, `components/sections/IsoCertification.tsx`, `components/JsonLdServer.tsx`, `public/embed/cethos-components.{js,min.js}`, `lib/careers.ts`, DB i18n tables.
+
+## 2026-12-08 — Remove unproven claims from life sciences pages (growth plan Phase 0)
+- LV, CD and clinician review pages claimed "10,000+ instruments validated", "5,000+ linguists", "1,000+ moderators", "300+ board-certified physicians", "ISPOR-endorsed", "ISPOR 9-step", "FDA & EMA accepted". None could be verified, and Cethos has not completed a full-cycle LV project.
+- Replaced with verified facts: ISO 17100:2015 (ATCISO2567), open to client audit, 2,000+ vetted linguists in 118 countries, 5,000+ registered research panel members, 200+ languages everywhere, ISPOR Principles of Good Practice (Wild et al., 2005) as the method reference.
+- Page body text lives in Supabase (cethosweb_i18n_translations); the matching SQL and a rollback are kept outside the repo. Code holds only metadata, JSON-LD FAQs and llms.txt.
+- Never publish: IQVIA audit, client names, vendor names, prices, word-count ratios.
