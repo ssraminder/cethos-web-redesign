@@ -1,8 +1,9 @@
 import { Metadata } from 'next'
 import { FAQJsonLd, ServiceJsonLd } from '@/components/JsonLd'
 import HealthcarePageContent from './HealthcarePageContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Healthcare Translation Services | Medical & Patient Materials',
   description: 'Expert healthcare translation for patient materials, medical records, telehealth & clinical content. HIPAA compliant. Culturally sensitive. 100+ languages.',
   keywords: ['healthcare translation', 'medical translation', 'patient material translation', 'HIPAA translation', 'telehealth localization', 'medical record translation'],
@@ -15,6 +16,11 @@ export const metadata: Metadata = {
     url: 'https://www.cethos.com/industries/healthcare',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/industries/healthcare', params.locale)
+}
+
 
 const faqs = [
   {

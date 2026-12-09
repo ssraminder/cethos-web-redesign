@@ -1,8 +1,9 @@
 import { Metadata } from 'next'
 import { FAQJsonLd } from '@/components/JsonLd'
 import CognitiveDebriefingContent from './CognitiveDebriefingContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Cognitive Debriefing Services | ISPOR-Compliant Patient Interviews',
   description: 'Cognitive debriefing interviews for PRO, ClinRO and ObsRO validation in 200+ languages, following ISPOR good practice. Participants from our own research panel of 5,000+ registered members. ISO 17100:2015 certified.',
   keywords: ['cognitive debriefing', 'linguistic validation', 'PRO validation', 'patient interviews', 'ISPOR guidelines', 'clinical outcome assessment'],
@@ -17,6 +18,11 @@ export const metadata: Metadata = {
     canonical: 'https://www.cethos.com/services/lifesciences/cognitive-debriefing',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/services/lifesciences/cognitive-debriefing', params.locale)
+}
+
 
 const structuredData = {
   "@context": "https://schema.org",

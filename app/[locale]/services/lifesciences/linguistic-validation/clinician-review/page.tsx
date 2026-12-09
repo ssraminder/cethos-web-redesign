@@ -1,8 +1,9 @@
 import { Metadata } from 'next'
 import { FAQJsonLd } from '@/components/JsonLd'
 import ClinicianReviewContent from './ClinicianReviewContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Clinician Review in Linguistic Validation | ISPOR & PROMIS Methodology',
   description: 'In-country clinician review as part of ISPOR- and PROMIS/FACIT-guided linguistic validation. Qualified physicians verify medical terminology and conceptual equivalence for PRO, ClinRO, ObsRO, and PerfO instruments.',
   keywords: ['clinician review', 'linguistic validation', 'ISPOR clinician review', 'PROMIS translation', 'FACIT methodology', 'expert review', 'COA translation', 'conceptual equivalence', 'in-country clinician'],
@@ -17,6 +18,11 @@ export const metadata: Metadata = {
     canonical: 'https://www.cethos.com/services/lifesciences/linguistic-validation/clinician-review',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/services/lifesciences/linguistic-validation/clinician-review', params.locale)
+}
+
 
 const structuredData = {
   "@context": "https://schema.org",

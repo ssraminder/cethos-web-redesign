@@ -71,7 +71,7 @@ export default function BirthCertificateContent() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
             <div className="max-w-xl">
               <motion.h1
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
                 className="text-[36px] md:text-[44px] font-bold text-[#0C2340] leading-[1.1] mb-4"
@@ -80,7 +80,7 @@ export default function BirthCertificateContent() {
               </motion.h1>
 
               <motion.p
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.1 }}
                 className="text-lg text-[#4B5563] leading-relaxed mb-4"
@@ -89,7 +89,7 @@ export default function BirthCertificateContent() {
               </motion.p>
 
               <motion.p
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.15 }}
                 className="text-lg text-[#4B5563] leading-relaxed mb-6"
@@ -99,7 +99,7 @@ export default function BirthCertificateContent() {
 
               {/* Price Badge */}
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.2 }}
                 className="inline-flex items-center gap-2 px-4 py-2 bg-[#0891B2]/10 rounded-full mb-6"
@@ -110,7 +110,7 @@ export default function BirthCertificateContent() {
 
               {/* CTAs */}
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.25 }}
                 className="flex flex-wrap gap-3 mb-8"
@@ -131,7 +131,7 @@ export default function BirthCertificateContent() {
 
               {/* Trust Badges - 2 rows */}
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.3 }}
                 className="space-y-3"
@@ -166,7 +166,7 @@ export default function BirthCertificateContent() {
             {/* Quote Form */}
             <motion.div
               id="quote-form"
-              initial={{ opacity: 0, x: 20 }}
+              initial={false}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5, delay: 0.2 }}
               className="bg-white rounded-2xl shadow-lg p-6 md:p-8"

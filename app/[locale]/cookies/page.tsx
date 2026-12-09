@@ -1,7 +1,8 @@
 import { Metadata } from 'next'
 import CookiesContent from './CookiesContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Cookie Policy',
   description: 'Learn about how Cethos Solutions Inc. uses cookies and similar tracking technologies on our website.',
   keywords: ['cookie policy', 'cookies', 'tracking', 'privacy', 'website cookies'],
@@ -16,6 +17,11 @@ export const metadata: Metadata = {
     type: 'website',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/cookies', params.locale)
+}
+
 
 export default function CookiePolicyPage() {
   return <CookiesContent />

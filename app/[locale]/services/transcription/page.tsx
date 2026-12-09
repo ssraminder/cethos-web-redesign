@@ -1,7 +1,8 @@
 import { Metadata } from 'next';
 import TranscriptionPageContent from './TranscriptionPageContent';
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Professional Transcription Services | Legal, Medical, Business',
   description: 'Professional transcription services with 99%+ accuracy. Legal transcription for depositions, court hearings, and trials. Medical, business, and academic transcription in 200+ languages. Court-certified. Rush available.',
   keywords: 'transcription services, legal transcription, deposition transcription, court transcription, medical transcription, business transcription, academic transcription, verbatim transcription, certified transcription, professional transcription services Canada',
@@ -15,6 +16,11 @@ export const metadata: Metadata = {
     type: 'website',
   },
 };
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/services/transcription', params.locale)
+}
+
 
 const schemaData = {
   '@context': 'https://schema.org',

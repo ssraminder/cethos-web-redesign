@@ -93,7 +93,7 @@ export default function LanguagesPageContent() {
         <div className="max-w-[1200px] mx-auto px-8 py-16 md:py-24">
           <Breadcrumbs items={breadcrumbItems} className="mb-6" />
           <motion.h1
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
             className="text-[36px] md:text-[48px] font-bold text-[#0C2340] leading-[1.1] mb-6"
@@ -101,7 +101,7 @@ export default function LanguagesPageContent() {
             {tHero('heading')}
           </motion.h1>
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
             className="text-xl text-[#4B5563] leading-relaxed max-w-3xl mb-8"
@@ -109,7 +109,7 @@ export default function LanguagesPageContent() {
             {tHero('description')}
           </motion.p>
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.2 }}
             className="flex flex-wrap gap-4"

@@ -1,8 +1,9 @@
 import { Metadata } from 'next'
 import { FAQJsonLd } from '@/components/JsonLd'
 import PharmacovigilanceContent from './PharmacovigilanceContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Pharmacovigilance Translation Services | ICSRs, PSURs, DSURs',
   description: 'Specialized pharmacovigilance translation for ICSRs, SAE reports, PSURs, DSURs, and PBRERs. Rapid turnaround for regulatory compliance. 24/7 availability.',
   keywords: ['pharmacovigilance translation', 'ICSR translation', 'PSUR translation', 'DSUR translation', 'SAE report translation', 'drug safety translation'],
@@ -17,6 +18,11 @@ export const metadata: Metadata = {
     canonical: 'https://www.cethos.com/services/lifesciences/pharmacovigilance',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/services/lifesciences/pharmacovigilance', params.locale)
+}
+
 
 const structuredData = {
   "@context": "https://schema.org",

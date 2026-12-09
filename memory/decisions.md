@@ -275,3 +275,9 @@ If a decision is later reversed or refined, mark the old one **superseded** rath
 - `LandingLocalBusinessJsonLd`: `serviceType` is not valid on LocalBusiness (10 invalid items in the audit) → replaced with `knowsAbout`. Use `serviceType` only on `Service` objects.
 - `/services/[slug]` now sets its own canonical (it inherited the layout's home-page canonical).
 - Known follow-up: most pages hardcode an English canonical in static metadata, so `/fr/...` pages canonicalise to the English URL while the sitemap declares them as hreflang alternates. Fixing needs locale-aware metadata per page.
+
+## 2026-12-09 — Rendering, nav crawlability and French canonicals
+- Hero/above-the-fold framer-motion elements use `initial={false}` (152 on 28 pages). An `initial={{ opacity: 0 }}` on mount ships the H1 invisible in SSR HTML and delays LCP until hydration (/services/certified mobile LCP was 9.6 s). Use `whileInView` animations only below the fold; keep `initial` on elements with `exit` (AnimatePresence).
+- robots.txt must NOT disallow `/embed/`: `/embed/cethos-components.js` renders the site header and footer (every nav link). With it blocked, Google saw no navigation, so industry pages were orphans.
+- Header Industries menu now includes Oil & Gas and Government (`public/embed/cethos-components.js`; the .min.js is only for external embeds and was not regenerated).
+- Page metadata: use `withLocaleAlternates(baseMetadata, '/path', params.locale)` from `lib/seo-alternates.ts` in `generateMetadata` so /fr pages self-canonicalise and every page carries en/fr/x-default hreflang. Don't hardcode an English canonical in static `metadata` again.

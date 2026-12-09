@@ -371,7 +371,7 @@ export default function ApostilleContent() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
             <div className="max-w-xl">
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
                 className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#0891B2]/10 rounded-full mb-4"
@@ -381,7 +381,7 @@ export default function ApostilleContent() {
               </motion.div>
 
               <motion.h1
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.1 }}
                 className="text-[36px] md:text-[44px] font-bold text-[#0C2340] leading-[1.1] mb-4"
@@ -390,7 +390,7 @@ export default function ApostilleContent() {
               </motion.h1>
 
               <motion.p
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.15 }}
                 className="text-lg text-[#4B5563] leading-relaxed mb-3"
@@ -398,7 +398,7 @@ export default function ApostilleContent() {
                 {heroDesc}
               </motion.p>
               <motion.p
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.18 }}
                 className="text-base text-[#0C2340] leading-relaxed mb-6 font-medium"
@@ -407,7 +407,7 @@ export default function ApostilleContent() {
               </motion.p>
 
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.2 }}
                 className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2 bg-[#0891B2]/10 rounded-3xl mb-6 max-w-full"
@@ -417,7 +417,7 @@ export default function ApostilleContent() {
               </motion.div>
 
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.25 }}
                 className="flex flex-wrap gap-3 mb-3"
@@ -438,7 +438,7 @@ export default function ApostilleContent() {
               </motion.div>
 
               <motion.p
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.28 }}
                 className="text-sm text-slate-500 mb-8"
@@ -453,7 +453,7 @@ export default function ApostilleContent() {
               </motion.p>
 
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.3 }}
                 className="space-y-3"
@@ -483,7 +483,7 @@ export default function ApostilleContent() {
 
             <motion.div
               id="quote-form"
-              initial={{ opacity: 0, x: 20 }}
+              initial={false}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5, delay: 0.2 }}
               className="bg-white rounded-2xl shadow-lg p-6 md:p-8"

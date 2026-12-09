@@ -1,7 +1,8 @@
 import { Metadata } from 'next'
 import AcademicTranscriptContent from './AcademicTranscriptContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Academic Transcript Translation Canada | WES IQAS Certified',
   description: 'Certified academic transcript translation for WES, IQAS, Express Entry. Diplomas, degrees, transcripts. Same-day service available. 100% acceptance guarantee.',
   alternates: {
@@ -15,6 +16,11 @@ export const metadata: Metadata = {
     type: 'website',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/services/certified/academic-transcript-translation', params.locale)
+}
+
 
 export default function AcademicTranscriptTranslationPage() {
   return <AcademicTranscriptContent />

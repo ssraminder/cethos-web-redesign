@@ -1,7 +1,8 @@
 import { Metadata } from 'next'
 import GetQuotePageContent from './GetQuotePageContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Get a Free Quote | Cethos Solutions Inc.',
   description: 'Request a free translation quote from Cethos. Life sciences, certified, business, and software localization services in 200+ languages. Response within 2 hours.',
   keywords: ['translation quote', 'free quote', 'translation pricing', 'localization quote', 'language services quote'],
@@ -16,6 +17,11 @@ export const metadata: Metadata = {
     type: 'website',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/get-quote', params.locale)
+}
+
 
 export default function GetQuotePage() {
   return <GetQuotePageContent />

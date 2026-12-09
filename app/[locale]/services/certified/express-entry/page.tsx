@@ -1,7 +1,8 @@
 import { Metadata } from 'next'
 import ExpressEntryContent from './ExpressEntryContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Express Entry Translation Services Canada | IRCC Certified',
   description: 'Complete document translation for Express Entry applications. IRCC-certified translations for CRS points documentation, language test results, work experience letters, and education credentials. Same-day service.',
   alternates: {
@@ -15,6 +16,11 @@ export const metadata: Metadata = {
     type: 'website',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/services/certified/express-entry', params.locale)
+}
+
 
 export default function ExpressEntryPage() {
   return <ExpressEntryContent />

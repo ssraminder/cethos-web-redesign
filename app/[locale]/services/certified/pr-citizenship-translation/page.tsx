@@ -1,7 +1,8 @@
 import { Metadata } from 'next'
 import PRCitizenshipContent from './PRCitizenshipContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'PR & Citizenship Translation Canada | Complete Document Package',
   description: 'Complete translation packages for PR and citizenship applications. All documents translated: birth, marriage, diplomas, police clearance. Bundle pricing available.',
   alternates: {
@@ -15,6 +16,11 @@ export const metadata: Metadata = {
     type: 'website',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/services/certified/pr-citizenship-translation', params.locale)
+}
+
 
 export default function PRCitizenshipTranslationPage() {
   return <PRCitizenshipContent />

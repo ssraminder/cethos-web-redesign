@@ -2,8 +2,9 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import { getPublishedPosts, getCategories } from '@/lib/blog-db';
 import BlogListInfinite from '@/components/blog/BlogListInfinite';
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Translation Blog | Industry Insights & Tips',
   description: 'Expert insights on translation, localization, and global communication from Cethos Solutions Inc.',
   alternates: { canonical: 'https://www.cethos.com/blog' },
@@ -14,6 +15,11 @@ export const metadata: Metadata = {
     type: 'website',
   },
 };
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/blog', params.locale)
+}
+
 
 // Revalidate every 60 seconds for faster post updates
 export const revalidate = 60;

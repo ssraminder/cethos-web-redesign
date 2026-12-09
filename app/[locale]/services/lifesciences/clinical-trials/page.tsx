@@ -1,8 +1,9 @@
 import { Metadata } from 'next'
 import { FAQJsonLd } from '@/components/JsonLd'
 import ClinicalTrialsContent from './ClinicalTrialsContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Clinical Trial Translation Services | Protocols, ICFs, CRFs',
   description: 'Specialized clinical trial document translation including protocols, ICFs, CRFs, patient materials, and site documentation. GCP-compliant with rigorous multi-step quality processes.',
   keywords: ['clinical trial translation', 'protocol translation', 'ICF translation', 'informed consent translation', 'CRF translation', 'GCP compliant'],
@@ -17,6 +18,11 @@ export const metadata: Metadata = {
     canonical: 'https://www.cethos.com/services/lifesciences/clinical-trials',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/services/lifesciences/clinical-trials', params.locale)
+}
+
 
 const structuredData = {
   "@context": "https://schema.org",

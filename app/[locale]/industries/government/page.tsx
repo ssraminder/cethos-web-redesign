@@ -1,8 +1,9 @@
 import { Metadata } from 'next'
 import { FAQJsonLd } from '@/components/JsonLd'
 import IndustryPageTemplate from '@/components/industries/IndustryPageTemplate'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Government & Public Sector Translation Services | Cethos',
   description: 'Certified translation for government and public sector: immigration (IRCC), courts, official languages, citizen services, and policy documents in 200+ languages. PIPEDA-compliant.',
   keywords: ['government translation', 'public sector translation', 'IRCC translation', 'court translation', 'official languages translation', 'municipal translation', 'certified government translation', 'PIPEDA translation'],
@@ -16,6 +17,11 @@ export const metadata: Metadata = {
     url: 'https://www.cethos.com/industries/government',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/industries/government', params.locale)
+}
+
 
 const faqs = [
   { question: 'What government and public-sector documents do you translate?', answer: 'Certified vital records and identity documents, IRCC immigration and citizenship documentation, court and tribunal materials, public communications, and policy and administrative documents.' },

@@ -182,7 +182,7 @@ export default function ContactPageContent() {
         <Container>
           <div className="relative max-w-3xl mx-auto text-center py-24">
             <motion.h1
-              initial={{ opacity: 0, y: 20 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
               className="text-[40px] md:text-[56px] font-bold text-white leading-[1.1] mb-6 tracking-tight"
@@ -190,7 +190,7 @@ export default function ContactPageContent() {
               {tHero('heading')}
             </motion.h1>
             <motion.p
-              initial={{ opacity: 0, y: 20 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.15 }}
               className="text-xl text-white/80 leading-relaxed max-w-2xl mx-auto"
@@ -382,7 +382,7 @@ export default function ContactPageContent() {
                     </div>
                   </motion.div>
                   <motion.div
-                    initial={{ opacity: 0, y: 10 }}
+                    initial={false}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.3 }}
                   >
@@ -444,7 +444,7 @@ export default function ContactPageContent() {
 
                     {error && (
                       <motion.div
-                        initial={{ opacity: 0, y: -8 }}
+                        initial={false}
                         animate={{ opacity: 1, y: 0 }}
                         className="p-4 rounded-lg bg-red-50 border border-red-200"
                       >

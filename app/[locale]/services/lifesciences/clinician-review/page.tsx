@@ -1,8 +1,9 @@
 import { Metadata } from 'next'
 import { FAQJsonLd } from '@/components/JsonLd'
 import ClinicianReviewContent from './ClinicianReviewContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Clinician Review Services | Medical Expert Translation Review',
   description: 'Expert clinical review by qualified in-country physicians, PharmDs, and specialist nurses. Medical accuracy verification for PRO instruments, protocols, ICFs, and regulatory documents.',
   keywords: ['clinician review', 'medical review', 'physician review', 'clinical translation review', 'PRO review', 'medical expert review'],
@@ -17,6 +18,11 @@ export const metadata: Metadata = {
     canonical: 'https://www.cethos.com/services/lifesciences/clinician-review',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/services/lifesciences/clinician-review', params.locale)
+}
+
 
 const structuredData = {
   "@context": "https://schema.org",

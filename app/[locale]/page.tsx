@@ -5,8 +5,9 @@ import ClientTestimonials from '@/components/ClientTestimonials'
 import { LocalBusinessJsonLd } from '@/components/JsonLd'
 import { BreadcrumbJsonLd } from '@/components/Breadcrumbs'
 import { getTranslations } from 'next-intl/server'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: { absolute: "Cethos | Certified Translation & Life Sciences" },
   description: 'ISO 17100:2015 certified translation services. Certified translator & life sciences translation with a rigorous multi-step quality process. Enterprise solutions across Canada, Dubai & India.',
   alternates: { canonical: 'https://www.cethos.com' },
@@ -18,6 +19,11 @@ export const metadata: Metadata = {
     type: 'website',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/', params.locale)
+}
+
 
 export default async function HomePage() {
   const t = await getTranslations('homepage.locations')

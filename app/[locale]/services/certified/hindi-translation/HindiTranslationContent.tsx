@@ -65,7 +65,7 @@ export default function HindiTranslationContent() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
             <div>
               <motion.h1
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
                 className="text-[36px] md:text-[48px] font-bold text-[#0C2340] leading-[1.1] mb-6"
@@ -74,7 +74,7 @@ export default function HindiTranslationContent() {
               </motion.h1>
 
               <motion.p
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.1 }}
                 className="text-xl text-[#4B5563] leading-relaxed mb-6"
@@ -83,7 +83,7 @@ export default function HindiTranslationContent() {
               </motion.p>
 
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.2 }}
                 className="flex flex-wrap gap-4 mb-6"
@@ -97,7 +97,7 @@ export default function HindiTranslationContent() {
               </motion.div>
 
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.3 }}
               >
@@ -107,7 +107,7 @@ export default function HindiTranslationContent() {
 
             <motion.div
               id="quote-form"
-              initial={{ opacity: 0, x: 20 }}
+              initial={false}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5, delay: 0.2 }}
               className="bg-white rounded-2xl shadow-lg p-6 md:p-8"

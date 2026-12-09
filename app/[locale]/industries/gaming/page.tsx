@@ -1,8 +1,9 @@
 import { Metadata } from 'next'
 import { FAQJsonLd, ServiceJsonLd } from '@/components/JsonLd'
 import GamingPageContent from './GamingPageContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Video Game Localization Services | Gaming Translation',
   description: 'Expert video game localization for AAA & indie games. In-game text, UI, voiceover, subtitles & marketing. 50+ languages. Culturalization & LQA included.',
   keywords: ['game localization', 'video game translation', 'game translation services', 'gaming localization', 'game culturalization', 'game LQA'],
@@ -15,6 +16,11 @@ export const metadata: Metadata = {
     url: 'https://www.cethos.com/industries/gaming',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/industries/gaming', params.locale)
+}
+
 
 const faqs = [
   {

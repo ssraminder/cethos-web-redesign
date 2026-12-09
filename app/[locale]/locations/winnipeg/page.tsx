@@ -1,13 +1,19 @@
 import { Metadata } from 'next';
 import LocationPageTemplate from '@/components/locations/LocationPageTemplate';
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Winnipeg Translation Services | Certified IRCC Translation',
   description: 'Certified translation services in Winnipeg. IRCC accepted for Manitoba PNP & immigration. Birth certificate & marriage certificate translation. 139 five-star reviews. From $55.',
   alternates: {
     canonical: 'https://www.cethos.com/locations/winnipeg'
   }
 };
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/locations/winnipeg', params.locale)
+}
+
 
 export default function WinnipegTranslationPage() {
   return (

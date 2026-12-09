@@ -1,8 +1,9 @@
 import { Metadata } from 'next'
 import { FAQJsonLd } from '@/components/JsonLd'
 import MultimediaPageContent from './MultimediaPageContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Multimedia Translation Services | Cethos Solutions Inc.',
   description:
     'Video subtitling, voiceover, dubbing, and multimedia adaptation services for global content reach. Professional multimedia localization in 200+ languages.',
@@ -19,6 +20,11 @@ export const metadata: Metadata = {
     type: 'website',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/services/multimedia', params.locale)
+}
+
 
 const faqs = [
   { question: 'What subtitle and caption formats do you deliver?', answer: 'We deliver SRT, VTT, TTML, DFXP, and EBU-STL, plus burned-in (open) captions on request.' },

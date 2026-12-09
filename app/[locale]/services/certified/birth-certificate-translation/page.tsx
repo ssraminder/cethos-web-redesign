@@ -1,7 +1,8 @@
 import { Metadata } from 'next'
 import BirthCertificateContent from './BirthCertificateContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Birth Certificate Translation Canada | IRCC Certified | Same-Day',
   description: 'Certified birth certificate translation for IRCC. PR, citizenship, spousal sponsorship. Same-day service available. 95+ languages. 100% acceptance guarantee. Call (587) 600-0786.',
   alternates: {
@@ -15,6 +16,11 @@ export const metadata: Metadata = {
     type: 'website',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/services/certified/birth-certificate-translation', params.locale)
+}
+
 
 export default function BirthCertificateTranslationPage() {
   return <BirthCertificateContent />

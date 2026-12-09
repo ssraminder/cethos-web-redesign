@@ -1,8 +1,9 @@
 import { Metadata } from 'next'
 import { FAQJsonLd, ServiceJsonLd } from '@/components/JsonLd'
 import LegalIndustryPageContent from './LegalIndustryPageContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Legal Translation Services | Certified Court-Ready Translations',
   description: 'Certified legal translation for contracts, court documents, patents, depositions & litigation. ATA-certified translators. Notarization available. Confidential & secure.',
   keywords: ['legal translation', 'certified legal translation', 'court document translation', 'contract translation', 'patent translation', 'litigation translation'],
@@ -15,6 +16,11 @@ export const metadata: Metadata = {
     url: 'https://www.cethos.com/industries/legal',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/industries/legal', params.locale)
+}
+
 
 const faqs = [
   {

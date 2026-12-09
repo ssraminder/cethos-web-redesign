@@ -1,7 +1,8 @@
 import { Metadata } from 'next'
 import LanguagesPageContent from './LanguagesPageContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Translation Services by Language | 200+ Languages',
   description: 'Certified translation services in 200+ languages across Canada. Arabic, French, Hindi, Mandarin, Punjabi, Spanish, and more. IRCC accepted. Same-day service available.',
   alternates: {
@@ -15,6 +16,11 @@ export const metadata: Metadata = {
     type: 'website',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/services/languages', params.locale)
+}
+
 
 export default function LanguagesPage() {
   return <LanguagesPageContent />

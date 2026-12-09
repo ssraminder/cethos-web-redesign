@@ -1,7 +1,8 @@
 import { Metadata } from 'next'
 import DocumentsHubContent from './DocumentsHubContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Certified Translated Documents Calgary | IRCC Accepted | From $55',
   description:
     'Need a certified translated document? Cethos translates birth certificates, marriage certificates, driver’s licenses, transcripts, immigration papers and more. IRCC accepted, same-day available, from $55.',
@@ -27,6 +28,11 @@ export const metadata: Metadata = {
     type: 'website',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/services/certified/documents', params.locale)
+}
+
 
 export default function CertifiedDocumentsHubPage() {
   return (

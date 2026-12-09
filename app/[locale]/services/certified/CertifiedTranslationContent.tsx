@@ -224,7 +224,7 @@ export default function CertifiedTranslationContent() {
             {/* Left Column */}
             <div className="max-w-xl">
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
                 className="text-sm font-semibold text-[#0891B2] uppercase tracking-widest mb-4"
@@ -233,7 +233,7 @@ export default function CertifiedTranslationContent() {
               </motion.div>
 
               <motion.h1
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.1 }}
                 className="text-[36px] md:text-[44px] font-bold text-[#0C2340] leading-[1.1] mb-6"
@@ -242,7 +242,7 @@ export default function CertifiedTranslationContent() {
               </motion.h1>
 
               <motion.p
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.2 }}
                 className="text-lg text-[#4B5563] leading-relaxed mb-4"
@@ -251,7 +251,7 @@ export default function CertifiedTranslationContent() {
               </motion.p>
 
               <motion.p
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.25 }}
                 className="text-lg text-[#4B5563] leading-relaxed mb-6"
@@ -261,7 +261,7 @@ export default function CertifiedTranslationContent() {
 
               {/* Price Badge */}
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.3 }}
                 className="inline-flex items-center gap-2 px-4 py-2 bg-[#0891B2]/10 rounded-full mb-6"
@@ -272,7 +272,7 @@ export default function CertifiedTranslationContent() {
 
               {/* CTAs */}
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.35 }}
                 className="flex flex-wrap gap-3 mb-8"
@@ -294,7 +294,7 @@ export default function CertifiedTranslationContent() {
 
               {/* Trust Badges */}
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.4 }}
                 className="space-y-3"
@@ -328,7 +328,7 @@ export default function CertifiedTranslationContent() {
 
               {/* Transparent Pricing — Quality Score lift + competitive parity with talberta.ca */}
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.45 }}
                 className="mt-6 inline-block bg-white border border-slate-200 rounded-xl p-4 shadow-sm"
@@ -363,7 +363,7 @@ export default function CertifiedTranslationContent() {
             {/* Quote Form */}
             <motion.div
               id="quote-form"
-              initial={{ opacity: 0, x: 20 }}
+              initial={false}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5, delay: 0.2 }}
               className="bg-white rounded-2xl shadow-lg p-6 md:p-8"

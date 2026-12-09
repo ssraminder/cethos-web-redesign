@@ -3,15 +3,21 @@ import { setRequestLocale } from 'next-intl/server'
 import { Link } from '@/i18n/routing'
 import { ArrowRight, Briefcase, Users, MapPin, Clock, Stethoscope } from 'lucide-react'
 import { fullTimeRoles, roleApplyUrl } from '@/lib/careers'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
 const VENDOR_APPLY_URL = 'https://join.cethos.com/apply'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Apply to Cethos — Full-time roles & freelance network',
   description:
     'Apply to Cethos: explore full-time, fully-remote positions, or join our global freelance/vendor network of translators, interpreters, transcribers, and clinical reviewers.',
   alternates: { canonical: 'https://www.cethos.com/apply' },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/apply', params.locale)
+}
+
 
 export default function ApplyPage({ params }: { params: { locale: string } }) {
   setRequestLocale(params.locale)

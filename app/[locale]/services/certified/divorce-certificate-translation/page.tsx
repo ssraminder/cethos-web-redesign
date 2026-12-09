@@ -1,7 +1,8 @@
 import { Metadata } from 'next'
 import DivorceCertificateContent from './DivorceCertificateContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Divorce Certificate Translation Canada | IRCC Certified | Same-Day',
   description: 'Certified divorce certificate translation for IRCC. Divorce decrees, separation agreements, annulments. Same-day service available. 100% acceptance guarantee. Call (587) 600-0786.',
   alternates: {
@@ -15,6 +16,11 @@ export const metadata: Metadata = {
     type: 'website',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/services/certified/divorce-certificate-translation', params.locale)
+}
+
 
 export default function DivorceCertificateTranslationPage() {
   return <DivorceCertificateContent />

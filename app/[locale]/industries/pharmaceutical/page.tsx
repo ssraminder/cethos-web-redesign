@@ -2,8 +2,9 @@ import { Metadata } from 'next'
 import { FAQJsonLd, ServiceJsonLd } from '@/components/JsonLd'
 import { BreadcrumbJsonLd } from '@/components/Breadcrumbs'
 import PharmaceuticalPageContent from './PharmaceuticalPageContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Pharmaceutical Translation Services | Clinical & Regulatory',
   description: 'FDA, EMA & PMDA compliant pharmaceutical translation. Clinical trials, IFUs, SPCs, PILs, regulatory submissions. GCP-trained linguists. 50+ pharma clients worldwide.',
   keywords: ['pharmaceutical translation', 'clinical trial translation', 'FDA translation', 'regulatory translation', 'medical translation', 'pharma localization'],
@@ -16,6 +17,11 @@ export const metadata: Metadata = {
     url: 'https://www.cethos.com/industries/pharmaceutical',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/industries/pharmaceutical', params.locale)
+}
+
 
 const faqs = [
   {

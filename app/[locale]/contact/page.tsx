@@ -2,8 +2,9 @@ import { Metadata } from 'next'
 import ContactPageContent from './ContactPageContent'
 import { LocalBusinessJsonLd } from '@/components/JsonLd'
 import { BreadcrumbJsonLd } from '@/components/Breadcrumbs'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Contact Us | Cethos Solutions Inc.',
   description: 'Contact Cethos Solutions for professional translation services. Offices in Canada, Dubai, and India. Call (587) 600-0786 or email info@cethos.com.',
   keywords: ['contact cethos', 'translation services contact', 'language services', 'translation company Canada', 'get quote'],
@@ -18,6 +19,11 @@ export const metadata: Metadata = {
     type: 'website',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/contact', params.locale)
+}
+
 
 export default function ContactPage() {
   return (
