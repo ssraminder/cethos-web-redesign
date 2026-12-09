@@ -2,6 +2,7 @@ import { MetadataRoute } from 'next';
 import { getAllPublishedPosts, getAllCategorySlugs } from '@/lib/blog-db';
 import { RESEARCH_LANG_VARIANTS, researchUrl, researchHreflangAlternates } from '@/app/[locale]/research/panelLocales';
 import { fullTimeRoles } from '@/lib/careers';
+import { RARE_LANGUAGES } from '@/lib/rare-languages';
 
 const locales = ['en', 'fr'] as const;
 const baseUrl = 'https://www.cethos.com';
@@ -168,5 +169,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       alternates: researchAlternates,
     }));
 
-  return [...staticPages, ...blogPosts, ...categoryPages, ...researchPages];
+  // Rare-language landing pages are English-only (the /fr copies are noindex),
+  // so they are listed once, without hreflang alternates.
+  const languagePages: MetadataRoute.Sitemap = RARE_LANGUAGES.map((l) => ({
+    url: `${baseUrl}/services/languages/${l.slug}`,
+    lastModified: new Date(),
+    changeFrequency: 'monthly' as const,
+    priority: 0.7,
+  }));
+
+  return [...staticPages, ...blogPosts, ...categoryPages, ...researchPages, ...languagePages];
 }
