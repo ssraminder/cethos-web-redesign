@@ -22,10 +22,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     }
   }
 
+  const url = `https://www.cethos.com/services/${service.slug}`
+
   return {
     title: service.title,
     description: service.description,
+    // Without this the page inherits the layout's home-page canonical.
+    alternates: { canonical: url },
     openGraph: {
+      url,
       title: `${service.title} | Cethos`,
       description: service.description,
     },

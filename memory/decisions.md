@@ -269,3 +269,9 @@ If a decision is later reversed or refined, mark the old one **superseded** rath
 ## 2026-12-08 — Blog pages get self-referencing canonicals
 - Found live: every blog post (and /blog, category pages) inherited the [locale] layout canonical = https://www.cethos.com/ (home page). Fixed by setting `alternates.canonical` per post (post.canonical_url, else https://www.cethos.com/blog/<slug>), on /blog and on category pages.
 - First LV guide posts published 8 Dec: /blog/clinician-review-linguistic-validation and /blog/back-translation-vs-dual-forward-translation.
+
+## 2026-12-09 — Technical SEO fixes from Semrush site audit
+- robots.txt no longer disallows `/_next/`. Google needs the JS/CSS/images there to render pages; Semrush counted 1,176 blocked internal resources. Never re-add it.
+- `LandingLocalBusinessJsonLd`: `serviceType` is not valid on LocalBusiness (10 invalid items in the audit) → replaced with `knowsAbout`. Use `serviceType` only on `Service` objects.
+- `/services/[slug]` now sets its own canonical (it inherited the layout's home-page canonical).
+- Known follow-up: most pages hardcode an English canonical in static metadata, so `/fr/...` pages canonicalise to the English URL while the sitemap declares them as hreflang alternates. Fixing needs locale-aware metadata per page.
