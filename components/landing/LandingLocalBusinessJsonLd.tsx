@@ -35,7 +35,9 @@ export function LandingLocalBusinessJsonLd({ areaServed = ['Canada'] }: LandingL
     },
     priceRange: '$$',
     areaServed,
-    serviceType: 'Translation Services',
+    // serviceType is not a LocalBusiness property (Semrush/Schema.org flagged it
+    // as invalid on 10 pages); knowsAbout is the valid equivalent here.
+    knowsAbout: ['Certified translation', 'Translation services', 'Apostille services'],
   }
 
   return (
