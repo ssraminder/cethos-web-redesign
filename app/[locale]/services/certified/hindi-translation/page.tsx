@@ -1,7 +1,8 @@
 import { Metadata } from 'next'
 import HindiTranslationContent from './HindiTranslationContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Hindi Translation Services Canada | Devanagari Certified | IRCC Accepted',
   description: 'Certified Hindi translation for IRCC across Canada. Devanagari script, India documents, birth certificates, academic transcripts. Same-day service available. Call (587) 600-0786.',
   alternates: {
@@ -15,6 +16,11 @@ export const metadata: Metadata = {
     type: 'website',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/services/certified/hindi-translation', params.locale)
+}
+
 
 export default function HindiTranslationPage() {
   return <HindiTranslationContent />

@@ -1,8 +1,9 @@
 import { Metadata } from 'next'
 import { FAQJsonLd } from '@/components/JsonLd'
 import MedicalDevicesContent from './MedicalDevicesContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Medical Device Translation | EU MDR/IVDR Compliance',
   description: 'Specialized medical device translation for EU MDR/IVDR compliance. IFUs, UDI labels, technical documentation, and clinical evaluation reports across 150+ languages.',
   keywords: ['medical device translation', 'EU MDR translation', 'IVDR translation', 'IFU translation', 'UDI label translation', 'medical device documentation'],
@@ -17,6 +18,11 @@ export const metadata: Metadata = {
     canonical: 'https://www.cethos.com/services/lifesciences/medical-devices',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/services/lifesciences/medical-devices', params.locale)
+}
+
 
 const structuredData = {
   "@context": "https://schema.org",

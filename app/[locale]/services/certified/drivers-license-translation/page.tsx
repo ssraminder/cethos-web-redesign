@@ -1,7 +1,8 @@
 import { Metadata } from 'next'
 import DriversLicenseContent from './DriversLicenseContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: "Driver's License Translation Services | Alberta Registries Approved",
   description: "Government of Alberta approved driver's license translation services. Certified translations accepted by Service Alberta, Alberta Registries, and all provincial licensing authorities. From $55, same-day available.",
   keywords: [
@@ -24,6 +25,11 @@ export const metadata: Metadata = {
     type: 'website',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/services/certified/drivers-license-translation', params.locale)
+}
+
 
 export default function DriversLicenseTranslationPage() {
   return (

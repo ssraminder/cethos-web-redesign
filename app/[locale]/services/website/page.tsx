@@ -1,7 +1,8 @@
 import { Metadata } from 'next'
 import WebsitePageContent from './WebsitePageContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Website Localization Services | Cethos Solutions Inc.',
   description:
     'Full website adaptation including content translation, SEO localization, and cultural optimization for global markets. Professional website localization in 200+ languages.',
@@ -18,6 +19,11 @@ export const metadata: Metadata = {
     type: 'website',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/services/website', params.locale)
+}
+
 
 export default function WebsiteLocalizationPage() {
   return <WebsitePageContent />

@@ -68,6 +68,8 @@
       { label: 'Gaming', href: '/industries/gaming' },
       { label: 'E-commerce', href: '/industries/ecommerce' },
       { label: 'Manufacturing', href: '/industries/manufacturing' },
+      { label: 'Oil & Gas', href: '/industries/oil-gas' },
+      { label: 'Government', href: '/industries/government' },
       { label: 'Healthcare', href: '/industries/healthcare' }
     ],
     main: [

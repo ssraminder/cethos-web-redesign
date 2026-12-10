@@ -5,7 +5,8 @@ import Link from 'next/link'
 import { ArrowRight, Globe, CheckCircle, Phone } from 'lucide-react'
 import { Container, Card } from '@/components/ui'
 import { Breadcrumbs, BreadcrumbJsonLd } from '@/components/Breadcrumbs'
-import { useTranslations } from 'next-intl'
+import { useTranslations, useLocale } from 'next-intl'
+import { RARE_LANGUAGES } from '@/lib/rare-languages'
 
 const allLanguages = [
   // A
@@ -74,6 +75,7 @@ export default function LanguagesPageContent() {
   const tWhy = useTranslations('service.languages.why')
   const tCta = useTranslations('service.languages.cta')
   const tRelated = useTranslations('service.languages.related')
+  const isFr = useLocale() === 'fr'
 
   const featuredLanguages = [
     { name: 'Arabic', href: '/services/certified/arabic-translation', description: tFeatured('arabic_desc') },
@@ -93,7 +95,7 @@ export default function LanguagesPageContent() {
         <div className="max-w-[1200px] mx-auto px-8 py-16 md:py-24">
           <Breadcrumbs items={breadcrumbItems} className="mb-6" />
           <motion.h1
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
             className="text-[36px] md:text-[48px] font-bold text-[#0C2340] leading-[1.1] mb-6"
@@ -101,7 +103,7 @@ export default function LanguagesPageContent() {
             {tHero('heading')}
           </motion.h1>
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
             className="text-xl text-[#4B5563] leading-relaxed max-w-3xl mb-8"
@@ -109,7 +111,7 @@ export default function LanguagesPageContent() {
             {tHero('description')}
           </motion.p>
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.2 }}
             className="flex flex-wrap gap-4"
@@ -159,6 +161,31 @@ export default function LanguagesPageContent() {
                   </Card>
                 </Link>
               </motion.div>
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      {/* Less widely spoken languages */}
+      <section className="py-16 bg-white border-t border-slate-100">
+        <Container>
+          <h2 className="text-3xl font-bold text-[#0C2340] text-center mb-4">
+            {isFr ? 'Langues moins répandues' : 'Less widely spoken languages'}
+          </h2>
+          <p className="text-center text-slate-600 mb-8 max-w-2xl mx-auto">
+            {isFr
+              ? 'Documents certifiés, traduction médicale et validation linguistique par des linguistes de langue maternelle.'
+              : 'Certified documents, medical translation and linguistic validation by native-speaking linguists.'}
+          </p>
+          <div className="flex flex-wrap justify-center gap-3 max-w-4xl mx-auto">
+            {RARE_LANGUAGES.map((l) => (
+              <Link
+                key={l.slug}
+                href={`/services/languages/${l.slug}`}
+                className="px-4 py-2 bg-slate-50 rounded-full border border-slate-200 text-sm font-medium text-[#0C2340] hover:border-[#0891B2] hover:text-[#0891B2]"
+              >
+                {l.name}
+              </Link>
             ))}
           </div>
         </Container>

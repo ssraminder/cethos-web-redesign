@@ -1,7 +1,8 @@
 import { Metadata } from 'next'
 import PoliceClearanceContent from './PoliceClearanceContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Police Clearance Translation Canada | RCMP & FBI Certified | Same-Day',
   description: 'Certified police clearance translation for IRCC. RCMP, FBI, and international police certificates. Same-day service available. 100% acceptance guarantee. Call (587) 600-0786.',
   alternates: {
@@ -15,6 +16,11 @@ export const metadata: Metadata = {
     type: 'website',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/services/certified/police-clearance-translation', params.locale)
+}
+
 
 export default function PoliceClearanceTranslationPage() {
   return <PoliceClearanceContent />

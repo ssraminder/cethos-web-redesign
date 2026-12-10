@@ -1,8 +1,9 @@
 import { Metadata } from 'next'
 import { FAQJsonLd } from '@/components/JsonLd'
 import IndustryPageTemplate from '@/components/industries/IndustryPageTemplate'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Oil & Gas Translation Services | Upstream, Midstream & Downstream',
   description: 'Specialized oil & gas translation: drilling, pipelines, LNG, refining, HSE documentation, and regulatory filings in 200+ languages. Calgary-based energy translation experts.',
   keywords: ['oil and gas translation', 'oilfield translation', 'petroleum translation', 'LNG translation', 'pipeline translation', 'HSE translation', 'drilling documentation translation', 'energy translation Calgary'],
@@ -16,6 +17,11 @@ export const metadata: Metadata = {
     url: 'https://www.cethos.com/industries/oil-gas',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/industries/oil-gas', params.locale)
+}
+
 
 const faqs = [
   { question: 'What oil & gas documents do you translate?', answer: 'Drilling and completion programs, equipment and rig manuals, P&IDs, HSE and safety procedures, AER and regulatory filings, PSCs and JOAs, and corporate and investor communications — among others.' },

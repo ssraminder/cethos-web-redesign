@@ -1,8 +1,9 @@
 import { Metadata } from 'next'
 import { FAQJsonLd, ServiceJsonLd } from '@/components/JsonLd'
 import FinancePageContent from './FinancePageContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Financial Translation Services | Banking & Investment',
   description: 'Expert financial translation for banking, investment, insurance & fintech. SEC/FCA compliant. Annual reports, prospectuses, fund documents. Confidential & accurate.',
   keywords: ['financial translation', 'banking translation', 'investment translation', 'SEC translation', 'annual report translation', 'fund document translation'],
@@ -15,6 +16,11 @@ export const metadata: Metadata = {
     url: 'https://www.cethos.com/industries/finance',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/industries/finance', params.locale)
+}
+
 
 const faqs = [
   {

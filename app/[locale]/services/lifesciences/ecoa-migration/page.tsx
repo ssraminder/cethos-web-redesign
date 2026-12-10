@@ -1,8 +1,9 @@
 import { Metadata } from 'next'
 import { FAQJsonLd } from '@/components/JsonLd'
 import EcoaMigrationContent from './EcoaMigrationContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'eCOA Migration Services | ePRO Platform Translation',
   description: 'Expert eCOA migration and ePRO platform translation services. Screenshot review, audio recording, IVRS localization, and format adaptation for clinical trials.',
   keywords: ['eCOA migration', 'ePRO translation', 'electronic COA', 'IVRS translation', 'screenshot review', 'clinical trial technology'],
@@ -17,6 +18,11 @@ export const metadata: Metadata = {
     canonical: 'https://www.cethos.com/services/lifesciences/ecoa-migration',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/services/lifesciences/ecoa-migration', params.locale)
+}
+
 
 const structuredData = {
   "@context": "https://schema.org",

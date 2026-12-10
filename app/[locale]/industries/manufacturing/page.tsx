@@ -1,8 +1,9 @@
 import { Metadata } from 'next'
 import { FAQJsonLd, ServiceJsonLd } from '@/components/JsonLd'
 import ManufacturingPageContent from './ManufacturingPageContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Manufacturing Translation Services | Technical & Industrial',
   description: 'Expert manufacturing translation for technical manuals, safety docs, quality systems & machinery documentation. Rigorous multi-step quality process. 50+ languages. Industry specialists.',
   keywords: ['manufacturing translation', 'technical manual translation', 'industrial translation', 'machinery documentation', 'quality documentation translation'],
@@ -15,6 +16,11 @@ export const metadata: Metadata = {
     url: 'https://www.cethos.com/industries/manufacturing',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/industries/manufacturing', params.locale)
+}
+
 
 const faqs = [
   {

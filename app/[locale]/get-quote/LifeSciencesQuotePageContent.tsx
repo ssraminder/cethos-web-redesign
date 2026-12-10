@@ -13,7 +13,7 @@ export default function LifeSciencesQuotePageContent() {
         <div className="max-w-[1200px] mx-auto px-8 py-24">
           <div className="max-w-3xl mx-auto text-center">
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
               className="text-sm font-semibold text-[#0891B2] uppercase tracking-widest mb-4"
@@ -21,7 +21,7 @@ export default function LifeSciencesQuotePageContent() {
               LIFE SCIENCES SERVICES
             </motion.div>
             <motion.h1
-              initial={{ opacity: 0, y: 20 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.1 }}
               className="text-[40px] md:text-[48px] font-bold text-[#0C2340] leading-[1.1] mb-6"
@@ -29,7 +29,7 @@ export default function LifeSciencesQuotePageContent() {
               Request a Life Sciences Quote
             </motion.h1>
             <motion.p
-              initial={{ opacity: 0, y: 20 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.2 }}
               className="text-xl text-[#4B5563] leading-relaxed mb-6"
@@ -37,7 +37,7 @@ export default function LifeSciencesQuotePageContent() {
               Tell us about your linguistic validation, cognitive debriefing, or clinical translation project and receive a detailed quote within 2 hours.
             </motion.p>
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.3 }}
               className="flex flex-wrap justify-center items-center gap-4 text-sm text-[#4B5563]"

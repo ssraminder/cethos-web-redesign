@@ -1,7 +1,8 @@
 import { Metadata } from 'next'
 import ApostilleContent from './ApostilleContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Apostille Services Canada | Hague Convention Authentication',
   description: "Canada-wide apostille concierge. We collect, notarize, submit to Global Affairs Canada or the correct provincial Competent Authority, and return your authenticated documents. From any province. From $159.",
   keywords: [
@@ -27,6 +28,11 @@ export const metadata: Metadata = {
     type: 'website',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/services/apostille', params.locale)
+}
+
 
 export default function ApostillePage() {
   return (

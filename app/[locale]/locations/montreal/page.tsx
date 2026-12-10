@@ -1,13 +1,19 @@
 import { Metadata } from 'next';
 import LocationPageTemplate from '@/components/locations/LocationPageTemplate';
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: "Montreal Translation Services | Services de traduction a Montreal",
   description: "Services de traduction certifiee a Montreal. Accepte par IRCC. Traduction d'actes de naissance, certificats de mariage et documents d'immigration. 139 avis 5 etoiles. A partir de 65$.",
   alternates: {
     canonical: 'https://www.cethos.com/locations/montreal'
   }
 };
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/locations/montreal', params.locale)
+}
+
 
 export default function MontrealTranslationPage() {
   return (

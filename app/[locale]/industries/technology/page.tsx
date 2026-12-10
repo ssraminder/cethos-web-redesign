@@ -1,8 +1,9 @@
 import { Metadata } from 'next'
 import { FAQJsonLd, ServiceJsonLd } from '@/components/JsonLd'
 import TechnologyPageContent from './TechnologyPageContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Technology Translation & Software Localization Services',
   description: 'Expert technology translation for software, apps, documentation, APIs & technical content. Continuous localization. 100+ languages. Agile-friendly workflows.',
   keywords: ['technology translation', 'software localization', 'technical translation', 'IT translation', 'app localization', 'API documentation translation'],
@@ -15,6 +16,11 @@ export const metadata: Metadata = {
     url: 'https://www.cethos.com/industries/technology',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/industries/technology', params.locale)
+}
+
 
 const faqs = [
   {

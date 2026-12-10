@@ -1,8 +1,9 @@
 import { Metadata } from 'next'
 import { FAQJsonLd, ServiceJsonLd } from '@/components/JsonLd'
 import EcommercePageContent from './EcommercePageContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'E-commerce Translation & Localization Services',
   description: 'E-commerce translation for product listings, descriptions, customer service & marketing. Amazon, Shopify, Magento integration. Multilingual SEO included.',
   keywords: ['ecommerce translation', 'product listing translation', 'amazon translation', 'shopify localization', 'ecommerce localization', 'multilingual ecommerce'],
@@ -15,6 +16,11 @@ export const metadata: Metadata = {
     url: 'https://www.cethos.com/industries/ecommerce',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/industries/ecommerce', params.locale)
+}
+
 
 const faqs = [
   {

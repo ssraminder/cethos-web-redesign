@@ -143,7 +143,7 @@ export default function LifeSciencesPageContent() {
 
           <div className="max-w-4xl">
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
               className="text-sm font-semibold text-[#0891B2] uppercase tracking-widest mb-4"
@@ -152,7 +152,7 @@ export default function LifeSciencesPageContent() {
             </motion.div>
 
             <motion.h1
-              initial={{ opacity: 0, y: 20 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.1 }}
               className="text-[40px] md:text-[52px] font-bold text-white leading-[1.1] mb-6"
@@ -161,7 +161,7 @@ export default function LifeSciencesPageContent() {
             </motion.h1>
 
             <motion.p
-              initial={{ opacity: 0, y: 20 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.2 }}
               className="text-xl text-white/80 leading-relaxed mb-8 max-w-3xl"
@@ -170,7 +170,7 @@ export default function LifeSciencesPageContent() {
             </motion.p>
 
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.3 }}
               className="flex flex-wrap gap-4 mb-10"
@@ -190,7 +190,7 @@ export default function LifeSciencesPageContent() {
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.4 }}
               className="flex flex-wrap items-center gap-6 text-sm text-white/70"

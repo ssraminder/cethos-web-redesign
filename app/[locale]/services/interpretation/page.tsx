@@ -1,7 +1,8 @@
 import { Metadata } from 'next'
 import InterpretationPageContent from './InterpretationPageContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Interpretation Services Across Canada | In-Person, Phone & Video',
   description: 'Professional interpretation services across Canada. On-site, over-the-phone (OPI), and video remote interpretation (VRI) in 200+ languages. 24/7 availability. HIPAA compliant medical, certified legal, and conference interpreters.',
   keywords: [
@@ -62,6 +63,11 @@ export const metadata: Metadata = {
     },
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/services/interpretation', params.locale)
+}
+
 
 // JSON-LD structured data for the service
 const jsonLd = {

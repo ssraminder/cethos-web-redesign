@@ -1,13 +1,19 @@
 import { Metadata } from 'next';
 import LocationPageTemplate from '@/components/locations/LocationPageTemplate';
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Edmonton Translation Services | Certified IRCC Translation',
   description: 'Certified translation services in Edmonton. IRCC accepted for immigration, PR & citizenship. Birth certificate & marriage certificate translation. 139 five-star reviews. From $55.',
   alternates: {
     canonical: 'https://www.cethos.com/locations/edmonton'
   }
 };
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/locations/edmonton', params.locale)
+}
+
 
 export default function EdmontonTranslationPage() {
   return (

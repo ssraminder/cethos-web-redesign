@@ -1,7 +1,8 @@
 import { Metadata } from 'next'
 import AlbertaRegistriesContent from './AlbertaRegistriesContent'
+import { withLocaleAlternates } from '@/lib/seo-alternates'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: "Driver's License Translation for Alberta Registries | Calgary, Lethbridge & Edmonton | Cethos",
   description:
     "Certified driver's license translations for Alberta Registries in Calgary, Lethbridge, and Edmonton. Same-day service available. Trusted by registry offices across Alberta. From $35.",
@@ -27,6 +28,11 @@ export const metadata: Metadata = {
     type: 'website',
   },
 }
+
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  return withLocaleAlternates(baseMetadata, '/services/certified/drivers-license-translation/alberta-registries', params.locale)
+}
+
 
 export default function AlbertaRegistriesPage() {
   return (
