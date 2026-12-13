@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from 'next-intl'
 import { getMessages, setRequestLocale } from 'next-intl/server'
 import { routing } from '@/i18n/routing'
 import { CethosHeader, CethosFooter } from '@/components/layout'
+import { SiteDirectoryFallback } from '@/components/layout/SiteDirectoryFallback'
 import { OrganizationJsonLd, WebSiteJsonLd } from '@/components/JsonLdServer'
 import { GoogleTagManager } from '@/components/GoogleTagManager'
 import TrackingPixels from '@/components/TrackingPixels'
@@ -117,7 +118,7 @@ export default async function LocaleLayout({
       <NextIntlClientProvider messages={messages}>
         <CethosHeader ctaType="login" locale={locale} />
         <main>{children}</main>
-        <CethosFooter locale={locale} />
+        <CethosFooter locale={locale} fallback={<SiteDirectoryFallback locale={locale} />} />
         {/* In-house live chat (replaces Tawk.to) — chats land in the portal inbox */}
         <ChatWidget />
       </NextIntlClientProvider>
