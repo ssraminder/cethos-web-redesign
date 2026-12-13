@@ -287,3 +287,6 @@ If a decision is later reversed or refined, mark the old one **superseded** rath
 - Server-rendered (no framer-motion) for fast LCP. English URL is canonical for every locale; /fr copies are noindex and the sitemap lists English only.
 - Each entry must carry language-specific facts (calendar, script, variants). No per-language vendor counts, prices or turnaround promises. Only add languages the vendor pool can deliver (Hmong, Chuukese, Karen had 0 vendors on 9 Dec).
 - Linked from the /services/languages hub ("Less widely spoken languages").
+
+## 2026-12-13 — Sitemap lists only final URLs
+- Removed /services/certified/edmonton-translation-agency from the sitemap: next.config.js 308-redirects it to /locations/edmonton (already listed). Semrush flagged it as the site audit's only error. Never list a redirected path in the sitemap.
