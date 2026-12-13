@@ -130,29 +130,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }))
   );
 
-  // Blog posts (per locale with alternates)
+  // Blog posts and categories are English-only content: the /fr URLs render the
+  // same English text and canonicalise to the English URL, so listing them made
+  // site audits flag ~130 "non-canonical URL in sitemap" errors. List English only.
   const posts = await getAllPublishedPosts();
-  const blogPosts: MetadataRoute.Sitemap = posts.flatMap((post) =>
-    locales.map((locale) => ({
-      url: localizedUrl(`/blog/${post.slug}`, locale),
-      lastModified: new Date(post.updated_at),
-      changeFrequency: 'weekly' as const,
-      priority: 0.7,
-      alternates: alternates(`/blog/${post.slug}`),
-    }))
-  );
+  const blogPosts: MetadataRoute.Sitemap = posts.map((post) => ({
+    url: localizedUrl(`/blog/${post.slug}`, 'en'),
+    lastModified: new Date(post.updated_at),
+    changeFrequency: 'weekly' as const,
+    priority: 0.7,
+  }));
 
-  // Blog categories (per locale with alternates)
   const categorySlugs = await getAllCategorySlugs();
-  const categoryPages: MetadataRoute.Sitemap = categorySlugs.flatMap((slug) =>
-    locales.map((locale) => ({
-      url: localizedUrl(`/blog/category/${slug}`, locale),
-      lastModified: new Date(),
-      changeFrequency: 'weekly' as const,
-      priority: 0.6,
-      alternates: alternates(`/blog/category/${slug}`),
-    }))
-  );
+  const categoryPages: MetadataRoute.Sitemap = categorySlugs.map((slug) => ({
+    url: localizedUrl(`/blog/category/${slug}`, 'en'),
+    lastModified: new Date(),
+    changeFrequency: 'weekly' as const,
+    priority: 0.6,
+  }));
 
   // Research-page language variants (/research, /fr/research, /research/<lang>)
   // as one hreflang cluster across all 8 languages. The plain /research and

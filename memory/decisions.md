@@ -294,3 +294,6 @@ If a decision is later reversed or refined, mark the old one **superseded** rath
 ## 2026-12-13 — Server-rendered fallback nav + /site-map page
 - Semrush audit (no JS) flagged 319 "orphaned sitemap pages" because the header/footer nav is a client-side web component. Fix: `components/layout/SiteDirectoryFallback.tsx` renders plain `<a>` links (from `lib/site-directory.ts`) inside the footer placeholder until `<cethos-footer>` loads, and a new server page `/site-map` lists every page incl. all blog posts, blog categories and career roles.
 - Rule: when adding or removing a page in `app/sitemap.ts`, update `lib/site-directory.ts` too.
+
+## 2026-12-13 — Blog posts/categories listed English-only in sitemap
+- Blog content is English-only; /fr/blog/* canonicalises to the English URL. Listing the /fr copies in sitemap.xml produced ~132 "non-canonical URL in sitemap" errors in the Semrush audit once the fallback nav let the crawler reach them. Sitemap now lists only English blog URLs (no hreflang); /site-map links English blog URLs on every locale.
