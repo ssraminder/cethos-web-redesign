@@ -33,6 +33,11 @@ interface CethosFooterProps {
   minimal?: boolean;
   hideIndustries?: boolean;
   locale?: string;
+  /**
+   * Server-rendered HTML nav shown until the web component loads. Gives
+   * crawlers that don't run JavaScript real links (see SiteDirectoryFallback).
+   */
+  fallback?: React.ReactNode;
 }
 
 export function CethosHeader({ currentSite, hideCta, theme, ctaType = 'login', locale }: CethosHeaderProps) {
@@ -94,7 +99,7 @@ export function CethosHeader({ currentSite, hideCta, theme, ctaType = 'login', l
   );
 }
 
-export function CethosFooter({ minimal, hideIndustries, locale }: CethosFooterProps) {
+export function CethosFooter({ minimal, hideIndustries, locale, fallback }: CethosFooterProps) {
   const [isLoaded, setIsLoaded] = useState(false);
   const placeholderRef = useRef<HTMLElement>(null);
 
@@ -154,6 +159,14 @@ export function CethosFooter({ minimal, hideIndustries, locale }: CethosFooterPr
               <div className="animate-pulse bg-gray-700 h-4 w-20 rounded" />
             </div>
           </div>
+        </footer>
+      );
+    }
+
+    if (fallback) {
+      return (
+        <footer ref={placeholderRef} className="bg-[#0C2340] py-16">
+          {fallback}
         </footer>
       );
     }

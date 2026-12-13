@@ -43,6 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: '/privacy', changeFrequency: 'monthly', priority: 0.3 },
     { path: '/terms', changeFrequency: 'monthly', priority: 0.3 },
     { path: '/cookies', changeFrequency: 'monthly', priority: 0.3 },
+    { path: '/site-map', changeFrequency: 'weekly', priority: 0.3 },
 
     // Industries
     { path: '/industries/ecommerce', changeFrequency: 'monthly', priority: 0.8 },

@@ -290,3 +290,7 @@ If a decision is later reversed or refined, mark the old one **superseded** rath
 
 ## 2026-12-13 — Sitemap lists only final URLs
 - Removed /services/certified/edmonton-translation-agency from the sitemap: next.config.js 308-redirects it to /locations/edmonton (already listed). Semrush flagged it as the site audit's only error. Never list a redirected path in the sitemap.
+
+## 2026-12-13 — Server-rendered fallback nav + /site-map page
+- Semrush audit (no JS) flagged 319 "orphaned sitemap pages" because the header/footer nav is a client-side web component. Fix: `components/layout/SiteDirectoryFallback.tsx` renders plain `<a>` links (from `lib/site-directory.ts`) inside the footer placeholder until `<cethos-footer>` loads, and a new server page `/site-map` lists every page incl. all blog posts, blog categories and career roles.
+- Rule: when adding or removing a page in `app/sitemap.ts`, update `lib/site-directory.ts` too.
