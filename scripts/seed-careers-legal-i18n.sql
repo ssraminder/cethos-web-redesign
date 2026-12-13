@@ -89,7 +89,7 @@ BEGIN
     (ns_id, 'heading', 0, 'en', 'Freelance Linguists', 'published'),
     (ns_id, 'description', 0, 'en', 'Are you a professional translator, interpreter, or language specialist? Join our network of freelance linguists and work on diverse projects from clients around the world.', 'published'),
     (ns_id, 'cta', 0, 'en', 'Join Our Network', 'published'),
-    (ns_id, 'note', 0, 'en', 'Send your CV and language combinations to linguists@cethos.com', 'published')
+    (ns_id, 'note', 0, 'en', 'Questions about applying? Email careers@cethos.com', 'published')
   ON CONFLICT (namespace_id, key, segment_index, locale) DO NOTHING;
 
   -- ============================================================

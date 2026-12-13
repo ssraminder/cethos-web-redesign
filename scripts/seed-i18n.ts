@@ -613,7 +613,7 @@ const translations: TranslationSeed[] = [
   { namespace: 'careers.freelance', key: 'heading', value: 'Freelance Linguists' },
   { namespace: 'careers.freelance', key: 'description', value: 'Are you a professional translator, interpreter, or language specialist? Join our network of freelance linguists and work on diverse projects from clients around the world.' },
   { namespace: 'careers.freelance', key: 'cta', value: 'Join Our Network' },
-  { namespace: 'careers.freelance', key: 'note', value: 'Send your CV and language combinations to linguists@cethos.com' },
+  { namespace: 'careers.freelance', key: 'note', value: 'Questions about applying? Email careers@cethos.com' },
 
   // =============================================
   // CAREERS PAGE - Contact

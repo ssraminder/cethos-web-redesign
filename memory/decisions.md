@@ -304,3 +304,4 @@ If a decision is later reversed or refined, mark the old one **superseded** rath
 - New `/industries` hub page (industry breadcrumbs linked to a 404). Added to sitemap and site directory. Blurbs avoid unproven claims (no HIPAA/ATA/client counts).
 - `FullTimeRole.datePosted` (first-commit date of each role) feeds JobPosting JSON-LD; Google requires it.
 - Semrush Site Audit (project 29553435): subdomain crawling turned off, page limit 1000, weekly Sunday schedule kept.
+- 13 Dec: careers page freelance note pointed applicants to linguists@cethos.com, which bounces. Changed (DB + seed files) to "Questions about applying? Email careers@cethos.com"; the Apply CTA already goes to join.cethos.com/apply.
