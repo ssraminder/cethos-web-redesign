@@ -37,12 +37,12 @@ export default async function SiteMapPage({ params }: { params: { locale: string
     {
       id: 'guides',
       title: { en: 'Guides and articles', fr: 'Guides et articles' },
-      links: posts.map((p) => ({ label: p.title, href: `/blog/${p.slug}` })),
+      links: posts.map((p) => ({ label: p.title, href: `/blog/${p.slug}`, englishOnly: true })),
     },
     {
       id: 'blog-categories',
       title: { en: 'Blog categories', fr: 'Catégories du blogue' },
-      links: categories.map((c) => ({ label: c.name, href: `/blog/category/${c.slug}` })),
+      links: categories.map((c) => ({ label: c.name, href: `/blog/category/${c.slug}`, englishOnly: true })),
     },
     {
       id: 'careers',
