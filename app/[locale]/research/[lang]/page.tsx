@@ -1,3 +1,4 @@
+import { fitTitle } from '@/lib/seo-title'
 import { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import { getNamespaceMessages } from '@/lib/i18n'
@@ -34,9 +35,9 @@ export async function generateMetadata({
     'Join the Cethos Language & Research Panel: paid online interviews and focus groups with native speakers and patients that make translated health questionnaires clearer.'
 
   return {
-    // Absolute: the seeded meta.title already ends in "| Cethos"; the layout's
-    // "%s | Cethos" template would double it.
-    title: { absolute: title },
+    // fitTitle strips the "| Cethos" already in the seeded meta.title (so the
+    // layout template can't double it) and keeps translated titles under 70.
+    title: fitTitle(title),
     description,
     alternates: {
       canonical: researchUrl(lang),

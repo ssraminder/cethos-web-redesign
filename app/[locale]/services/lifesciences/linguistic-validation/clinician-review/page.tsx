@@ -4,7 +4,7 @@ import ClinicianReviewContent from './ClinicianReviewContent'
 import { withLocaleAlternates } from '@/lib/seo-alternates'
 
 const baseMetadata: Metadata = {
-  title: 'Clinician Review in Linguistic Validation | ISPOR & PROMIS Methodology',
+  title: 'Clinician Review in Linguistic Validation | ISPOR Method',
   description: 'In-country clinician review as part of ISPOR- and PROMIS/FACIT-guided linguistic validation. Qualified physicians verify medical terminology and conceptual equivalence for PRO, ClinRO, ObsRO, and PerfO instruments.',
   keywords: ['clinician review', 'linguistic validation', 'ISPOR clinician review', 'PROMIS translation', 'FACIT methodology', 'expert review', 'COA translation', 'conceptual equivalence', 'in-country clinician'],
   openGraph: {

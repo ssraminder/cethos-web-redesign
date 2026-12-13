@@ -41,7 +41,7 @@ export const RARE_LANGUAGES: RareLanguage[] = [
     slug: 'farsi-translation',
     name: 'Farsi (Persian)',
     nativeName: 'فارسی',
-    metaTitle: 'Farsi Translation Services | Persian Certified & Medical Translation',
+    metaTitle: 'Farsi (Persian) Translation Services | Certified & Medical',
     metaDescription:
       'Professional Farsi (Persian) translation by native linguists: certified documents, legal, medical and clinical trial materials. Iranian Farsi and Dari. ISO 17100:2015 certified.',
     intro:
@@ -67,7 +67,7 @@ export const RARE_LANGUAGES: RareLanguage[] = [
     slug: 'urdu-translation',
     name: 'Urdu',
     nativeName: 'اردو',
-    metaTitle: 'Urdu Translation Services | Certified, Legal & Medical Urdu Translation',
+    metaTitle: 'Urdu Translation Services | Certified, Legal & Medical',
     metaDescription:
       'Urdu translation by native linguists: certified documents, legal, medical and clinical trial materials, in Nastaliq script. ISO 17100:2015 certified. Request a quote.',
     intro:
@@ -93,7 +93,7 @@ export const RARE_LANGUAGES: RareLanguage[] = [
     slug: 'swahili-translation',
     name: 'Swahili',
     nativeName: 'Kiswahili',
-    metaTitle: 'Swahili Translation Services | Kiswahili Certified & Medical Translation',
+    metaTitle: 'Swahili Translation Services | Certified & Medical',
     metaDescription:
       'Swahili (Kiswahili) translation by native East African linguists: documents, NGO and public health content, clinical trial materials. Kenyan and Tanzanian Swahili.',
     intro:
@@ -119,7 +119,7 @@ export const RARE_LANGUAGES: RareLanguage[] = [
     slug: 'amharic-translation',
     name: 'Amharic',
     nativeName: 'አማርኛ',
-    metaTitle: 'Amharic Translation Services | Certified & Medical Amharic Translation',
+    metaTitle: 'Amharic Translation Services | Certified & Medical',
     metaDescription:
       'Amharic translation by native Ethiopian linguists: certified documents, legal, medical and clinical trial materials in Ge\'ez script, with Ethiopian calendar dates converted.',
     intro:
@@ -145,7 +145,7 @@ export const RARE_LANGUAGES: RareLanguage[] = [
     slug: 'tagalog-translation',
     name: 'Tagalog (Filipino)',
     nativeName: 'Tagalog / Filipino',
-    metaTitle: 'Tagalog Translation Services | Filipino Certified & Medical Translation',
+    metaTitle: 'Tagalog (Filipino) Translation Services | Certified & Medical',
     metaDescription:
       'Tagalog and Filipino translation by native linguists: certified documents, healthcare and clinical trial materials, and business content. ISO 17100:2015 certified.',
     intro:
@@ -171,7 +171,7 @@ export const RARE_LANGUAGES: RareLanguage[] = [
     slug: 'somali-translation',
     name: 'Somali',
     nativeName: 'Af-Soomaali',
-    metaTitle: 'Somali Translation Services | Certified, Medical & Community Translation',
+    metaTitle: 'Somali Translation Services | Certified & Medical',
     metaDescription:
       'Somali translation by native linguists: certified documents, healthcare, public service and clinical trial materials. Maxaa and Maay Somali. ISO 17100:2015 certified.',
     intro:
@@ -197,7 +197,7 @@ export const RARE_LANGUAGES: RareLanguage[] = [
     slug: 'pashto-translation',
     name: 'Pashto',
     nativeName: 'پښتو',
-    metaTitle: 'Pashto Translation Services | Certified & Medical Pashto Translation',
+    metaTitle: 'Pashto Translation Services | Certified & Medical',
     metaDescription:
       'Pashto translation by native linguists from Afghanistan and Pakistan: certified documents, legal, medical and humanitarian materials. ISO 17100:2015 certified.',
     intro:
@@ -223,7 +223,7 @@ export const RARE_LANGUAGES: RareLanguage[] = [
     slug: 'tigrinya-translation',
     name: 'Tigrinya',
     nativeName: 'ትግርኛ',
-    metaTitle: 'Tigrinya Translation Services | Certified & Medical Tigrinya Translation',
+    metaTitle: 'Tigrinya Translation Services | Certified & Medical',
     metaDescription:
       'Tigrinya translation by native linguists: certified documents, healthcare and public service materials for Eritrean and Ethiopian readers, in Ge\'ez script.',
     intro:
@@ -249,7 +249,7 @@ export const RARE_LANGUAGES: RareLanguage[] = [
     slug: 'burmese-translation',
     name: 'Burmese (Myanmar)',
     nativeName: 'မြန်မာဘာသာ',
-    metaTitle: 'Burmese Translation Services | Myanmar Language Certified & Medical',
+    metaTitle: 'Burmese (Myanmar) Translation Services | Certified & Medical',
     metaDescription:
       'Burmese (Myanmar) translation by native linguists: certified documents, healthcare, humanitarian and clinical materials, delivered in Unicode, not Zawgyi.',
     intro:
@@ -275,7 +275,7 @@ export const RARE_LANGUAGES: RareLanguage[] = [
     slug: 'khmer-translation',
     name: 'Khmer (Cambodian)',
     nativeName: 'ភាសាខ្មែរ',
-    metaTitle: 'Khmer Translation Services | Cambodian Certified & Medical Translation',
+    metaTitle: 'Khmer (Cambodian) Translation Services | Certified & Medical',
     metaDescription:
       'Khmer (Cambodian) translation by native linguists: certified documents, healthcare, legal and clinical trial materials, checked for correct Khmer script rendering.',
     intro:

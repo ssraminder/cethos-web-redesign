@@ -1,3 +1,4 @@
+import { fitTitle } from '@/lib/seo-title';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
@@ -33,7 +34,7 @@ export async function generateMetadata({
     || `https://www.cethos.com/blog/${post.slug}`;
 
   return {
-    title: post.meta_title || `${post.title} | Cethos Blog`,
+    title: fitTitle(post.meta_title || post.title),
     description,
     alternates: { canonical },
     openGraph: {

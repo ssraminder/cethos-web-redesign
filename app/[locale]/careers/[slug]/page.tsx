@@ -1,3 +1,4 @@
+import { fitTitle } from '@/lib/seo-title'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { setRequestLocale } from 'next-intl/server'
@@ -21,7 +22,7 @@ export async function generateMetadata({
   if (!role) return {}
   const url = `https://www.cethos.com/careers/${role.slug}`
   return {
-    title: `${role.title} — Careers`,
+    title: fitTitle(`${role.title} — Careers`),
     description: role.blurb,
     alternates: { canonical: url },
     openGraph: {
@@ -65,6 +66,7 @@ export default function CareerRolePage({
     '@type': 'JobPosting',
     title: role.title,
     description: role.blurb,
+    datePosted: role.datePosted,
     employmentType: role.employmentTypeLd ?? 'FULL_TIME',
     // Dual-arrangement roles (onsiteAddress + alsoRemote) advertise both the
     // physical office and TELECOMMUTE/Worldwide, per Google's combined

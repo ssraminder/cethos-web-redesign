@@ -297,3 +297,10 @@ If a decision is later reversed or refined, mark the old one **superseded** rath
 
 ## 2026-12-13 — Blog posts/categories listed English-only in sitemap
 - Blog content is English-only; /fr/blog/* canonicalises to the English URL. Listing the /fr copies in sitemap.xml produced ~132 "non-canonical URL in sitemap" errors in the Semrush audit once the fallback nav let the crawler reach them. Sitemap now lists only English blog URLs (no hreflang); /site-map links English blog URLs on every locale.
+
+## 2026-12-13 — Title length, /industries hub, JobPosting datePosted (Semrush audit fixes)
+- `lib/seo-title.ts` `fitTitle()` returns an absolute title: strips any existing "| Cethos…" suffix (blog meta_titles already had it, so the layout template doubled the brand), keeps " | Cethos" only when the result is ≤62 chars, else drops it, and only cuts (separator, then parentheses, then words) above 70 chars. Used by blog posts, careers roles, rare-language pages and /research/[lang]. Static pages with >70-char titles were shortened by hand.
+- Three blog posts got shorter `meta_title` values in the DB (fda-labeling-requirements-2024, clinical-trial-translation-challenges, the Punjabi immigration post); four posts had `http://cethos.com` nofollow links rewritten to https://www.cethos.com/.
+- New `/industries` hub page (industry breadcrumbs linked to a 404). Added to sitemap and site directory. Blurbs avoid unproven claims (no HIPAA/ATA/client counts).
+- `FullTimeRole.datePosted` (first-commit date of each role) feeds JobPosting JSON-LD; Google requires it.
+- Semrush Site Audit (project 29553435): subdomain crawling turned off, page limit 1000, weekly Sunday schedule kept.

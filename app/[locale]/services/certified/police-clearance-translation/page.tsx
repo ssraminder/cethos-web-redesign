@@ -3,7 +3,7 @@ import PoliceClearanceContent from './PoliceClearanceContent'
 import { withLocaleAlternates } from '@/lib/seo-alternates'
 
 const baseMetadata: Metadata = {
-  title: 'Police Clearance Translation Canada | RCMP & FBI Certified | Same-Day',
+  title: 'Police Clearance Translation Canada | RCMP & FBI',
   description: 'Certified police clearance translation for IRCC. RCMP, FBI, and international police certificates. Same-day service available. 100% acceptance guarantee. Call (587) 600-0786.',
   alternates: {
     canonical: 'https://www.cethos.com/services/certified/police-clearance-translation',
