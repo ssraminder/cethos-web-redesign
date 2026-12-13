@@ -86,7 +86,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: '/services/certified/spanish-translation', changeFrequency: 'weekly', priority: 0.8 },
     { path: '/services/certified/french-translation', changeFrequency: 'weekly', priority: 0.8 },
     { path: '/services/certified/mandarin-translation', changeFrequency: 'weekly', priority: 0.8 },
-    { path: '/services/certified/edmonton-translation-agency', changeFrequency: 'weekly', priority: 0.8 },
     { path: '/services/certified/wes-evaluation', changeFrequency: 'weekly', priority: 0.8 },
     { path: '/services/certified/express-entry', changeFrequency: 'weekly', priority: 0.8 },
     { path: '/services/certified/iqas-alberta', changeFrequency: 'weekly', priority: 0.8 },
