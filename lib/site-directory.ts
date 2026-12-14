@@ -98,6 +98,7 @@ export const SITE_DIRECTORY: DirectorySection[] = [
     id: 'industries',
     title: { en: 'Industries', fr: 'Secteurs' },
     links: [
+      { label: 'All Industries', href: '/industries' },
       { label: 'Pharmaceutical', href: '/industries/pharmaceutical' },
       { label: 'Healthcare', href: '/industries/healthcare' },
       { label: 'Legal', href: '/industries/legal' },

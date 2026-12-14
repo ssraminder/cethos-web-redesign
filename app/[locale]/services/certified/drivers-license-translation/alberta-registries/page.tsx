@@ -3,7 +3,7 @@ import AlbertaRegistriesContent from './AlbertaRegistriesContent'
 import { withLocaleAlternates } from '@/lib/seo-alternates'
 
 const baseMetadata: Metadata = {
-  title: "Driver's License Translation for Alberta Registries | Calgary, Lethbridge & Edmonton | Cethos",
+  title: { absolute: "Driver's License Translation for Alberta Registries | Cethos" },
   description:
     "Certified driver's license translations for Alberta Registries in Calgary, Lethbridge, and Edmonton. Same-day service available. Trusted by registry offices across Alberta. From $35.",
   keywords: [

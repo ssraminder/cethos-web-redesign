@@ -1,3 +1,4 @@
+import { fitTitle } from '@/lib/seo-title'
 import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
 import Link from 'next/link'
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // the /fr copy is kept out of the index so it is not a duplicate.
   const url = `${BASE_URL}/services/languages/${lang.slug}`
   return {
-    title: lang.metaTitle,
+    title: fitTitle(lang.metaTitle),
     description: lang.metaDescription,
     alternates: { canonical: url },
     robots: params.locale === 'en' ? undefined : { index: false, follow: true },

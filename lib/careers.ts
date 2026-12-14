@@ -20,6 +20,8 @@ export interface JdSection {
 
 export interface FullTimeRole {
   slug: string
+  /** ISO date the role was first published (JobPosting datePosted, required by Google). */
+  datePosted: string
   title: string
   location: string
   type: string
@@ -66,6 +68,7 @@ const ABOUT_CETHOS =
 export const fullTimeRoles: FullTimeRole[] = [
   {
     slug: 'lv-qa-project-coordinator-freelance',
+    datePosted: '2026-08-25',
     title: 'LV Project Coordinator (Linguistic Validation)',
     location: 'Fully remote (global)',
     type: 'Freelance / Contract',
@@ -123,6 +126,7 @@ export const fullTimeRoles: FullTimeRole[] = [
   },
   {
     slug: 'qa-reviewer-cogdeb-clinician-review-freelance',
+    datePosted: '2026-09-03',
     title: 'QA Reviewer — Cognitive Debriefing & Clinician Review Reports',
     location: 'Fully remote (global)',
     type: 'Freelance / Contract',
@@ -183,6 +187,7 @@ export const fullTimeRoles: FullTimeRole[] = [
   },
   {
     slug: 'iso-certification-quality-compliance-specialist',
+    datePosted: '2026-09-02',
     title: 'ISO Certification & Quality Compliance Specialist (ISO 17100 · 9001 · 27001)',
     location: 'Fully remote (global)',
     type: 'Contract',
@@ -242,6 +247,7 @@ export const fullTimeRoles: FullTimeRole[] = [
   },
   {
     slug: 'head-of-operations-remote',
+    datePosted: '2026-09-04',
     title: 'Head of Operations — Linguistic Validation & Translation (Remote)',
     location: 'Fully remote (global)',
     type: 'Full-time',
@@ -309,6 +315,7 @@ export const fullTimeRoles: FullTimeRole[] = [
   },
   {
     slug: 'head-of-operations-calgary',
+    datePosted: '2026-09-04',
     title: 'Head of Operations — Linguistic Validation & Translation (Calgary)',
     location: 'On-site — Calgary, AB',
     type: 'Full-time',
@@ -381,6 +388,7 @@ export const fullTimeRoles: FullTimeRole[] = [
   },
   {
     slug: 'business-development-manager-lv-coa',
+    datePosted: '2026-06-15',
     title: 'Business Development Manager (Linguistic Validation & COA/eCOA)',
     location: 'Fully remote (global)',
     type: 'Full-time',
@@ -428,6 +436,7 @@ export const fullTimeRoles: FullTimeRole[] = [
   },
   {
     slug: 'operations-vendor-manager-cogdeb-clinro',
+    datePosted: '2026-06-15',
     title: 'Operations & Vendor Manager (Cognitive Debriefing & Clinician Review)',
     location: 'Fully remote (global)',
     type: 'Full-time',
@@ -475,6 +484,7 @@ export const fullTimeRoles: FullTimeRole[] = [
   },
   {
     slug: 'project-coordinator-translation-lv',
+    datePosted: '2026-07-09',
     title: 'Project Coordinator (Translation & Linguistic Validation)',
     location: 'On-site — Calgary, AB',
     type: 'Full-time',
@@ -537,6 +547,7 @@ export const fullTimeRoles: FullTimeRole[] = [
   },
   {
     slug: 'project-coordinator-lv-translation-remote',
+    datePosted: '2026-07-10',
     title: 'Project Coordinator — Linguistic Validation & Translation (Remote)',
     location: 'Fully remote (global)',
     type: 'Full-time',
@@ -596,6 +607,7 @@ export const fullTimeRoles: FullTimeRole[] = [
   },
   {
     slug: 'account-manager-lv-clinical-translation',
+    datePosted: '2026-08-05',
     title: 'Account Manager — Linguistic Validation & Clinical Translation',
     location: 'Calgary, AB (on-site) or Fully remote (global)',
     type: 'Full-time',

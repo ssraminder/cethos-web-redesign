@@ -3,7 +3,7 @@ import PunjabiTranslationContent from './PunjabiTranslationContent'
 import { withLocaleAlternates } from '@/lib/seo-alternates'
 
 const baseMetadata: Metadata = {
-  title: 'Punjabi Translation Services Canada | Gurmukhi Certified | IRCC Accepted',
+  title: 'Punjabi Translation Services Canada | IRCC Accepted',
   description: 'Certified Punjabi translation for IRCC across Canada. Gurmukhi script, Punjab documents, birth certificates, marriage certificates. Same-day service available. Call (587) 600-0786.',
   alternates: {
     canonical: 'https://www.cethos.com/services/certified/punjabi-translation',

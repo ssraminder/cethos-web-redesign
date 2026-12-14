@@ -83,7 +83,7 @@ FROM cethosweb_i18n_namespaces n,
   ('heading', 'Freelance Linguists'),
   ('description', 'Are you a professional translator, interpreter, or language specialist? Join our network of freelance linguists and work on diverse projects from clients around the world.'),
   ('cta', 'Join Our Network'),
-  ('note', 'Send your CV and language combinations to linguists@cethos.com')
+  ('note', 'Questions about applying? Email careers@cethos.com')
 ) AS v(key, value)
 WHERE n.name = 'careers.freelance'
 ON CONFLICT (namespace_id, key, segment_index, locale) DO NOTHING;

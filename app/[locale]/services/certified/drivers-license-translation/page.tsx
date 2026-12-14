@@ -3,7 +3,7 @@ import DriversLicenseContent from './DriversLicenseContent'
 import { withLocaleAlternates } from '@/lib/seo-alternates'
 
 const baseMetadata: Metadata = {
-  title: "Driver's License Translation Services | Alberta Registries Approved",
+  title: "Driver's License Translation | Alberta Registries Approved",
   description: "Government of Alberta approved driver's license translation services. Certified translations accepted by Service Alberta, Alberta Registries, and all provincial licensing authorities. From $55, same-day available.",
   keywords: [
     "driver's license translation Alberta",

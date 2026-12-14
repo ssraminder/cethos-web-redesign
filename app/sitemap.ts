@@ -46,6 +46,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: '/site-map', changeFrequency: 'weekly', priority: 0.3 },
 
     // Industries
+    { path: '/industries', changeFrequency: 'monthly', priority: 0.7 },
     { path: '/industries/ecommerce', changeFrequency: 'monthly', priority: 0.8 },
     { path: '/industries/energy-mining', changeFrequency: 'monthly', priority: 0.8 },
     { path: '/industries/finance', changeFrequency: 'monthly', priority: 0.8 },
