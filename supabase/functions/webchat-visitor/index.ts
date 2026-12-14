@@ -301,13 +301,14 @@ function visitorLabel(v: Visitor): string {
 }
 
 /** Email the team when a chat starts and nobody is online, or a message is left. */
-async function notifyTeam(v: Visitor, chatId: string, text: string, kind: "new_chat" | "offline") {
+async function notifyTeam(v: Visitor, chatId: string, text: string, kind: "new_chat" | "offline", ticket?: number | null) {
   const { data: settings } = await admin().from("webchat_settings").select("offline_email").eq("id", 1).maybeSingle();
   const to = settings?.offline_email || "support@cethos.com";
   const name = visitorLabel(v);
   const html = emailShell(
     [
-      statusBadge("info", kind === "offline" ? "Message left · website chat" : "New website chat · nobody online"),
+      statusBadge("info", (ticket ? `Ticket #${ticket} · ` : "") +
+        (kind === "offline" ? "Message left · website chat" : "New website chat · nobody online")),
       title(kind === "offline" ? `${esc(name)} left a message on cethos.com` : `${esc(name)} started a chat on cethos.com`),
       lead(
         kind === "offline"
@@ -330,10 +331,53 @@ async function notifyTeam(v: Visitor, chatId: string, text: string, kind: "new_c
     sender: { name: "Cethos Website Chat", email: "donotreply@cethos.com" },
     to: [{ email: to, name: "Cethos Support" }],
     ...(v.email ? { replyTo: { email: v.email, name } } : {}),
-    subject: kind === "offline" ? `Website chat message: ${name}` : `Website chat (nobody online): ${name}`,
+    subject: (ticket ? `Ticket #${ticket} · ` : "") +
+      (kind === "offline" ? `Website chat message: ${name}` : `Website chat (nobody online): ${name}`),
     htmlContent: html,
     tags: ["webchat-staff-notify"],
   });
+}
+
+// ── tickets (migration 023) ─────────────────────────────────────────────────
+
+/** The chat's unsolved ticket, opened now if there isn't one. Null if tickets aren't available. */
+async function openTicket(v: Visitor, chatId: string, reason: string, question: string):
+  Promise<{ number: number; created: boolean } | null> {
+  const existing = async () => {
+    const { data } = await admin().from("webchat_tickets").select("number").eq("chat_id", chatId)
+      .neq("status", "solved").maybeSingle();
+    return data ? (data as { number: number }).number : null;
+  };
+  try {
+    const found = await existing();
+    if (found) return { number: found, created: false };
+    const { data, error } = await admin().from("webchat_tickets")
+      .insert({ chat_id: chatId, visitor_id: v.id, reason, question: question.slice(0, 2000) })
+      .select("number").single();
+    if (error) {
+      // Another request opened it first (one unsolved ticket per chat).
+      const again = await existing();
+      if (again) return { number: again, created: false };
+      throw error;
+    }
+    return { number: (data as { number: number }).number, created: true };
+  } catch (e) {
+    console.error("openTicket", e);
+    return null;
+  }
+}
+
+function ticketText(n: number | null, created: boolean, hasEmail: boolean, fr: boolean): string {
+  const ref = n ? (fr ? ` (billet n° ${n})` : ` (ticket #${n})`) : "";
+  if (!created) {
+    return fr ? `J’ai ajouté ceci à votre demande${ref} pour notre équipe.` : `I’ve added this to your request${ref} for our team.`;
+  }
+  if (fr) {
+    return `J’ai transmis votre demande à notre équipe${ref}. Elle vous répondra ici dès son retour` +
+      (hasEmail ? ", ou par courriel si vous avez quitté le site." : ". Laissez-moi votre courriel pour recevoir la réponse même si vous quittez le site.");
+  }
+  return `I’ve passed this to our team${ref}. They’ll reply right here as soon as they’re back` +
+    (hasEmail ? ", or by email if you’ve left the site." : ". Share your email so the reply reaches you even if you leave the site.");
 }
 
 // ── Lexi ────────────────────────────────────────────────────────────────────
@@ -400,11 +444,12 @@ async function handOff(s: AiSettings, v: Visitor, chatId: string, visitorMessage
   const fr = (v.locale || "").startsWith("fr");
   const { data: before } = await admin().from("webchat_chats").select("ai_handoff_at, ai_collecting").eq("id", chatId)
     .maybeSingle();
-  // Offline and already passed on: don't repeat the away message every time.
-  const repeat = !online && !!before?.ai_handoff_at;
-  const text = repeat
-    ? (fr ? "J’ai ajouté ceci à votre demande pour notre équipe." : "I’ve added this to your request for our team.")
-    : handoffText(s, online, fr);
+  // Nobody online: no away message (Raminder 2026-12-14). Lexi opens a ticket
+  // for the team instead and says so; later handoffs add to the same ticket.
+  const ticket = online ? null : await openTicket(v, chatId, reason, questionForEmail);
+  const text = online
+    ? handoffText(s, true, fr)
+    : ticketText(ticket?.number ?? null, ticket ? ticket.created : !before?.ai_handoff_at, !!v.email, fr);
   const id = await insertAi(chatId, text);
   // Nobody online: Lexi stays on the chat (24/7, Raminder 2026-12-14). The team
   // gets the question and the chat waits in their queue, but the visitor can
@@ -416,8 +461,8 @@ async function handOff(s: AiSettings, v: Visitor, chatId: string, visitorMessage
   }).eq("id", chatId).neq("status", "closed");
   await admin().rpc("staff_push_dispatch", { p_kind: "webchat", p_id: visitorMessageId });
   if (!online) {
-    if (!before?.ai_handoff_at) {
-      await notifyTeam(v, chatId, questionForEmail, "new_chat").catch((e) => console.error("notifyTeam", e));
+    if (ticket ? ticket.created : !before?.ai_handoff_at) {
+      await notifyTeam(v, chatId, questionForEmail, "new_chat", ticket?.number).catch((e) => console.error("notifyTeam", e));
     }
     // So the team can reply, Lexi asks for any missing details in the chat.
     const { data: cur } = await admin().from("webchat_visitors").select(VISITOR_COLUMNS).eq("id", v.id).maybeSingle();
@@ -780,8 +825,11 @@ async function actionSend(body: Record<string, unknown>) {
   if (chat.ai_active) {
     // Lexi answers after this request returns; its reply arrives by Broadcast.
     background(lexiTurn(v, chat.id, data.id, text));
-  } else if (chat.created && !(await team()).online) {
-    await notifyTeam(v, chat.id, text, "new_chat").catch((e) => console.error("notifyTeam", e));
+  } else if (!(await team()).online) {
+    const ticket = await openTicket(v, chat.id, "nobody_online", text);
+    if (ticket ? ticket.created : chat.created) {
+      await notifyTeam(v, chat.id, text, "new_chat", ticket?.number).catch((e) => console.error("notifyTeam", e));
+    }
   }
   const [message] = await decorateMessages([data as any]);
   return { chat_id: chat.id, message, ai_active: chat.ai_active };
@@ -958,7 +1006,8 @@ async function actionOffline(body: Record<string, unknown>) {
     .single();
   if (error) throw error;
   await admin().from("webchat_messages").insert({ chat_id: chat.id, sender_type: "visitor", body: text });
-  await notifyTeam({ ...v, name, email, phone: phone || v.phone }, chat.id, text, "offline")
+  const ticket = await openTicket(v, chat.id, "left_message", text);
+  await notifyTeam({ ...v, name, email, phone: phone || v.phone }, chat.id, text, "offline", ticket?.number)
     .catch((e) => console.error("notifyTeam", e));
   return { chat_id: chat.id };
 }

@@ -360,3 +360,10 @@ If a decision is later reversed or refined, mark the old one **superseded** rath
 
 ## 2026-12-14 — Language switcher never showed on www.cethos.com
 - Root cause: public/embed/cethos-components.js treated only CONFIG.baseUrl (https://cethos.com) as same-origin, but the site is served from www.cethos.com, so the header fetched https://cethos.com/api/i18n/locales cross-origin and the request failed silently (English-only fallback, no switcher, no translated nav). Fixed: www.cethos.com and *.vercel.app count as same-origin; one shared locales request for all header instances.
+
+## 2026-12-14 — Website chat tickets replace the away message (migration 023)
+- Raminder: "No away message for AI. If an agent is away, there should be a ticket generation module that generates a ticket for the agent when the agent is back."
+- New `webchat_tickets` (number from 1001, status open → pending → solved, one unsolved ticket per chat). A trigger moves it: staff reply → pending (+ first_response_at, owner), visitor reply → open.
+- webchat-visitor opens a ticket when Lexi hands off with nobody online (no away text; Lexi says "I've passed this to our team (ticket #N)…"), when a non-Lexi chat gets a message with nobody online, and when a visitor leaves a message. The team email carries "Ticket #N". Later handoffs in the same chat add to the same ticket.
+- Agents work tickets in Cethos Chat (/chat/tickets): RPCs chat_list_tickets, chat_ticket_claim, chat_ticket_set_status, chat_ticket_counts. Replies use the normal chat send, which already emails visitors who left.
+- The settings fields handoff_offline_en/fr are no longer used.
