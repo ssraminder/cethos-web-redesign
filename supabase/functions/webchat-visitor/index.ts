@@ -526,7 +526,8 @@ async function askNext(v: Visitor, chatId: string, fr: boolean) {
  * Lexi was waiting for a detail. Returns true when this message was that detail
  * (or a retry was asked), so no knowledge-base answer is needed.
  */
-async function collectTurn(v: Visitor, chatId: string, field: DetailField, text: string, fr: boolean): Promise<boolean> {
+async function collectTurn(s: AiSettings, v: Visitor, chatId: string, visitorMessageId: string, field: DetailField, text: string,
+  fr: boolean): Promise<boolean> {
   const value = parseField(field, text);
   if (value) {
     const nv = await saveField(v, field, value);
@@ -535,14 +536,50 @@ async function collectTurn(v: Visitor, chatId: string, field: DetailField, text:
       await insertAi(chatId, askText(next, nv, fr));
       await setCollecting(chatId, next);
     } else {
-      await insertAi(chatId, doneText(nv, fr));
       await setCollecting(chatId, null);
+      await continueAfterDetails(s, nv, chatId, visitorMessageId, fr);
     }
     return true;
   }
   if (looksLikeQuestion(text)) return false; // answer it, then ask again
   await insertAi(chatId, askText(field, v, fr, true));
   return true;
+}
+
+/**
+ * All details given: pick the conversation back up from the question that
+ * started it (Raminder, 2026-12-14), not a generic "anything else?".
+ */
+async function continueAfterDetails(s: AiSettings, v: Visitor, chatId: string, visitorMessageId: string, fr: boolean) {
+  const startedAt = Date.now();
+  const n = firstName(v);
+  const thanks = fr ? `Merci${n ? `, ${n}` : ""} !` : `Thank you${n ? `, ${n}` : ""}!`;
+  const { data: last } = await admin().from("webchat_ai_replies").select("question")
+    .eq("chat_id", chatId).eq("outcome", "answered").order("created_at", { ascending: false }).limit(1).maybeSingle();
+  const original = (last?.question || "").trim();
+  if (original) {
+    try {
+      const prompt = fr
+        ? `Je viens de donner mes coordonnées. Reprenons ma question : « ${original} ». Quelle est la prochaine étape pour moi ?`
+        : `I've shared my contact details. Back to my question: "${original}". What's my next step?`;
+      const { turns, aiReplies } = await chatHistory(chatId, visitorMessageId);
+      const r = await answer(s, prompt, turns, aiReplies);
+      if (r.outcome === "answered" && r.reply) {
+        const text = `${thanks} ${r.reply.replace(/^(thank you|thanks|merci)[^.!?]*[.!?]\s*/i, "")}`;
+        const id = await insertAi(chatId, text);
+        await logTurn(chatId, visitorMessageId, prompt, r, id, text, startedAt);
+        return;
+      }
+    } catch (e) {
+      console.error("lexi continue", e);
+    }
+    const back = fr
+      ? `${thanks} Avez-vous d'autres questions à ce sujet ?`
+      : `${thanks} Do you have any other questions about that?`;
+    await insertAi(chatId, back);
+    return;
+  }
+  await insertAi(chatId, doneText(v, fr));
 }
 
 async function lexiTurn(v: Visitor, chatId: string, visitorMessageId: string, question: string) {
@@ -560,7 +597,7 @@ async function lexiTurn(v: Visitor, chatId: string, visitorMessageId: string, qu
   const collecting = (cc?.ai_collecting ?? null) as DetailField | null;
   if (collecting && !v[collecting]) {
     try {
-      if (await collectTurn(v, chatId, collecting, question, fr0)) return;
+      if (await collectTurn(s, v, chatId, visitorMessageId, collecting, question, fr0)) return;
     } catch (e) {
       console.error("lexi collect", e);
     } finally {

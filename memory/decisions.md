@@ -21,6 +21,7 @@ If a decision is later reversed or refined, mark the old one **superseded** rath
 
 ### 2026-12-14 — Lexi asks for name, email and phone as chat questions (migration 022)
 - **Decision:** In chats Lexi is handling, the details form is not shown and the server does not demand details after the first message. After Lexi's first answer it asks for the name, then email, then phone, one at a time (`webchat_chats.ai_collecting`). A reply that isn't the asked field gets answered (if it reads as a question) and the question is asked again. After a handoff the normal form rule applies to whatever is still missing.
+- **Follow-up (same day):** once the last detail is given, Lexi picks up the question that started the chat ("Thank you, Sam! …next step for that question") instead of a generic "What else can I help with?" (Raminder).
 - **Rationale:** Raminder (2026-12-14): keep collecting the details in Lexi chats, but "instead of a form, lexi should collect this information as questions."
 - **Also:** 32 customer FAQs from the info@ mailbox were loaded into Lexi's knowledge base (file_name `info-kb-2026-12-14`). Rules from Raminder: no per-page prices (online orders are cheaper than emailed quotes), 2 business days turnaround, cethos.com/secure-upload, cethos.com addresses only, unlimited free revisions, refunds always to staff, walk-ins welcome Mon–Fri 9–5 MT.
 
