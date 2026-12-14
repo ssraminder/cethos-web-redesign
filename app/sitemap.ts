@@ -4,7 +4,24 @@ import { RESEARCH_LANG_VARIANTS, researchUrl, researchHreflangAlternates } from 
 import { fullTimeRoles } from '@/lib/careers';
 import { RARE_LANGUAGES } from '@/lib/rare-languages';
 
-const locales = ['en', 'fr'] as const;
+const locales = ['en', 'fr', 'es'] as const;
+// Pages with no Spanish version: Quebec-only content, and /research whose
+// Spanish variant is the standalone /research/es page.
+const NO_ES = new Set(['/services/canadian/bill-96', '/research']);
+// Pages whose content is still hardcoded in English: list the English URL only
+// until they are translated (their /fr and /es copies would be English text).
+const ENGLISH_ONLY = new Set([
+  '/apply',
+  '/services/apostille',
+  '/services/certified/documents',
+  '/services/certified/drivers-license-translation/alberta-registries',
+  ...fullTimeRoles.map((r) => `/careers/${r.slug}`),
+]);
+function hasLocale(path: string, locale: string): boolean {
+  if (locale === 'en') return true;
+  if (ENGLISH_ONLY.has(path)) return false;
+  return !(locale === 'es' && NO_ES.has(path));
+}
 const baseUrl = 'https://www.cethos.com';
 
 /** Build the full URL for a path + locale. English uses no prefix (canonical). */
@@ -17,7 +34,7 @@ function localizedUrl(path: string, locale: string): string {
 function alternates(path: string): MetadataRoute.Sitemap[number]['alternates'] {
   return {
     languages: Object.fromEntries(
-      locales.map((locale) => [locale, localizedUrl(path, locale)])
+      locales.filter((locale) => hasLocale(path, locale)).map((locale) => [locale, localizedUrl(path, locale)])
     ),
   };
 }
@@ -125,7 +142,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Generate entries for each locale with hreflang alternates
   const staticPages: MetadataRoute.Sitemap = staticPaths.flatMap(({ path, changeFrequency, priority }) =>
-    locales.map((locale) => ({
+    locales.filter((locale) => hasLocale(path, locale)).map((locale) => ({
       url: localizedUrl(path, locale),
       lastModified: new Date(),
       changeFrequency,

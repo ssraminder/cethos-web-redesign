@@ -2,10 +2,11 @@ import type { Metadata } from 'next'
 import { getLocalizedMeta } from './seo-meta-i18n'
 
 const BASE_URL = 'https://www.cethos.com'
+const OG_LOCALE: Record<string, string> = { en: 'en_CA', fr: 'fr_CA', es: 'es_LA' }
 
 /**
- * Self-referencing canonical + en/fr hreflang for a page path.
- * English is unprefixed (localePrefix 'as-needed'); French lives under /fr.
+ * Self-referencing canonical + en/fr/es hreflang for a page path.
+ * English is unprefixed (localePrefix 'as-needed'); French and Spanish live under /fr and /es.
  * Before this, every page hardcoded the English URL as canonical, so the
  * /fr/... versions told Google they were duplicates of the English page.
  */
@@ -13,9 +14,10 @@ export function localizedAlternates(path: string, locale: string) {
   const suffix = path === '/' ? '' : path
   const en = `${BASE_URL}${suffix}`
   const fr = `${BASE_URL}/fr${suffix}`
+  const es = `${BASE_URL}/es${suffix}`
   return {
-    canonical: locale === 'fr' ? fr : en,
-    languages: { en, fr, 'x-default': en },
+    canonical: locale === 'fr' ? fr : locale === 'es' ? es : en,
+    languages: { en, fr, es, 'x-default': en },
   }
 }
 
@@ -39,7 +41,7 @@ export function withLocaleAlternates(meta: Metadata, path: string, locale: strin
           ...meta.openGraph,
           ...(loc ? { title: loc.title, description: loc.description } : {}),
           url: alternates.canonical,
-          locale: locale === 'fr' ? 'fr_CA' : 'en_CA',
+          locale: OG_LOCALE[locale] ?? 'en_CA',
         }
       : meta.openGraph,
     twitter: meta.twitter && loc ? { ...meta.twitter, title: loc.title, description: loc.description } : meta.twitter,

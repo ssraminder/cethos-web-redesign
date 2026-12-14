@@ -72,7 +72,7 @@ export default function ChatPanel({ open, onClose, chat }: Props) {
   const fileRef = useRef<HTMLInputElement>(null)
 
   const timeFmt = useMemo(
-    () => new Intl.DateTimeFormat(locale === 'fr' ? 'fr-CA' : 'en-CA', { hour: 'numeric', minute: '2-digit' }),
+    () => new Intl.DateTimeFormat(locale === 'fr' ? 'fr-CA' : locale === 'es' ? 'es-419' : 'en-CA', { hour: 'numeric', minute: '2-digit' }),
     [locale],
   )
 

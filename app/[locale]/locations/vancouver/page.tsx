@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import LocationPageTemplate from '@/components/locations/LocationPageTemplate';
 import { LOCATION_FR } from '@/lib/locations-fr';
+import { LOCATION_ES } from '@/lib/locations-es';
 import { withLocaleAlternates } from '@/lib/seo-alternates'
 
 const baseMetadata: Metadata = {
@@ -61,7 +62,7 @@ export default function VancouverTranslationPage({ params }: { params: { locale:
           answer: 'Yes! We serve the entire Lower Mainland including Surrey, Richmond, Burnaby, Coquitlam, and all surrounding communities.'
         }
       ]}
-      {...(params.locale === 'fr' ? LOCATION_FR.vancouver : {})}
+      {...(params.locale === 'fr' ? LOCATION_FR.vancouver : params.locale === 'es' ? LOCATION_ES.vancouver : {})}
     />
   );
 }

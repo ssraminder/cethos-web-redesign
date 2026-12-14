@@ -8,7 +8,7 @@ import { SITE_DIRECTORY, directoryHref, sectionTitle } from '@/lib/site-director
  */
 export function SiteDirectoryFallback({ locale }: { locale: string }) {
   return (
-    <nav aria-label={locale === 'fr' ? 'Plan du site' : 'Site directory'} className="max-w-[1200px] mx-auto px-8">
+    <nav aria-label={locale === 'fr' ? 'Plan du site' : locale === 'es' ? 'Mapa del sitio' : 'Site directory'} className="max-w-[1200px] mx-auto px-8">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-10">
         {SITE_DIRECTORY.map((section) => (
           <div key={section.id}>

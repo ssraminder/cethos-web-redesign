@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextResponse } from 'next/server'
+import { PUBLIC_LOCALES } from '@/lib/i18n'
 
 /**
  * Returns the list of locales that have FULLY published translations.
@@ -45,7 +46,9 @@ export async function GET() {
     const englishKeyCount = enCount || 0
 
     // Get all non-English locales with their published key counts
-    const knownLocales = ['fr', 'es', 'de', 'ja', 'zh', 'ko', 'pt', 'it', 'ar', 'ru']
+    // Only locales the site actually routes (i18n/routing.ts): a fully published
+    // locale without routes would put a switcher link to a 404 in the header.
+    const knownLocales = PUBLIC_LOCALES.filter((l) => l !== 'en') as string[]
     const qualifiedLocales: string[] = ['en'] // English always included
 
     if (englishKeyCount > 0) {

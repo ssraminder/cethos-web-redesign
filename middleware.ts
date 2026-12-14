@@ -32,14 +32,19 @@ function cookieDomain(request: NextRequest): string | undefined {
 // not site locales — they must never carry a locale prefix. Keep the language
 // list in sync with PANEL_PAGE_LANGS in app/[locale]/research/panelLocales.ts.
 const RESEARCH_LANG_PATH = /^\/research\/(th|ja|pl|de|cs|it|nl|sk|ar|hi|kn|ta|te|es)$/
-const PREFIXED_RESEARCH_LANG_PATH = /^\/(?:en|fr)(\/research\/(?:th|ja|pl|de|cs|it|nl|sk|ar|hi|kn|ta|te|es))$/
+const PREFIXED_RESEARCH_LANG_PATH = /^\/(?:en|fr|es)(\/research\/(?:th|ja|pl|de|cs|it|nl|sk|ar|hi|kn|ta|te|es))$/
 
 export default function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
   let response: NextResponse
   const prefixed = pathname.match(PREFIXED_RESEARCH_LANG_PATH)
-  if (prefixed) {
+  if (pathname === '/es/research') {
+    // The Spanish research page is the standalone /research/es variant.
+    const url = request.nextUrl.clone()
+    url.pathname = '/research/es'
+    response = NextResponse.redirect(url, 308)
+  } else if (prefixed) {
     // A NEXT_LOCALE=fr cookie (or French Accept-Language) makes next-intl
     // redirect /research/ja -> /fr/research/ja; send those back.
     const url = request.nextUrl.clone()

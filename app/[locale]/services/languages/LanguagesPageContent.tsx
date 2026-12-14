@@ -75,7 +75,9 @@ export default function LanguagesPageContent() {
   const tWhy = useTranslations('service.languages.why')
   const tCta = useTranslations('service.languages.cta')
   const tRelated = useTranslations('service.languages.related')
-  const isFr = useLocale() === 'fr'
+  const locale = useLocale()
+  const isFr = locale === 'fr'
+  const isEs = locale === 'es'
 
   const featuredLanguages = [
     { name: 'Arabic', href: '/services/certified/arabic-translation', description: tFeatured('arabic_desc') },
@@ -170,11 +172,13 @@ export default function LanguagesPageContent() {
       <section className="py-16 bg-white border-t border-slate-100">
         <Container>
           <h2 className="text-3xl font-bold text-[#0C2340] text-center mb-4">
-            {isFr ? 'Langues moins répandues' : 'Less widely spoken languages'}
+            {isFr ? 'Langues moins répandues' : isEs ? 'Idiomas menos difundidos' : 'Less widely spoken languages'}
           </h2>
           <p className="text-center text-slate-600 mb-8 max-w-2xl mx-auto">
             {isFr
               ? 'Documents certifiés, traduction médicale et validation linguistique par des linguistes de langue maternelle.'
+              : isEs
+              ? 'Documentos certificados, traducción médica y validación lingüística por lingüistas nativos.'
               : 'Certified documents, medical translation and linguistic validation by native-speaking linguists.'}
           </p>
           <div className="flex flex-wrap justify-center gap-3 max-w-4xl mx-auto">
