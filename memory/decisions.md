@@ -19,6 +19,11 @@ If a decision is later reversed or refined, mark the old one **superseded** rath
 
 ## Decisions
 
+### 2026-12-14 — Lexi asks for name, email and phone as chat questions (migration 022)
+- **Decision:** In chats Lexi is handling, the details form is not shown and the server does not demand details after the first message. After Lexi's first answer it asks for the name, then email, then phone, one at a time (`webchat_chats.ai_collecting`). A reply that isn't the asked field gets answered (if it reads as a question) and the question is asked again. After a handoff the normal form rule applies to whatever is still missing.
+- **Rationale:** Raminder (2026-12-14): keep collecting the details in Lexi chats, but "instead of a form, lexi should collect this information as questions."
+- **Also:** 32 customer FAQs from the info@ mailbox were loaded into Lexi's knowledge base (file_name `info-kb-2026-12-14`). Rules from Raminder: no per-page prices (online orders are cheaper than emailed quotes), 2 business days turnaround, cethos.com/secure-upload, cethos.com addresses only, unlimited free revisions, refunds always to staff, walk-ins welcome Mon–Fri 9–5 MT.
+
 ### 2026-12-14 — Lexi learns from team replies; low confidence always hands off (migration 021)
 - **Decision (Raminder):** "Write human replies as FAQs. When confidence is low, transfer the chat."
 - **Low confidence:** besides top score < `min_score`, a "low" confidence turn (top score within 0.015 of `min_score`) now hands off without calling the model (`_shared/lexi.ts`).
