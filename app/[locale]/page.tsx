@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
-import { Hero, Services, Stats, IsoCertification, Industries, WhyUs, MidPageCTA, DualCTA } from '@/components/sections'
+import { Link } from '@/i18n/routing'
+import { Hero, LifeSciencesHighlight, Services, Stats, IsoCertification, Industries, WhyUs, MidPageCTA, DualCTA } from '@/components/sections'
 import ClientTestimonials from '@/components/ClientTestimonials'
 import { LocalBusinessJsonLd } from '@/components/JsonLd'
 import { BreadcrumbJsonLd } from '@/components/Breadcrumbs'
@@ -34,6 +34,7 @@ export default async function HomePage() {
       <LocalBusinessJsonLd location="dubai" />
       <LocalBusinessJsonLd location="india" />
       <Hero />
+      <LifeSciencesHighlight />
       <Services />
       <Stats />
       <IsoCertification />
