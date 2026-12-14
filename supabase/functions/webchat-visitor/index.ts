@@ -96,6 +96,7 @@ const HISTORY_LIMIT = 100;
 
 const STAFF_TEMPLATE: TemplateMeta = { name: "Admin — Website Chat (v2)", version: "2.0", updatedAt: "2026-11-24" };
 const TRANSCRIPT_TEMPLATE: TemplateMeta = { name: "Customer — Website Chat Transcript", version: "1.0", updatedAt: "2026-11-24" };
+const TICKET_TEMPLATE: TemplateMeta = { name: "Customer — Support Ticket Received", version: "1.0", updatedAt: "2026-12-14" };
 
 interface Visitor {
   id: string;
@@ -378,6 +379,31 @@ function ticketText(n: number | null, created: boolean, hasEmail: boolean, fr: b
   }
   return `I’ve passed this to our team${ref}. They’ll reply right here as soon as they’re back` +
     (hasEmail ? ", or by email if you’ve left the site." : ". Share your email so the reply reaches you even if you leave the site.");
+}
+
+/** Tell the visitor we have their request (support form and left messages). */
+async function confirmTicket(email: string, name: string, n: number | null, text: string, fr: boolean) {
+  const ref = n ? (fr ? `billet n° ${n}` : `ticket #${n}`) : "";
+  const html = emailShell(
+    [
+      title(fr ? "Nous avons bien reçu votre demande" : "We've received your request"),
+      lead(
+        fr
+          ? `Merci${name ? `, ${esc(name.split(/\s+/)[0])}` : ""}. Notre équipe vous répondra par courriel${ref ? ` (${ref})` : ""}. Vous pouvez répondre à ce courriel pour ajouter des détails.`
+          : `Thanks${name ? `, ${esc(name.split(/\s+/)[0])}` : ""}. Our team will reply by email${ref ? ` (${ref})` : ""}. You can reply to this email to add details.`,
+      ),
+      messageBlock(esc(text).replace(/\n/g, "<br />")),
+    ].join(""),
+    { replyTo: REPLY.customer, template: TICKET_TEMPLATE, preheader: ref || "Cethos" },
+  );
+  await sendBrevo({
+    sender: { name: "Cethos Support", email: "donotreply@cethos.com" },
+    to: [{ email, name: name || email }],
+    replyTo: { email: REPLY.customer },
+    subject: fr ? `Votre demande à Cethos${n ? ` (billet n° ${n})` : ""}` : `Your request to Cethos${n ? ` (ticket #${n})` : ""}`,
+    htmlContent: html,
+    tags: ["webchat-ticket-confirm"],
+  });
 }
 
 // ── Lexi ────────────────────────────────────────────────────────────────────
@@ -981,7 +1007,11 @@ async function actionOffline(body: Record<string, unknown>) {
   const name = clean(body.name, 120);
   const email = clean(body.email, 200).toLowerCase();
   const phone = clean(body.phone, 40);
-  const text = clean(body.message, MAX_MESSAGE_LEN);
+  // From the support page's ticket form (cethos.com/contact#support), with an optional order number.
+  const support = body.source === "support";
+  const orderRef = clean(body.order, 60);
+  const message = clean(body.message, MAX_MESSAGE_LEN);
+  const text = support && orderRef && message ? `Order: ${orderRef}\n${message}` : message;
   if (name.length < 2) throw new HttpError(400, "invalid_name");
   if (!EMAIL_RE.test(email)) throw new HttpError(400, "invalid_email");
   if (!validPhone(phone)) throw new HttpError(400, "invalid_phone");
@@ -1006,10 +1036,12 @@ async function actionOffline(body: Record<string, unknown>) {
     .single();
   if (error) throw error;
   await admin().from("webchat_messages").insert({ chat_id: chat.id, sender_type: "visitor", body: text });
-  const ticket = await openTicket(v, chat.id, "left_message", text);
+  const ticket = await openTicket(v, chat.id, support ? "support_form" : "left_message", text);
   await notifyTeam({ ...v, name, email, phone: phone || v.phone }, chat.id, text, "offline", ticket?.number)
     .catch((e) => console.error("notifyTeam", e));
-  return { chat_id: chat.id };
+  await confirmTicket(email, name, ticket?.number ?? null, text, (v.locale || "").startsWith("fr"))
+    .catch((e) => console.error("confirmTicket", e));
+  return { chat_id: chat.id, ticket: ticket?.number ?? null };
 }
 
 // ── entry ───────────────────────────────────────────────────────────────────
