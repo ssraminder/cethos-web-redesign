@@ -96,6 +96,7 @@ const HISTORY_LIMIT = 100;
 
 const STAFF_TEMPLATE: TemplateMeta = { name: "Admin — Website Chat (v2)", version: "2.0", updatedAt: "2026-11-24" };
 const TRANSCRIPT_TEMPLATE: TemplateMeta = { name: "Customer — Website Chat Transcript", version: "1.0", updatedAt: "2026-11-24" };
+const TICKET_TEMPLATE: TemplateMeta = { name: "Customer — Support Ticket Received", version: "1.0", updatedAt: "2026-12-14" };
 
 interface Visitor {
   id: string;
@@ -301,13 +302,14 @@ function visitorLabel(v: Visitor): string {
 }
 
 /** Email the team when a chat starts and nobody is online, or a message is left. */
-async function notifyTeam(v: Visitor, chatId: string, text: string, kind: "new_chat" | "offline") {
+async function notifyTeam(v: Visitor, chatId: string, text: string, kind: "new_chat" | "offline", ticket?: number | null) {
   const { data: settings } = await admin().from("webchat_settings").select("offline_email").eq("id", 1).maybeSingle();
   const to = settings?.offline_email || "support@cethos.com";
   const name = visitorLabel(v);
   const html = emailShell(
     [
-      statusBadge("info", kind === "offline" ? "Message left · website chat" : "New website chat · nobody online"),
+      statusBadge("info", (ticket ? `Ticket #${ticket} · ` : "") +
+        (kind === "offline" ? "Message left · website chat" : "New website chat · nobody online")),
       title(kind === "offline" ? `${esc(name)} left a message on cethos.com` : `${esc(name)} started a chat on cethos.com`),
       lead(
         kind === "offline"
@@ -330,9 +332,77 @@ async function notifyTeam(v: Visitor, chatId: string, text: string, kind: "new_c
     sender: { name: "Cethos Website Chat", email: "donotreply@cethos.com" },
     to: [{ email: to, name: "Cethos Support" }],
     ...(v.email ? { replyTo: { email: v.email, name } } : {}),
-    subject: kind === "offline" ? `Website chat message: ${name}` : `Website chat (nobody online): ${name}`,
+    subject: (ticket ? `Ticket #${ticket} · ` : "") +
+      (kind === "offline" ? `Website chat message: ${name}` : `Website chat (nobody online): ${name}`),
     htmlContent: html,
     tags: ["webchat-staff-notify"],
+  });
+}
+
+// ── tickets (migration 023) ─────────────────────────────────────────────────
+
+/** The chat's unsolved ticket, opened now if there isn't one. Null if tickets aren't available. */
+async function openTicket(v: Visitor, chatId: string, reason: string, question: string):
+  Promise<{ number: number; created: boolean } | null> {
+  const existing = async () => {
+    const { data } = await admin().from("webchat_tickets").select("number").eq("chat_id", chatId)
+      .neq("status", "solved").maybeSingle();
+    return data ? (data as { number: number }).number : null;
+  };
+  try {
+    const found = await existing();
+    if (found) return { number: found, created: false };
+    const { data, error } = await admin().from("webchat_tickets")
+      .insert({ chat_id: chatId, visitor_id: v.id, reason, question: question.slice(0, 2000) })
+      .select("number").single();
+    if (error) {
+      // Another request opened it first (one unsolved ticket per chat).
+      const again = await existing();
+      if (again) return { number: again, created: false };
+      throw error;
+    }
+    return { number: (data as { number: number }).number, created: true };
+  } catch (e) {
+    console.error("openTicket", e);
+    return null;
+  }
+}
+
+function ticketText(n: number | null, created: boolean, hasEmail: boolean, fr: boolean): string {
+  const ref = n ? (fr ? ` (billet n° ${n})` : ` (ticket #${n})`) : "";
+  if (!created) {
+    return fr ? `J’ai ajouté ceci à votre demande${ref} pour notre équipe.` : `I’ve added this to your request${ref} for our team.`;
+  }
+  if (fr) {
+    return `J’ai transmis votre demande à notre équipe${ref}. Elle vous répondra ici dès son retour` +
+      (hasEmail ? ", ou par courriel si vous avez quitté le site." : ". Laissez-moi votre courriel pour recevoir la réponse même si vous quittez le site.");
+  }
+  return `I’ve passed this to our team${ref}. They’ll reply right here as soon as they’re back` +
+    (hasEmail ? ", or by email if you’ve left the site." : ". Share your email so the reply reaches you even if you leave the site.");
+}
+
+/** Tell the visitor we have their request (support form and left messages). */
+async function confirmTicket(email: string, name: string, n: number | null, text: string, fr: boolean) {
+  const ref = n ? (fr ? `billet n° ${n}` : `ticket #${n}`) : "";
+  const html = emailShell(
+    [
+      title(fr ? "Nous avons bien reçu votre demande" : "We've received your request"),
+      lead(
+        fr
+          ? `Merci${name ? `, ${esc(name.split(/\s+/)[0])}` : ""}. Notre équipe vous répondra par courriel${ref ? ` (${ref})` : ""}. Vous pouvez répondre à ce courriel pour ajouter des détails.`
+          : `Thanks${name ? `, ${esc(name.split(/\s+/)[0])}` : ""}. Our team will reply by email${ref ? ` (${ref})` : ""}. You can reply to this email to add details.`,
+      ),
+      messageBlock(esc(text).replace(/\n/g, "<br />")),
+    ].join(""),
+    { replyTo: REPLY.customer, template: TICKET_TEMPLATE, preheader: ref || "Cethos" },
+  );
+  await sendBrevo({
+    sender: { name: "Cethos Support", email: "donotreply@cethos.com" },
+    to: [{ email, name: name || email }],
+    replyTo: { email: REPLY.customer },
+    subject: fr ? `Votre demande à Cethos${n ? ` (billet n° ${n})` : ""}` : `Your request to Cethos${n ? ` (ticket #${n})` : ""}`,
+    htmlContent: html,
+    tags: ["webchat-ticket-confirm"],
   });
 }
 
@@ -398,17 +468,34 @@ async function handOff(s: AiSettings, v: Visitor, chatId: string, visitorMessage
   questionForEmail: string): Promise<{ id: string | null; text: string }> {
   const online = (await team()).online;
   const fr = (v.locale || "").startsWith("fr");
-  const text = handoffText(s, online, fr);
+  const { data: before } = await admin().from("webchat_chats").select("ai_handoff_at, ai_collecting").eq("id", chatId)
+    .maybeSingle();
+  // Nobody online: no away message (Raminder 2026-12-14). Lexi opens a ticket
+  // for the team instead and says so; later handoffs add to the same ticket.
+  const ticket = online ? null : await openTicket(v, chatId, reason, questionForEmail);
+  const text = online
+    ? handoffText(s, true, fr)
+    : ticketText(ticket?.number ?? null, ticket ? ticket.created : !before?.ai_handoff_at, !!v.email, fr);
   const id = await insertAi(chatId, text);
+  // Nobody online: Lexi stays on the chat (24/7, Raminder 2026-12-14). The team
+  // gets the question and the chat waits in their queue, but the visitor can
+  // keep asking Lexi. With someone online, the team takes over as before.
   await admin().from("webchat_chats").update({
-    ai_active: false,
+    ...(online ? { ai_active: false } : { status: "offline" }),
     ai_handoff_at: new Date().toISOString(),
     ai_handoff_reason: reason,
-    ...(online ? {} : { status: "offline" }),
   }).eq("id", chatId).neq("status", "closed");
   await admin().rpc("staff_push_dispatch", { p_kind: "webchat", p_id: visitorMessageId });
   if (!online) {
-    await notifyTeam(v, chatId, questionForEmail, "new_chat").catch((e) => console.error("notifyTeam", e));
+    if (ticket ? ticket.created : !before?.ai_handoff_at) {
+      await notifyTeam(v, chatId, questionForEmail, "new_chat", ticket?.number).catch((e) => console.error("notifyTeam", e));
+    }
+    // So the team can reply, Lexi asks for any missing details in the chat.
+    const { data: cur } = await admin().from("webchat_visitors").select(VISITOR_COLUMNS).eq("id", v.id).maybeSingle();
+    const pending = before?.ai_collecting as DetailField | null;
+    const cv = (cur ?? v) as Visitor;
+    if (pending && !cv[pending]) await insertAi(chatId, askText(pending, cv, fr));
+    else await askNext(cv, chatId, fr).catch((e) => console.error("lexi ask", e));
   }
   return { id, text };
 }
@@ -496,7 +583,9 @@ function parseField(field: DetailField, text: string): string | null {
 
 /** Does the reply read like a new question rather than an answer to ours? */
 function looksLikeQuestion(text: string): boolean {
-  return /\?/.test(text) || text.trim().split(/\s+/).length > 8;
+  const t = text.trim();
+  return /\?/.test(t) || t.split(/\s+/).length >= 4 ||
+    /\b(translat\w*|certif\w*|notar\w*|apostille|quote|price|cost|how|what|when|where|why|need|want|can|could|do you|does|is it|ircc|document|birth|marriage|diploma|licen[cs]e)\b/i.test(t);
 }
 
 async function saveField(v: Visitor, field: DetailField, value: string): Promise<Visitor> {
@@ -630,7 +719,8 @@ async function lexiTurn(v: Visitor, chatId: string, visitorMessageId: string, qu
     } else if (r.outcome === "answered" && r.reply) {
       const id = await insertAi(chatId, r.reply);
       await logTurn(chatId, visitorMessageId, question, r, id, r.reply, startedAt);
-      await askNext(v, chatId, fr).catch((e) => console.error("lexi ask", e));
+      // Not after small talk ("How are you?"), which uses no knowledge-base passages.
+      if (r.passages.length) await askNext(v, chatId, fr).catch((e) => console.error("lexi ask", e));
     } else {
       // Handoff; a partial answer (quote) goes first.
       let firstId: string | null = null;
@@ -761,8 +851,11 @@ async function actionSend(body: Record<string, unknown>) {
   if (chat.ai_active) {
     // Lexi answers after this request returns; its reply arrives by Broadcast.
     background(lexiTurn(v, chat.id, data.id, text));
-  } else if (chat.created && !(await team()).online) {
-    await notifyTeam(v, chat.id, text, "new_chat").catch((e) => console.error("notifyTeam", e));
+  } else if (!(await team()).online) {
+    const ticket = await openTicket(v, chat.id, "nobody_online", text);
+    if (ticket ? ticket.created : chat.created) {
+      await notifyTeam(v, chat.id, text, "new_chat", ticket?.number).catch((e) => console.error("notifyTeam", e));
+    }
   }
   const [message] = await decorateMessages([data as any]);
   return { chat_id: chat.id, message, ai_active: chat.ai_active };
@@ -914,7 +1007,11 @@ async function actionOffline(body: Record<string, unknown>) {
   const name = clean(body.name, 120);
   const email = clean(body.email, 200).toLowerCase();
   const phone = clean(body.phone, 40);
-  const text = clean(body.message, MAX_MESSAGE_LEN);
+  // From the support page's ticket form (cethos.com/contact#support), with an optional order number.
+  const support = body.source === "support";
+  const orderRef = clean(body.order, 60);
+  const message = clean(body.message, MAX_MESSAGE_LEN);
+  const text = support && orderRef && message ? `Order: ${orderRef}\n${message}` : message;
   if (name.length < 2) throw new HttpError(400, "invalid_name");
   if (!EMAIL_RE.test(email)) throw new HttpError(400, "invalid_email");
   if (!validPhone(phone)) throw new HttpError(400, "invalid_phone");
@@ -939,9 +1036,12 @@ async function actionOffline(body: Record<string, unknown>) {
     .single();
   if (error) throw error;
   await admin().from("webchat_messages").insert({ chat_id: chat.id, sender_type: "visitor", body: text });
-  await notifyTeam({ ...v, name, email, phone: phone || v.phone }, chat.id, text, "offline")
+  const ticket = await openTicket(v, chat.id, support ? "support_form" : "left_message", text);
+  await notifyTeam({ ...v, name, email, phone: phone || v.phone }, chat.id, text, "offline", ticket?.number)
     .catch((e) => console.error("notifyTeam", e));
-  return { chat_id: chat.id };
+  await confirmTicket(email, name, ticket?.number ?? null, text, (v.locale || "").startsWith("fr"))
+    .catch((e) => console.error("confirmTicket", e));
+  return { chat_id: chat.id, ticket: ticket?.number ?? null };
 }
 
 // ── entry ───────────────────────────────────────────────────────────────────

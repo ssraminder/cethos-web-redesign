@@ -159,8 +159,10 @@ export const webchatApi = {
     call<{ ok: true }>('rate', { token, chat_id, rating, comment }),
   transcript: (token: string, chat_id: string, email: string) =>
     call<{ ok: true }>('transcript', { token, chat_id, email }),
-  offline: (token: string, p: { name: string; email: string; phone: string; message: string }) =>
-    call<{ chat_id: string }>('offline', { token, ...p }),
+  offline: (
+    token: string,
+    p: { name: string; email: string; phone: string; message: string; order?: string; source?: 'support' },
+  ) => call<{ chat_id: string; ticket?: number | null }>('offline', { token, ...p }),
 }
 
 // ── browser storage (all wrapped: private mode / blocked storage) ──────────

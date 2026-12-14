@@ -187,6 +187,10 @@ export interface Turn { role: "visitor" | "assistant"; text: string }
 const GREETING_RX =
   /^\s*(hi+|hello+|hey+|hiya|yo|good (morning|afternoon|evening)|bonjour|bonsoir|salut|allo|allô|thanks?( you)?|thank u|thx|merci( beaucoup)?|ok(ay)?|cool|great|bye|goodbye|au revoir)[\s!.,?🙂😊👋]*$/i;
 
+/** "How are you?" and similar: a friendly reply, never a handoff. */
+const SMALL_TALK_RX =
+  /^\s*(hi+|hello|hey|bonjour|salut)?[\s,!]*(how are (you|u)( doing| today)?|how's it going|how is it going|how are things|what's up|whats up|sup|how do you do|ça va|ca va|comment (ça|ca) va|comment allez[- ]vous)[\s!.,?🙂😊👋]*$/i;
+
 const HUMAN_RX = new RegExp(
   [
     String.raw`\b(real|live|actual) (person|human|agent)\b`,
@@ -308,6 +312,15 @@ export async function answer(s: AiSettings, question: string, history: Turn[], a
   const q = question.replace(/\s+/g, " ").trim().slice(0, 1000);
 
   if (GREETING_RX.test(q)) return { ...base, outcome: "greeting" };
+  if (SMALL_TALK_RX.test(q)) {
+    const fr = /ça va|ca va|comment allez/i.test(q);
+    return {
+      ...base, outcome: "answered", confidence: "high",
+      reply: fr
+        ? "Très bien, merci ! Comment puis-je vous aider aujourd'hui ?"
+        : "I'm doing well, thanks for asking! What can I help you with today?",
+    };
+  }
   if (HUMAN_RX.test(q)) return { ...base, handoff_reason: "human_requested" };
   if (aiRepliesSoFar >= s.max_replies) return { ...base, handoff_reason: "reply_cap" };
 

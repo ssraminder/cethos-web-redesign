@@ -9,6 +9,7 @@ import { Phone, Mail, FileText, MapPin, Clock, CheckCircle, Send, ArrowRight } f
 import { Container, Card, Button, Input, Textarea, Select } from '@/components/ui'
 import { trackGenerateLead } from '@/lib/tracking'
 import { getAdTrackingPayload } from '@/lib/ad-tracking'
+import SupportTicketForm from '@/components/webchat/SupportTicketForm'
 
 const serviceOptions = [
   { value: 'general-inquiry', label: 'General Inquiry' },
@@ -469,6 +470,9 @@ export default function ContactPageContent() {
           </div>
         </Container>
       </section>
+
+      {/* Support ticket (Cethos Chat → Tickets) */}
+      <SupportTicketForm />
 
       {/* CTA Section */}
       <section className="py-20 bg-[#0C2340] relative overflow-hidden">

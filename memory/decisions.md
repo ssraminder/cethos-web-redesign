@@ -19,6 +19,10 @@ If a decision is later reversed or refined, mark the old one **superseded** rath
 
 ## Decisions
 
+### 2026-12-14 — Lexi stays on 24/7 when nobody is online
+- **Decision:** When nobody on the team is online, a handoff no longer takes Lexi off the chat: the chat is marked offline and the team is emailed once, Lexi asks for any missing details in the chat, and it keeps answering later questions. With someone online, handoff works as before. "How are you?"-style small talk gets a friendly reply instead of a low-confidence handoff. The offline handoff message no longer says "leave your details below".
+- **Rationale:** Raminder (2026-12-14): "ai should be working 24/7", after Lexi went silent following a low-confidence handoff on "How are you?".
+
 ### 2026-12-14 — Lexi asks for name, email and phone as chat questions (migration 022)
 - **Decision:** In chats Lexi is handling, the details form is not shown and the server does not demand details after the first message. After Lexi's first answer it asks for the name, then email, then phone, one at a time (`webchat_chats.ai_collecting`). A reply that isn't the asked field gets answered (if it reads as a question) and the question is asked again. After a handoff the normal form rule applies to whatever is still missing.
 - **Follow-up (same day):** once the last detail is given, Lexi picks up the question that started the chat ("Thank you, Sam! …next step for that question") instead of a generic "What else can I help with?" (Raminder).
@@ -357,6 +361,13 @@ If a decision is later reversed or refined, mark the old one **superseded** rath
 ## 2026-12-14 — Language switcher never showed on www.cethos.com
 - Root cause: public/embed/cethos-components.js treated only CONFIG.baseUrl (https://cethos.com) as same-origin, but the site is served from www.cethos.com, so the header fetched https://cethos.com/api/i18n/locales cross-origin and the request failed silently (English-only fallback, no switcher, no translated nav). Fixed: www.cethos.com and *.vercel.app count as same-origin; one shared locales request for all header instances.
 
+## 2026-12-14 — Website chat tickets replace the away message (migration 023)
+- Raminder: "No away message for AI. If an agent is away, there should be a ticket generation module that generates a ticket for the agent when the agent is back."
+- New `webchat_tickets` (number from 1001, status open → pending → solved, one unsolved ticket per chat). A trigger moves it: staff reply → pending (+ first_response_at, owner), visitor reply → open.
+- webchat-visitor opens a ticket when Lexi hands off with nobody online (no away text; Lexi says "I've passed this to our team (ticket #N)…"), when a non-Lexi chat gets a message with nobody online, and when a visitor leaves a message. The team email carries "Ticket #N". Later handoffs in the same chat add to the same ticket.
+- Agents work tickets in Cethos Chat (/chat/tickets): RPCs chat_list_tickets, chat_ticket_claim, chat_ticket_set_status, chat_ticket_counts. Replies use the normal chat send, which already emails visitors who left.
+- The settings fields handoff_offline_en/fr are no longer used.
+- Raminder (same day): the ticket system must also be on the support / customer service page. cethos.com/contact#support now has an "Open a support ticket" form (components/webchat/SupportTicketForm.tsx). It reuses the chat visitor token and webchat-visitor `offline` with source "support" (+ optional order number), so it creates the same ticket; the visitor gets a "We've received your request (ticket #N)" email. No reply-time promise is made (none confirmed by Raminder).
 ## 2026-12-14 — Home page: linguistic validation section + accurate stats
 Raminder: home page "says very less about lifesciences translations, and linguistic validation". Added LifeSciencesHighlight (all 8 LV steps, rare/hard-to-reach languages, patients + native-speaking clinicians, audit-ready ISO 17100) right after the hero. Stats now 2,000+ linguists / 118 countries (removed unproven 5,000+ specialists and 99.8% accuracy). Hero/location links use the locale-aware Link. Copy lives in DB namespace homepage.lifesciences and new *_v2 keys (EN/FR/ES published) so the old live keys were untouched until merge. No prices.
 
