@@ -114,7 +114,8 @@ export async function POST(req: Request) {
       sourceLanguage: formData.get('sourceLanguage') as string,
       targetLanguages: JSON.parse(formData.get('targetLanguages') as string || '[]'),
       wordCount: formData.get('wordCount') ? parseInt(formData.get('wordCount') as string) : undefined,
-      timeline: formData.get('timeline') as string,
+      // ClinicianReviewForm sends 'turnaround' (same values) instead of 'timeline'
+      timeline: (formData.get('timeline') || formData.get('turnaround')) as string,
       regulatoryPathway: formData.get('regulatoryPathway') as string || '',
       projectDescription: formData.get('projectDescription') as string,
     }

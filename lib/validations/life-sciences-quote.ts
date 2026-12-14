@@ -97,6 +97,7 @@ export const lifeSciencesQuoteSchema = z.object({
   serviceType: z.enum([
     'linguistic-validation',
     'cognitive-debriefing',
+    'clinician-review',
     'clinical-translation',
     'regulatory',
     'pharmacovigilance',

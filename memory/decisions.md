@@ -305,3 +305,10 @@ If a decision is later reversed or refined, mark the old one **superseded** rath
 - `FullTimeRole.datePosted` (first-commit date of each role) feeds JobPosting JSON-LD; Google requires it.
 - Semrush Site Audit (project 29553435): subdomain crawling turned off, page limit 1000, weekly Sunday schedule kept.
 - 13 Dec: careers page freelance note pointed applicants to linguists@cethos.com, which bounces. Changed (DB + seed files) to "Questions about applying? Email careers@cethos.com"; the Apply CTA already goes to join.cethos.com/apply.
+
+## 2026-12-14 — Quebec Bill 96 landing page (/services/canadian/bill-96)
+- New EN + FR page (brand: Cethos Translation Services) with a free check form (5 products or 10 web pages, gap list in 48 h) posting to /api/general-quote as service_type `bill-96-check` (lands in cethosweb_quote_submissions + Brevo email to QUOTE_EMAIL_RECIPIENTS).
+- Facts used, with sources in the page header comment: 1 June 2027 sell-through for non-compliant products made before 1 June 2025 (DLA Piper, June 2025); company fines CAD 3,000-30,000 per day, first offence (CFIB); OQLF >11,000 complaints in 2025-26.
+- No prices until Raminder approves the Bill 96 price table. Visible "not legal advice" note. No ISO 18587 claims anywhere (not certified).
+- Linked from /services/canadian (Bill 96 section), sitemap and site directory.
+- Same PR fixes /api/quote rejecting every Clinician Review form submission: `clinician-review` was missing from the zod serviceType enum and the form sends `turnaround` instead of `timeline`.

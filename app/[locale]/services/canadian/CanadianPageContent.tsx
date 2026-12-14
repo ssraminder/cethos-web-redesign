@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion'
 import Link from 'next/link'
-import { useTranslations } from 'next-intl'
+import { useTranslations, useLocale } from 'next-intl'
 import {
   CheckCircle,
   ArrowRight,
@@ -21,6 +21,7 @@ import { CTA } from '@/components/sections'
 import { FAQJsonLd, ServiceJsonLd } from '@/components/JsonLd'
 
 export default function CanadianPageContent() {
+  const isFr = useLocale() === 'fr'
   const tHero = useTranslations('service.canadian.hero')
   const tNav = useTranslations('service.canadian.nav')
   const tQuebec = useTranslations('service.canadian.quebec')
@@ -230,6 +231,13 @@ export default function CanadianPageContent() {
             <p className="text-lg text-[#4B5563]">
               {tBill96('description')}
             </p>
+            <Link
+              href={isFr ? '/fr/services/canadian/bill-96' : '/services/canadian/bill-96'}
+              className="inline-flex items-center gap-2 mt-6 px-6 py-3 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors font-semibold"
+            >
+              {isFr ? 'Vérification Loi 96 gratuite et échéance du 1er juin 2027' : 'Free Bill 96 check and the 1 June 2027 deadline'}
+              <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
