@@ -36,17 +36,17 @@ export default async function SiteMapPage({ params }: { params: { locale: string
   const dynamicSections: DirectorySection[] = [
     {
       id: 'guides',
-      title: { en: 'Guides and articles', fr: 'Guides et articles' },
+      title: { en: 'Guides and articles', fr: 'Guides et articles', es: 'Guías y artículos' },
       links: posts.map((p) => ({ label: p.title, href: `/blog/${p.slug}`, englishOnly: true })),
     },
     {
       id: 'blog-categories',
-      title: { en: 'Blog categories', fr: 'Catégories du blogue' },
+      title: { en: 'Blog categories', fr: 'Catégories du blogue', es: 'Categorías del blog' },
       links: categories.map((c) => ({ label: c.name, href: `/blog/category/${c.slug}`, englishOnly: true })),
     },
     {
       id: 'careers',
-      title: { en: 'Open positions', fr: 'Postes ouverts' },
+      title: { en: 'Open positions', fr: 'Postes ouverts', es: 'Vacantes' },
       links: fullTimeRoles.map((r) => ({ label: r.title, href: `/careers/${r.slug}` })),
     },
   ].filter((s) => s.links.length > 0);
@@ -57,7 +57,7 @@ export default async function SiteMapPage({ params }: { params: { locale: string
     <div className="bg-white">
       <section className="bg-[#0C2340] text-white pt-32 pb-12">
         <div className="max-w-[1200px] mx-auto px-8">
-          <h1 className="text-3xl md:text-4xl font-bold">{fr ? 'Plan du site' : 'Site map'}</h1>
+          <h1 className="text-3xl md:text-4xl font-bold">{fr ? 'Plan du site' : locale === 'es' ? 'Mapa del sitio' : 'Site map'}</h1>
           <p className="mt-3 text-gray-300 max-w-2xl">
             {fr
               ? 'Toutes les pages de cethos.com, par section.'

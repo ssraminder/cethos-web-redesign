@@ -20,14 +20,14 @@ export interface DirectoryLink {
 
 export interface DirectorySection {
   id: string;
-  title: { en: string; fr: string };
+  title: { en: string; fr: string; es: string };
   links: DirectoryLink[];
 }
 
 export const SITE_DIRECTORY: DirectorySection[] = [
   {
     id: 'lifesciences',
-    title: { en: 'Life Sciences', fr: 'Sciences de la vie' },
+    title: { en: 'Life Sciences', fr: 'Sciences de la vie', es: 'Ciencias de la vida' },
     links: [
       { label: 'Life Sciences Translation', href: '/services/lifesciences' },
       { label: 'Linguistic Validation', href: '/services/lifesciences/linguistic-validation' },
@@ -43,7 +43,7 @@ export const SITE_DIRECTORY: DirectorySection[] = [
   },
   {
     id: 'services',
-    title: { en: 'Services', fr: 'Services' },
+    title: { en: 'Services', fr: 'Services', es: 'Servicios' },
     links: [
       { label: 'All Services', href: '/services' },
       { label: 'Certified Translation', href: '/services/certified' },
@@ -61,7 +61,7 @@ export const SITE_DIRECTORY: DirectorySection[] = [
   },
   {
     id: 'certified',
-    title: { en: 'Certified Translation', fr: 'Traduction certifiée' },
+    title: { en: 'Certified Translation', fr: 'Traduction certifiée', es: 'Traducción certificada' },
     links: [
       { label: 'Immigration Translation', href: '/services/certified/immigration-translation-services' },
       { label: 'Birth Certificate Translation', href: '/services/certified/birth-certificate-translation' },
@@ -79,7 +79,7 @@ export const SITE_DIRECTORY: DirectorySection[] = [
   },
   {
     id: 'languages',
-    title: { en: 'Languages', fr: 'Langues' },
+    title: { en: 'Languages', fr: 'Langues', es: 'Idiomas' },
     links: [
       { label: 'Translation by Language', href: '/services/languages' },
       { label: 'Arabic Translation', href: '/services/certified/arabic-translation' },
@@ -97,7 +97,7 @@ export const SITE_DIRECTORY: DirectorySection[] = [
   },
   {
     id: 'industries',
-    title: { en: 'Industries', fr: 'Secteurs' },
+    title: { en: 'Industries', fr: 'Secteurs', es: 'Industrias' },
     links: [
       { label: 'All Industries', href: '/industries' },
       { label: 'Pharmaceutical', href: '/industries/pharmaceutical' },
@@ -115,7 +115,7 @@ export const SITE_DIRECTORY: DirectorySection[] = [
   },
   {
     id: 'locations',
-    title: { en: 'Locations', fr: 'Emplacements' },
+    title: { en: 'Locations', fr: 'Emplacements', es: 'Ubicaciones' },
     links: [
       { label: 'All Locations', href: '/locations' },
       { label: 'Calgary', href: '/locations/calgary' },
@@ -131,7 +131,7 @@ export const SITE_DIRECTORY: DirectorySection[] = [
   },
   {
     id: 'company',
-    title: { en: 'Company', fr: 'Entreprise' },
+    title: { en: 'Company', fr: 'Entreprise', es: 'Empresa' },
     links: [
       { label: 'Home', href: '/' },
       { label: 'About', href: '/about' },
@@ -146,7 +146,7 @@ export const SITE_DIRECTORY: DirectorySection[] = [
   },
   {
     id: 'legal',
-    title: { en: 'Legal', fr: 'Mentions légales' },
+    title: { en: 'Legal', fr: 'Mentions légales', es: 'Aviso legal' },
     links: [
       { label: 'Privacy Policy', href: '/privacy' },
       { label: 'Terms of Service', href: '/terms' },
@@ -162,5 +162,5 @@ export function directoryHref(link: Pick<DirectoryLink, 'href' | 'englishOnly'>,
 }
 
 export function sectionTitle(section: DirectorySection, locale: string): string {
-  return locale === 'fr' ? section.title.fr : section.title.en;
+  return locale === 'fr' ? section.title.fr : locale === 'es' ? section.title.es : section.title.en;
 }

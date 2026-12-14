@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import LocationPageTemplate from '@/components/locations/LocationPageTemplate';
 import { LOCATION_FR } from '@/lib/locations-fr';
+import { LOCATION_ES } from '@/lib/locations-es';
 import { withLocaleAlternates } from '@/lib/seo-alternates'
 
 const baseMetadata: Metadata = {
@@ -61,7 +62,7 @@ export default function TorontoTranslationPage({ params }: { params: { locale: s
           answer: 'Yes! We serve the entire Greater Toronto Area including Mississauga, Brampton, Markham, Richmond Hill, Vaughan, and all surrounding cities.'
         }
       ]}
-      {...(params.locale === 'fr' ? LOCATION_FR.toronto : {})}
+      {...(params.locale === 'fr' ? LOCATION_FR.toronto : params.locale === 'es' ? LOCATION_ES.toronto : {})}
     />
   );
 }

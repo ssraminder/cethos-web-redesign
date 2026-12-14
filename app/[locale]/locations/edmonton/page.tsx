@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import LocationPageTemplate from '@/components/locations/LocationPageTemplate';
 import { LOCATION_FR } from '@/lib/locations-fr';
+import { LOCATION_ES } from '@/lib/locations-es';
 import { withLocaleAlternates } from '@/lib/seo-alternates'
 
 const baseMetadata: Metadata = {
@@ -61,7 +62,7 @@ export default function EdmontonTranslationPage({ params }: { params: { locale: 
           answer: 'All our certified translations include notarization. The notarized documents are valid across Canada for all government purposes.'
         }
       ]}
-      {...(params.locale === 'fr' ? LOCATION_FR.edmonton : {})}
+      {...(params.locale === 'fr' ? LOCATION_FR.edmonton : params.locale === 'es' ? LOCATION_ES.edmonton : {})}
     />
   );
 }

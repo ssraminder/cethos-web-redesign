@@ -45,10 +45,11 @@ export async function generateMetadata({
     creator: 'Cethos Solutions Inc.',
     metadataBase: new URL(baseUrl),
     alternates: {
-      canonical: isDefault ? baseUrl : `${baseUrl}/fr`,
+      canonical: isDefault ? baseUrl : `${baseUrl}/${locale}`,
       languages: {
         'en': baseUrl,
         'fr': `${baseUrl}/fr`,
+        'es': `${baseUrl}/es`,
         'x-default': baseUrl,
       },
     },

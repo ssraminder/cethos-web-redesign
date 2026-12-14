@@ -9,7 +9,7 @@ const supabase = supabaseUrl && supabaseKey
   ? createClient(supabaseUrl, supabaseKey)
   : null
 
-export const PUBLIC_LOCALES = ['en', 'fr'] as const
+export const PUBLIC_LOCALES = ['en', 'fr', 'es'] as const
 export const DEFAULT_LOCALE: Locale = 'en'
 export type Locale = (typeof PUBLIC_LOCALES)[number]
 
