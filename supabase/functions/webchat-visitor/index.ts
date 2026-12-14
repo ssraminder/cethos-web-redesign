@@ -326,7 +326,7 @@ function visitorLabel(v: Visitor): string {
 
 /** Email the team when a chat starts and nobody is online, or a message is left. */
 async function notifyTeam(v: Visitor, chatId: string, text: string, kind: "new_chat" | "offline" | "handoff", ticket?: number | null,
-  category?: string | null) {
+  category?: string | null, why?: string | null) {
   const { data: settings } = await admin().from("webchat_settings").select("offline_email").eq("id", 1).maybeSingle();
   const to = settings?.offline_email || "support@cethos.com";
   const topic = category ? TICKET_CATEGORIES[category]?.en ?? null : null;
@@ -346,6 +346,7 @@ async function notifyTeam(v: Visitor, chatId: string, text: string, kind: "new_c
           : "No agent was online when this chat started. Open Cethos Chat to answer — the visitor gets your reply live, or by email if they left an address.",
       ),
       detailsTable([
+        ...(why ? [["Why Lexi passed this on", esc(why)] as [string, string]] : []),
         ...(topic ? [["Topic", esc(topic)] as [string, string]] : []),
         ["Name", esc(v.name || "—")],
         ["Email", esc(v.email || "—")],
@@ -390,7 +391,8 @@ const PAYMENT_EMAIL = "ap@cethos.com";
 const MAX_TICKET_FILES = 5;
 
 /** The chat's unsolved ticket, opened now if there isn't one. Null if tickets aren't available. */
-async function openTicket(v: Visitor, chatId: string, reason: string, question: string, category: string | null = null):
+async function openTicket(v: Visitor, chatId: string, reason: string, question: string, category: string | null = null,
+  note: string | null = null):
   Promise<{ number: number; created: boolean } | null> {
   const existing = async () => {
     const { data } = await admin().from("webchat_tickets").select("number").eq("chat_id", chatId)
@@ -399,9 +401,13 @@ async function openTicket(v: Visitor, chatId: string, reason: string, question: 
   };
   try {
     const found = await existing();
-    if (found) return { number: found, created: false };
+    if (found) {
+      // Keep the latest reason Lexi gave, so staff see why it came back.
+      if (note) await admin().from("webchat_tickets").update({ handoff_note: note }).eq("number", found);
+      return { number: found, created: false };
+    }
     const { data, error } = await admin().from("webchat_tickets")
-      .insert({ chat_id: chatId, visitor_id: v.id, reason, question: question.slice(0, 2000), category })
+      .insert({ chat_id: chatId, visitor_id: v.id, reason, question: question.slice(0, 2000), category, handoff_note: note })
       .select("number").single();
     if (error) {
       // Another request opened it first (one unsolved ticket per chat).
@@ -516,6 +522,7 @@ async function logTurn(chatId: string, visitorMessageId: string, question: strin
     reply,
     outcome: r.outcome,
     handoff_reason: r.handoff_reason,
+    handoff_note: r.handoff_note ?? null,
     confidence: r.confidence,
     top_score: r.top_score,
     passages: r.passages.map((p) => ({ doc_id: p.doc_id, title: p.title, url: p.url, score: Math.round(p.score * 1000) / 1000 })),
@@ -536,7 +543,8 @@ const CLAIM_WAIT_MS = 60_000;
  * the chat or replied, Lexi opens a ticket, gives the number, emails the
  * visitor a confirmation and stays on the chat (asking for an email if needed).
  */
-async function watchClaim(v: Visitor, chatId: string, reason: HandoffReason, question: string, since: string) {
+async function watchClaim(v: Visitor, chatId: string, reason: HandoffReason, question: string, since: string,
+  note: string | null) {
   await new Promise((r) => setTimeout(r, CLAIM_WAIT_MS));
   const [{ data: chat }, { count }] = await Promise.all([
     admin().from("webchat_chats").select("assigned_staff_id, status, ai_active").eq("id", chatId).maybeSingle(),
@@ -547,7 +555,7 @@ async function watchClaim(v: Visitor, chatId: string, reason: HandoffReason, que
   const { data: cur } = await admin().from("webchat_visitors").select(VISITOR_COLUMNS).eq("id", v.id).maybeSingle();
   const cv = (cur ?? v) as Visitor;
   const fr = (cv.locale || "").startsWith("fr");
-  const ticket = await openTicket(cv, chatId, reason, question);
+  const ticket = await openTicket(cv, chatId, reason, question, null, note);
   await insertAi(chatId, unclaimedText(ticket?.number ?? null, !!cv.email, fr));
   await admin().from("webchat_chats").update({ ai_active: true, status: "offline" }).eq("id", chatId).neq("status", "closed");
   if (ticket && cv.email) {
@@ -559,14 +567,14 @@ async function watchClaim(v: Visitor, chatId: string, reason: HandoffReason, que
 
 /** Lexi steps back: handoff message, chat leaves Lexi, agents are told. */
 async function handOff(s: AiSettings, v: Visitor, chatId: string, visitorMessageId: string, reason: HandoffReason,
-  questionForEmail: string, answered = false): Promise<{ id: string | null; text: string }> {
+  questionForEmail: string, answered = false, note: string | null = null): Promise<{ id: string | null; text: string }> {
   const online = (await team()).online;
   const fr = (v.locale || "").startsWith("fr");
   const { data: before } = await admin().from("webchat_chats").select("ai_handoff_at, ai_collecting").eq("id", chatId)
     .maybeSingle();
   // Nobody online: no away message (Raminder 2026-12-14). Lexi opens a ticket
   // for the team instead and says so; later handoffs add to the same ticket.
-  const ticket = online ? null : await openTicket(v, chatId, reason, questionForEmail);
+  const ticket = online ? null : await openTicket(v, chatId, reason, questionForEmail, null, note);
   const text = online
     ? handoffText(s, true, fr)
     : ticketText(ticket?.number ?? null, ticket ? ticket.created : !before?.ai_handoff_at, !!v.email, fr);
@@ -577,8 +585,8 @@ async function handOff(s: AiSettings, v: Visitor, chatId: string, visitorMessage
   if (online) {
     // Raminder 2026-12-14: staff get a push and an email; if nobody claims
     // the chat within 60 seconds, Lexi opens a ticket and lets the visitor go.
-    await notifyTeam(v, chatId, questionForEmail, "handoff").catch((e) => console.error("notifyTeam", e));
-    background(watchClaim(v, chatId, reason, questionForEmail, new Date().toISOString()));
+    await notifyTeam(v, chatId, questionForEmail, "handoff", null, null, note).catch((e) => console.error("notifyTeam", e));
+    background(watchClaim(v, chatId, reason, questionForEmail, new Date().toISOString(), note));
   }
   // Nobody online: Lexi stays on the chat (24/7, Raminder 2026-12-14). The team
   // gets the question and the chat waits in their queue, but the visitor can
@@ -587,11 +595,12 @@ async function handOff(s: AiSettings, v: Visitor, chatId: string, visitorMessage
     ...(online ? { ai_active: false } : { status: "offline" }),
     ai_handoff_at: new Date().toISOString(),
     ai_handoff_reason: reason,
+    ai_handoff_note: note,
   }).eq("id", chatId).neq("status", "closed");
   await admin().rpc("staff_push_dispatch", { p_kind: "webchat", p_id: visitorMessageId });
   if (!online) {
     if (ticket ? ticket.created : !before?.ai_handoff_at) {
-      await notifyTeam(v, chatId, questionForEmail, "new_chat", ticket?.number).catch((e) => console.error("notifyTeam", e));
+      await notifyTeam(v, chatId, questionForEmail, "new_chat", ticket?.number, null, note).catch((e) => console.error("notifyTeam", e));
       if (ticket?.created && v.email) {
         await confirmTicket(v.email, v.name || "", ticket.number, questionForEmail, fr).catch((e) => console.error("confirmTicket", e));
       }
@@ -638,9 +647,10 @@ async function stillCurrent(chatId: string, visitorMessageId: string): Promise<b
 type DetailField = "name" | "email" | "phone";
 
 function missingField(v: Visitor): DetailField | null {
+  // Raminder 2026-12-14: name, then phone, then email, before any answer.
   if (!v.name) return "name";
-  if (!v.email) return "email";
   if (!v.phone) return "phone";
+  if (!v.email) return "email";
   return null;
 }
 
@@ -651,13 +661,21 @@ function firstName(v: Visitor): string {
 function askText(field: DetailField, v: Visitor, fr: boolean, retry = false): string {
   const n = firstName(v);
   if (fr) {
-    if (field === "name") return retry ? "Désolée, je n'ai pas bien saisi. Quel est votre nom ?" : "Pour que notre équipe puisse faire le suivi au besoin, puis-je avoir votre nom ?";
-    if (field === "email") return retry ? "Cette adresse courriel ne semble pas valide. Pouvez-vous la vérifier ?" : `Merci${n ? `, ${n}` : ""} ! Quelle est la meilleure adresse courriel pour vous joindre ?`;
-    return retry ? "Pouvez-vous indiquer un numéro de téléphone d'au moins 7 chiffres ?" : "Et un numéro de téléphone, au cas où nous devrions vous appeler ?";
+    if (field === "name") return retry ? "Désolée, je n'ai pas bien saisi votre nom. Comment puis-je vous appeler ?" : "Avec qui ai-je le plaisir de clavarder ?";
+    if (field === "phone") {
+      return retry ? "Je n'ai pas bien saisi le numéro. Pouvez-vous l'écrire avec au moins 7 chiffres ?"
+        : `Enchantée${n ? `, ${n}` : ""} ! À quel numéro pouvons-nous vous joindre, au cas où la conversation serait coupée ?`;
+    }
+    return retry ? "Cette adresse courriel ne semble pas tout à fait juste. Pouvez-vous la vérifier ?"
+      : "Merci ! Et votre adresse courriel ? Notre équipe pourra ainsi vous envoyer le suivi.";
   }
-  if (field === "name") return retry ? "Sorry, I didn't catch that. What's your name?" : "So our team can follow up if needed, may I have your name?";
-  if (field === "email") return retry ? "That doesn't look like an email address. Could you check it?" : `Thanks${n ? `, ${n}` : ""}! What's the best email to reach you?`;
-  return retry ? "Could you share a phone number with at least 7 digits?" : "And a phone number, in case we need to call?";
+  if (field === "name") return retry ? "Sorry, I didn't catch your name. What should I call you?" : "Who am I chatting with today?";
+  if (field === "phone") {
+    return retry ? "I didn't quite get that number. Could you type it with at least 7 digits?"
+      : `Nice to meet you${n ? `, ${n}` : ""}! What's the best number to reach you, in case we get cut off?`;
+  }
+  return retry ? "That email doesn't look quite right. Could you check it?"
+    : "Thanks! And your email address? That way our team can send you a copy and follow up.";
 }
 
 function doneText(v: Visitor, fr: boolean): string {
@@ -782,47 +800,42 @@ async function collectTurn(s: AiSettings, v: Visitor, chatId: string, visitorMes
     }
     return true;
   }
-  if (looksLikeQuestion(text)) return false; // answer it, then ask again
+  if (looksLikeQuestion(text)) {
+    // Details first (Raminder 2026-12-14): keep the question, answer it once we have them.
+    await addPending(chatId, text);
+    await insertAi(chatId, (fr ? "Je m'en occupe juste après. " : "I'll help with that right after. ") + askText(field, v, fr));
+    return true;
+  }
   await insertAi(chatId, askText(field, v, fr, true));
   return true;
 }
 
+/** "Hi", "Hello, how are you?": a hello, not a question to keep for later. */
+const SMALL_TALK_ONLY_RX = /^(hi|hello|hey|hiya|good (morning|afternoon|evening)|bonjour|salut|allo)?[\s,!.]*(how are you( doing)?|how's it going|ça va|comment allez[- ]vous)?[\s?!.]*$/i;
+
+async function addPending(chatId: string, text: string) {
+  const { data } = await admin().from("webchat_chats").select("ai_pending_question").eq("id", chatId).maybeSingle();
+  const prev = (data?.ai_pending_question || "").trim();
+  const next = (prev ? `${prev}\n${text}` : text).slice(0, 2000);
+  await admin().from("webchat_chats").update({ ai_pending_question: next }).eq("id", chatId);
+}
+
 /**
- * All details given: pick the conversation back up from the question that
- * started it (Raminder, 2026-12-14), not a generic "anything else?".
+ * All details given: thank the visitor and answer the question they came with
+ * (kept in ai_pending_question while Lexi asked for the details).
  */
 async function continueAfterDetails(s: AiSettings, v: Visitor, chatId: string, visitorMessageId: string, fr: boolean) {
-  const startedAt = Date.now();
   const n = firstName(v);
-  const thanks = fr ? `Merci${n ? `, ${n}` : ""} !` : `Thank you${n ? `, ${n}` : ""}!`;
-  const { data: last } = await admin().from("webchat_ai_replies").select("question")
-    .eq("chat_id", chatId).eq("outcome", "answered").order("created_at", { ascending: false }).limit(1).maybeSingle();
-  const original = (last?.question || "").trim();
-  if (original) {
-    try {
-      const prompt = fr
-        ? `Je viens de donner mes coordonnées. Reprenons ma question : « ${original} ». Quelle est la prochaine étape pour moi ?`
-        : `I've shared my contact details. Back to my question: "${original}". What's my next step?`;
-      const { turns, aiReplies } = await chatHistory(chatId, visitorMessageId);
-      // Search with the original question; the model sees the "next step" prompt.
-      const r = await answer(s, prompt, turns, aiReplies, original);
-      // A next step often points to a quote; Lexi's text is still the right continuation here.
-      if (r.reply && (r.outcome === "answered" || r.handoff_reason === "quote")) {
-        const text = `${thanks} ${r.reply.replace(/^(thank you|thanks|merci)[^.!?]*[.!?]\s*/i, "")}`;
-        const id = await insertAi(chatId, text);
-        await logTurn(chatId, visitorMessageId, prompt, r, id, text, startedAt);
-        return;
-      }
-    } catch (e) {
-      console.error("lexi continue", e);
-    }
-    const back = fr
-      ? `${thanks} Avez-vous d'autres questions à ce sujet ?`
-      : `${thanks} Do you have any other questions about that?`;
-    await insertAi(chatId, back);
+  const { data } = await admin().from("webchat_chats").select("ai_pending_question").eq("id", chatId).maybeSingle();
+  const pending = (data?.ai_pending_question || "").trim();
+  await admin().from("webchat_chats").update({ ai_pending_question: null }).eq("id", chatId);
+  if (!pending) {
+    await insertAi(chatId, fr ? `Merci${n ? `, ${n}` : ""} ! Comment puis-je vous aider aujourd'hui ?`
+      : `Thanks${n ? `, ${n}` : ""}! How can I help you today?`);
     return;
   }
-  await insertAi(chatId, doneText(v, fr));
+  await insertAi(chatId, fr ? `Merci${n ? `, ${n}` : ""} ! Revenons à votre question.` : `Thanks${n ? `, ${n}` : ""}! Now, about your question.`);
+  await answerTurn(s, v, chatId, visitorMessageId, pending, Date.now(), true);
 }
 
 async function lexiTurn(v: Visitor, chatId: string, visitorMessageId: string, question: string) {
@@ -848,10 +861,51 @@ async function lexiTurn(v: Visitor, chatId: string, visitorMessageId: string, qu
     }
     await lexiTyping(v.topic, s.name, true);
   }
+  // Details first, then answers (Raminder 2026-12-14): a visitor without name,
+  // phone and email is asked for them before Lexi answers; the question waits.
+  if (!(collecting && !v[collecting]) && missingField(v)) {
+    try {
+      const found = extractDetails(question);
+      if (found.name && looksLikeQuestion(found.name)) delete found.name;
+      let nv = v;
+      for (const f of ["name", "phone", "email"] as DetailField[]) {
+        const val = found[f];
+        if (val && !nv[f]) nv = await saveField(nv, f, val);
+      }
+      const next = missingField(nv);
+      if (next) {
+        const greetingOnly = !looksLikeQuestion(question) ||
+          (SMALL_TALK_ONLY_RX.test(question.trim()) && question.trim().split(/\s+/).length <= 6);
+        if (!greetingOnly) await addPending(chatId, question);
+        const intro = greetingOnly
+          ? (fr0 ? `Bonjour ! Je suis ${s.name}, l'assistante IA de Cethos. ` : `Hi! I'm ${s.name}, Cethos's AI assistant. `)
+          : (fr0 ? "Avec plaisir ! " : "Happy to help with that! ");
+        const ask = next === "name"
+          ? (fr0 ? "D'abord, avec qui ai-je le plaisir de clavarder ?" : "First, who am I chatting with today?")
+          : askText(next, nv, fr0);
+        await insertAi(chatId, intro + ask);
+        await setCollecting(chatId, next);
+        return;
+      }
+      v = nv; // everything was in the first message: answer it now
+    } finally {
+      await lexiTyping(v.topic, s.name, false);
+    }
+    await lexiTyping(v.topic, s.name, true);
+  }
+  await answerTurn(s, v, chatId, visitorMessageId, question, startedAt);
+}
+
+/** Answer one question from the knowledge base, or hand off. */
+async function answerTurn(s: AiSettings, v: Visitor, chatId: string, visitorMessageId: string, question: string,
+  startedAt: number, afterThanks = false) {
+  await lexiTyping(v.topic, s.name, true);
   let r: LexiResult;
   try {
     const { turns, aiReplies } = await chatHistory(chatId, visitorMessageId);
-    r = await answer(s, question, turns, aiReplies);
+    const { count: clarifies } = await admin().from("webchat_ai_replies").select("id", { count: "exact", head: true })
+      .eq("chat_id", chatId).eq("outcome", "clarify");
+    r = await answer(s, question, turns, aiReplies, undefined, clarifies ?? 0);
   } catch (e) {
     console.error("lexi answer", e);
     r = {
@@ -861,6 +915,10 @@ async function lexiTurn(v: Visitor, chatId: string, visitorMessageId: string, qu
   }
   try {
     // The visitor wrote again, or an agent joined, while Lexi was thinking.
+    // We just said "Thanks, Sam!": don't let the answer say it again.
+    if (afterThanks && r.reply) {
+      r.reply = r.reply.replace(/^(thanks|thank you|merci)\b[^.!?]*[.!?]\s*/i, "").trim() || r.reply;
+    }
     if (!(await stillCurrent(chatId, visitorMessageId))) return;
 
     const fr = (v.locale || "").startsWith("fr");
@@ -868,6 +926,10 @@ async function lexiTurn(v: Visitor, chatId: string, visitorMessageId: string, qu
       const text = fr ? s.greeting_fr : s.greeting_en;
       const id = await insertAi(chatId, text);
       await logTurn(chatId, visitorMessageId, question, r, id, text, startedAt);
+    } else if (r.outcome === "clarify" && r.reply) {
+      // A follow-up question so Lexi can answer (Raminder 2026-12-14).
+      const id = await insertAi(chatId, r.reply);
+      await logTurn(chatId, visitorMessageId, question, r, id, r.reply, startedAt);
     } else if (r.outcome === "answered" && r.reply) {
       const id = await insertAi(chatId, r.reply);
       await logTurn(chatId, visitorMessageId, question, r, id, r.reply, startedAt);
@@ -877,7 +939,8 @@ async function lexiTurn(v: Visitor, chatId: string, visitorMessageId: string, qu
       // Handoff; a partial answer (quote) goes first.
       let firstId: string | null = null;
       if (r.reply) firstId = await insertAi(chatId, r.reply);
-      const h = await handOff(s, v, chatId, visitorMessageId, r.handoff_reason ?? "error", question, !!r.reply);
+      const h = await handOff(s, v, chatId, visitorMessageId, r.handoff_reason ?? "error", question, !!r.reply,
+        r.handoff_note ?? null);
       await logTurn(chatId, visitorMessageId, question, r, firstId ?? h.id, r.reply && h.id ? `${r.reply}\n\n${h.text}` : (r.reply ?? h.text), startedAt);
     }
   } finally {
@@ -889,9 +952,10 @@ async function lexiTurn(v: Visitor, chatId: string, visitorMessageId: string, qu
 async function lexiHandoffOnly(v: Visitor, chatId: string, visitorMessageId: string, question: string, reason: HandoffReason) {
   const s = await loadAiSettings();
   if (!s) return;
-  const h = await handOff(s, v, chatId, visitorMessageId, reason, question);
+  const note = question.startsWith("📎") ? `The visitor sent a file (${question.slice(2).trim()}); Lexi doesn't read files.` : null;
+  const h = await handOff(s, v, chatId, visitorMessageId, reason, question, false, note);
   await logTurn(chatId, visitorMessageId, question, {
-    outcome: "handoff", reply: null, handoff_reason: reason, confidence: null, top_score: null,
+    outcome: "handoff", reply: null, handoff_reason: reason, handoff_note: note, confidence: null, top_score: null,
     passages: [], model: null, input_tokens: null, output_tokens: null,
   }, h.id, h.text, Date.now());
 }
