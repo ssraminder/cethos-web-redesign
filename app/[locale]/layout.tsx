@@ -88,6 +88,11 @@ export async function generateMetadata({
   }
 }
 
+// Pages are statically built, so translation edits in cethosweb_i18n_translations
+// (published from the admin translations UI) only reached the live site on the
+// next deploy. Re-render every page at most every 5 minutes instead.
+export const revalidate = 300
+
 export default async function LocaleLayout({
   children,
   params,

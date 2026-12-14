@@ -322,3 +322,9 @@ If a decision is later reversed or refined, mark the old one **superseded** rath
 - No prices until Raminder approves the Bill 96 price table. Visible "not legal advice" note. No ISO 18587 claims anywhere (not certified).
 - Linked from /services/canadian (Bill 96 section), sitemap and site directory.
 - Same PR fixes /api/quote rejecting every Clinician Review form submission: `clinician-review` was missing from the zod serviceType enum and the form sends `turnaround` instead of `timeline`.
+
+## 2026-12-14 — French site made live (Raminder: "The french version should be made live")
+- Published all 4,621 FR draft rows (April 2026 MT) + 21 confirmed rows in cethosweb_i18n_translations. 55 stale drafts fixed first (old $65 price -> $55, certified hero, CD what.p1/p2). Backup: table public.zz_backup_fr_i18n_2026_12_14.
+- Review marker: confirmed_at IS NULL = not reviewed (translator_note "MT published 2026-12-14, NOT REVIEWED"); 474 FR rows have confirmed_at (reviewed). Review goes to a translator via Cethos CAT (tm.cethos.com).
+- FR is now >95% published, so the header EN/FR switcher (cethos-components.js, /api/i18n/locales) shows FR. No auto-detection by browser language (localeDetection false, by design).
+- Pages were static until redeploy, so translation edits never went live by themselves: added `export const revalidate = 300` to app/[locale]/layout.tsx and /api/i18n/locales.
