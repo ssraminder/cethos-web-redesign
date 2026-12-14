@@ -355,3 +355,7 @@ If a decision is later reversed or refined, mark the old one **superseded** rath
 
 ## 2026-12-14 — Language switcher never showed on www.cethos.com
 - Root cause: public/embed/cethos-components.js treated only CONFIG.baseUrl (https://cethos.com) as same-origin, but the site is served from www.cethos.com, so the header fetched https://cethos.com/api/i18n/locales cross-origin and the request failed silently (English-only fallback, no switcher, no translated nav). Fixed: www.cethos.com and *.vercel.app count as same-origin; one shared locales request for all header instances.
+
+## 2026-12-14 — Lexi continues the first question after collecting details (webchat-visitor v1.3)
+- Raminder: after a valid email and phone, Lexi's "Thank you, X! What else can I help you with?" "should be continuation from the first question, that initiated the conversation".
+- Once the last detail (name/email/phone) is saved, Lexi now thanks the visitor and moves the chat's FIRST real question forward (next step from the knowledge base, or one helpful question), via followUpAfterDetails() in _shared/lexi.ts. A bare "hi" is skipped when finding the first question. If the model call fails, a fixed text still points back to the question ("Back to your question: …").

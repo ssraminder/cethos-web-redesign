@@ -1,5 +1,5 @@
 // ============================================================================
-// webchat-visitor v1.2 — backend for the Tawk.to-style cethos.com chat bubble
+// webchat-visitor v1.3 — backend for the Tawk.to-style cethos.com chat bubble
 // (replaces `webchat`, which served the v1 form-first widget).
 //
 // Model (migration 019): visitor → chats → messages. A visitor is created on
@@ -38,6 +38,10 @@
 // answered normally and the question is asked again. Once Lexi hands off, the
 // usual form rule applies to anything still missing.
 //
+// v1.3: once the last detail is in, Lexi doesn't ask "what else can I help you
+// with?". It thanks the visitor and continues from the chat's first question
+// (followUpAfterDetails in _shared/lexi.ts), with a fixed fallback text.
+//
 // Staff replies reach the bubble via Broadcast on `webchat:<topic>` (trigger
 // webchat_v2_on_message). Typing indicators are client-to-client Broadcasts
 // on the same topic.
@@ -65,6 +69,7 @@ import {
 } from "../_shared/webchat-common.ts";
 import {
   answer,
+  followUpAfterDetails,
   type AiSettings,
   handoffText,
   type HandoffReason,
@@ -465,9 +470,38 @@ function askText(field: DetailField, v: Visitor, fr: boolean, retry = false): st
   return retry ? "Could you share a phone number with at least 7 digits?" : "And a phone number, in case we need to call?";
 }
 
+/** Fallback when Lexi can't write a follow-up: still points back to the first question. */
 function doneText(v: Visitor, fr: boolean): string {
   const n = firstName(v);
-  return fr ? `Merci${n ? `, ${n}` : ""} ! Puis-je vous aider avec autre chose ?` : `Thank you${n ? `, ${n}` : ""}! What else can I help you with?`;
+  return fr
+    ? `Merci${n ? `, ${n}` : ""} ! Pour revenir à votre question : voulez-vous que je vous explique comment commencer, ou avez-vous d'autres questions à ce sujet ?`
+    : `Thank you${n ? `, ${n}` : ""}! Back to your question: would you like me to explain how to get started, or is there anything more you'd like to know about it?`;
+}
+
+/** The first thing the visitor asked in this chat (what the conversation is about). */
+async function firstVisitorQuestion(chatId: string): Promise<string> {
+  const { data } = await admin().from("webchat_messages").select("body")
+    .eq("chat_id", chatId).eq("sender_type", "visitor").not("body", "is", null)
+    .order("created_at", { ascending: true }).limit(5);
+  const bodies = ((data ?? []) as { body: string | null }[]).map((m) => (m.body || "").trim()).filter(Boolean);
+  // Skip a bare "hi" so the topic is the real question.
+  return bodies.find((b) => !/^\s*(hi+|hello+|hey+|bonjour|salut)[\s!.,]*$/i.test(b)) ?? bodies[0] ?? "";
+}
+
+/** All details are in: thank the visitor and continue from their first question. */
+async function continueAfterDetails(v: Visitor, chatId: string, visitorMessageId: string, fr: boolean): Promise<string> {
+  try {
+    const s = await loadAiSettings();
+    const first = await firstVisitorQuestion(chatId);
+    if (s && first) {
+      const { turns } = await chatHistory(chatId, visitorMessageId);
+      const text = await followUpAfterDetails(s, first, turns, firstName(v), fr);
+      if (text) return text;
+    }
+  } catch (e) {
+    console.error("lexi follow-up", e);
+  }
+  return doneText(v, fr);
 }
 
 const NAME_PREFIX_RX = /^(my name is|my name's|name is|i am|i'm|im|it's|its|this is|je m'appelle|je suis|c'est|mon nom est)\s+/i;
@@ -526,7 +560,7 @@ async function askNext(v: Visitor, chatId: string, fr: boolean) {
  * Lexi was waiting for a detail. Returns true when this message was that detail
  * (or a retry was asked), so no knowledge-base answer is needed.
  */
-async function collectTurn(v: Visitor, chatId: string, field: DetailField, text: string, fr: boolean): Promise<boolean> {
+async function collectTurn(v: Visitor, chatId: string, visitorMessageId: string, field: DetailField, text: string, fr: boolean): Promise<boolean> {
   const value = parseField(field, text);
   if (value) {
     const nv = await saveField(v, field, value);
@@ -535,8 +569,8 @@ async function collectTurn(v: Visitor, chatId: string, field: DetailField, text:
       await insertAi(chatId, askText(next, nv, fr));
       await setCollecting(chatId, next);
     } else {
-      await insertAi(chatId, doneText(nv, fr));
       await setCollecting(chatId, null);
+      await insertAi(chatId, await continueAfterDetails(nv, chatId, visitorMessageId, fr));
     }
     return true;
   }
@@ -560,7 +594,7 @@ async function lexiTurn(v: Visitor, chatId: string, visitorMessageId: string, qu
   const collecting = (cc?.ai_collecting ?? null) as DetailField | null;
   if (collecting && !v[collecting]) {
     try {
-      if (await collectTurn(v, chatId, collecting, question, fr0)) return;
+      if (await collectTurn(v, chatId, visitorMessageId, collecting, question, fr0)) return;
     } catch (e) {
       console.error("lexi collect", e);
     } finally {
