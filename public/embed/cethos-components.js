@@ -173,6 +173,18 @@
   let _publishedLocalesCache = null;
   let _publishedLocalesPromise = null;
 
+  // One shared request for the published locales (header and footer).
+  function loadPublishedLocales() {
+    if (!_publishedLocalesPromise) {
+      const apiUrl = isSameOrigin ? '/api/i18n/locales' : CONFIG.baseUrl + '/api/i18n/locales';
+      _publishedLocalesPromise = fetch(apiUrl)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => (data && data.locales && data.locales.length > 0 ? data.locales : null))
+        .catch(() => null); // Silently fail — keep fallback (English only, selector hidden)
+    }
+    return _publishedLocalesPromise;
+  }
+
   /**
    * CethosHeader Web Component
    */
@@ -205,14 +217,7 @@
       // connected while another instance's request was in flight returned early
       // and never re-rendered, so it kept the English-only fallback and the
       // language switcher never appeared (React re-mounts the header on load).
-      if (!_publishedLocalesPromise) {
-        const apiUrl = isSameOrigin ? '/api/i18n/locales' : CONFIG.baseUrl + '/api/i18n/locales';
-        _publishedLocalesPromise = fetch(apiUrl)
-          .then((res) => (res.ok ? res.json() : null))
-          .then((data) => (data && data.locales && data.locales.length > 0 ? data.locales : null))
-          .catch(() => null); // Silently fail — keep fallback (English only, selector hidden)
-      }
-      const locales = await _publishedLocalesPromise;
+      const locales = await loadPublishedLocales();
       if (!locales) return;
       _publishedLocalesCache = locales;
       this._languages = locales;
@@ -338,6 +343,12 @@
     }
 
     _handleClickOutside(event) {
+      const mobileLangDropdown = this.shadowRoot.querySelector('.mobile-lang-dropdown.open');
+      if (mobileLangDropdown && !event.composedPath().includes(this.shadowRoot.querySelector('.mobile-lang'))) {
+        mobileLangDropdown.classList.remove('open');
+        const btn = this.shadowRoot.querySelector('.mobile-lang-btn');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      }
       if (!this.contains(event.target)) {
         if (this._openDropdown) {
           this._openDropdown = null;
@@ -843,6 +854,63 @@
           background: ${CONFIG.colors.gray};
         }
 
+        /* Mobile top-bar language button */
+        .mobile-actions {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+        }
+
+        .mobile-lang {
+          position: relative;
+        }
+
+        .mobile-lang-btn {
+          display: flex;
+          align-items: center;
+          gap: 5px;
+          height: 36px;
+          padding: 0 10px;
+          background: ${isDark ? 'rgba(255,255,255,0.08)' : CONFIG.colors.gray};
+          border: 1px solid ${isDark ? 'rgba(255,255,255,0.15)' : CONFIG.colors.border};
+          border-radius: 6px;
+          cursor: pointer;
+          color: ${isDark ? 'rgba(255,255,255,0.9)' : CONFIG.colors.textDark};
+          font-family: inherit;
+          font-size: 13px;
+          font-weight: 600;
+        }
+
+        .mobile-lang-btn .globe-icon svg {
+          width: 16px;
+          height: 16px;
+        }
+
+        .mobile-lang-dropdown {
+          position: absolute;
+          top: 100%;
+          right: 0;
+          margin-top: 6px;
+          min-width: 150px;
+          background: ${CONFIG.colors.white};
+          border-radius: 8px;
+          box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+          border: 1px solid ${CONFIG.colors.border};
+          overflow: hidden;
+          z-index: 100;
+          display: none;
+        }
+
+        .mobile-lang-dropdown.open {
+          display: block;
+        }
+
+        @media (min-width: 768px) {
+          .mobile-lang {
+            display: none;
+          }
+        }
+
         /* Mobile Menu Button */
         .mobile-menu-button {
           display: flex;
@@ -1124,9 +1192,27 @@
                 ` : ''}
               </div>
 
-              <button class="mobile-menu-button" aria-label="Open menu">
-                ${ICONS.menu}
-              </button>
+              <div class="mobile-actions">
+                ${this._languages.length > 1 ? `
+                <div class="mobile-lang">
+                  <button class="mobile-lang-btn" aria-label="Select language" aria-haspopup="true" aria-expanded="false">
+                    <span class="globe-icon">${ICONS.globe}</span>
+                    <span>${(this._languages.find(l => l.code === currentLocale) || this._languages[0])?.shortLabel || 'EN'}</span>
+                  </button>
+                  <div class="mobile-lang-dropdown">
+                    ${this._languages.map(lang => `
+                      <a href="${this._getLanguageSwitchUrl(lang.code)}" class="lang-option ${lang.code === currentLocale ? 'active' : ''}" data-locale="${lang.code}" hreflang="${lang.code}">
+                        <span>${lang.label}</span>
+                        ${lang.code === currentLocale ? '<span class="lang-check">&#10003;</span>' : ''}
+                      </a>
+                    `).join('')}
+                  </div>
+                </div>
+                ` : ''}
+                <button class="mobile-menu-button" aria-label="Open menu">
+                  ${ICONS.menu}
+                </button>
+              </div>
             </nav>
           </div>
         </header>
@@ -1250,6 +1336,19 @@
         });
       });
 
+      // Language button in the mobile top bar
+      const mobileLangBtn = this.shadowRoot.querySelector('.mobile-lang-btn');
+      if (mobileLangBtn) {
+        mobileLangBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const dd = this.shadowRoot.querySelector('.mobile-lang-dropdown');
+          if (!dd) return;
+          const open = !dd.classList.contains('open');
+          dd.classList.toggle('open', open);
+          mobileLangBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
       // Language dropdown button (desktop)
       const langToggle = this.shadowRoot.querySelector('.lang-select');
       if (langToggle) {
@@ -1291,10 +1390,49 @@
 
     connectedCallback() {
       this.render();
+      this._loadLanguages();
     }
 
     attributeChangedCallback() {
       this.render();
+    }
+
+    async _loadLanguages() {
+      // Language links only make sense on cethos.com itself
+      if (!isSameOrigin) return;
+      const locales = await loadPublishedLocales();
+      if (!locales || locales.length < 2) return;
+      _publishedLocalesCache = locales;
+      if (this.isConnected) this.render();
+    }
+
+    _getLanguageSwitchUrl(targetLocale) {
+      const currentLocale = this._getLocale();
+      let path = window.location.pathname;
+      if (currentLocale !== 'en') {
+        const prefix = '/' + currentLocale;
+        if (path === prefix) {
+          path = '/';
+        } else if (path.startsWith(prefix + '/')) {
+          path = path.substring(prefix.length);
+        }
+      }
+      if (targetLocale === 'en') return path || '/';
+      return '/' + targetLocale + (path === '/' ? '' : path);
+    }
+
+    _languageLinks(currentLocale) {
+      const langs = isSameOrigin ? _publishedLocalesCache : null;
+      if (!langs || langs.length < 2) return '';
+      return `
+        <nav class="footer-languages" aria-label="Language">
+          <span class="footer-languages-icon">${ICONS.globe}</span>
+          ${langs.map(lang => lang.code === currentLocale
+            ? `<span class="footer-lang-link active" aria-current="true">${lang.label}</span>`
+            : `<a href="${this._getLanguageSwitchUrl(lang.code)}" class="footer-lang-link" hreflang="${lang.code}" lang="${lang.code}">${lang.label}</a>`
+          ).join('<span class="footer-lang-sep">&middot;</span>')}
+        </nav>
+      `;
     }
 
     _getLocale() {
@@ -1527,6 +1665,38 @@
           color: ${CONFIG.colors.white};
         }
 
+        /* Footer language links */
+        .footer-languages {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          font-size: 14px;
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .footer-languages-icon svg {
+          width: 16px;
+          height: 16px;
+          display: block;
+        }
+
+        .footer-lang-link {
+          color: rgba(255, 255, 255, 0.6);
+          text-decoration: none;
+          transition: color 0.2s ease;
+        }
+
+        a.footer-lang-link:hover {
+          color: ${CONFIG.colors.white};
+        }
+
+        .footer-lang-link.active {
+          color: ${CONFIG.colors.white};
+          font-weight: 600;
+        }
+
         /* Minimal Footer */
         .footer-minimal {
           padding: 24px 0;
@@ -1581,6 +1751,7 @@
             <div class="footer-container">
               <div class="footer-bottom-content">
                 <p class="footer-copyright">&copy; ${currentYear} Cethos Solutions Inc. All rights reserved. &middot; <a class="footer-legal-link" href="https://atccertification.com/cwc/?id=266-692-738-077-N" target="_blank" rel="noopener noreferrer">ISO 17100:2015 Certified · ATCISO2567</a></p>
+                ${this._languageLinks(currentLocale)}
                 <div class="footer-legal">
                   ${legalLinks}
                 </div>
@@ -1668,6 +1839,7 @@
             <div class="footer-container">
               <div class="footer-bottom-content">
                 <p class="footer-copyright">&copy; ${currentYear} Cethos Solutions Inc. All rights reserved. &middot; <a class="footer-legal-link" href="https://atccertification.com/cwc/?id=266-692-738-077-N" target="_blank" rel="noopener noreferrer">ISO 17100:2015 Certified · ATCISO2567</a></p>
+                ${this._languageLinks(currentLocale)}
                 <div class="footer-legal">
                   ${legalLinks}
                 </div>

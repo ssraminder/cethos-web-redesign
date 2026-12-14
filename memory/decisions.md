@@ -359,3 +359,6 @@ If a decision is later reversed or refined, mark the old one **superseded** rath
 
 ## 2026-12-14 — Home page: linguistic validation section + accurate stats
 Raminder: home page "says very less about lifesciences translations, and linguistic validation". Added LifeSciencesHighlight (all 8 LV steps, rare/hard-to-reach languages, patients + native-speaking clinicians, audit-ready ISO 17100) right after the hero. Stats now 2,000+ linguists / 118 countries (removed unproven 5,000+ specialists and 99.8% accuracy). Hero/location links use the locale-aware Link. Copy lives in DB namespace homepage.lifesciences and new *_v2 keys (EN/FR/ES published) so the old live keys were untouched until merge. No prices.
+
+## 2026-12-14 — Language switcher on mobile + footer
+- Raminder approved ("Yes"): mobile top bar gets a globe + locale code button next to the ☰ (dropdown of published locales); the footer bottom bar lists every published language (cethos.com only, current one bold). Desktop pill unchanged. Both read the shared `loadPublishedLocales()` in `public/embed/cethos-components.js`.
