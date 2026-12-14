@@ -19,6 +19,10 @@ If a decision is later reversed or refined, mark the old one **superseded** rath
 
 ## Decisions
 
+### 2026-12-14 — Lexi stays on 24/7 when nobody is online
+- **Decision:** When nobody on the team is online, a handoff no longer takes Lexi off the chat: the chat is marked offline and the team is emailed once, Lexi asks for any missing details in the chat, and it keeps answering later questions. With someone online, handoff works as before. "How are you?"-style small talk gets a friendly reply instead of a low-confidence handoff. The offline handoff message no longer says "leave your details below".
+- **Rationale:** Raminder (2026-12-14): "ai should be working 24/7", after Lexi went silent following a low-confidence handoff on "How are you?".
+
 ### 2026-12-14 — Lexi asks for name, email and phone as chat questions (migration 022)
 - **Decision:** In chats Lexi is handling, the details form is not shown and the server does not demand details after the first message. After Lexi's first answer it asks for the name, then email, then phone, one at a time (`webchat_chats.ai_collecting`). A reply that isn't the asked field gets answered (if it reads as a question) and the question is asked again. After a handoff the normal form rule applies to whatever is still missing.
 - **Follow-up (same day):** once the last detail is given, Lexi picks up the question that started the chat ("Thank you, Sam! …next step for that question") instead of a generic "What else can I help with?" (Raminder).

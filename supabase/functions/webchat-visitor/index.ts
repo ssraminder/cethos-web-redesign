@@ -400,15 +400,24 @@ async function handOff(s: AiSettings, v: Visitor, chatId: string, visitorMessage
   const fr = (v.locale || "").startsWith("fr");
   const text = handoffText(s, online, fr);
   const id = await insertAi(chatId, text);
+  const { data: before } = await admin().from("webchat_chats").select("ai_handoff_at").eq("id", chatId).maybeSingle();
+  // Nobody online: Lexi stays on the chat (24/7, Raminder 2026-12-14). The team
+  // gets the question and the chat waits in their queue, but the visitor can
+  // keep asking Lexi. With someone online, the team takes over as before.
   await admin().from("webchat_chats").update({
-    ai_active: false,
+    ...(online ? { ai_active: false } : { status: "offline" }),
     ai_handoff_at: new Date().toISOString(),
     ai_handoff_reason: reason,
-    ...(online ? {} : { status: "offline" }),
   }).eq("id", chatId).neq("status", "closed");
   await admin().rpc("staff_push_dispatch", { p_kind: "webchat", p_id: visitorMessageId });
   if (!online) {
-    await notifyTeam(v, chatId, questionForEmail, "new_chat").catch((e) => console.error("notifyTeam", e));
+    if (!before?.ai_handoff_at) {
+      await notifyTeam(v, chatId, questionForEmail, "new_chat").catch((e) => console.error("notifyTeam", e));
+    }
+    // So the team can reply, Lexi asks for any missing details in the chat.
+    const { data: cur } = await admin().from("webchat_visitors").select(VISITOR_COLUMNS).eq("id", v.id).maybeSingle();
+    const { data: ch } = await admin().from("webchat_chats").select("ai_collecting").eq("id", chatId).maybeSingle();
+    if (!ch?.ai_collecting) await askNext((cur ?? v) as Visitor, chatId, fr).catch((e) => console.error("lexi ask", e));
   }
   return { id, text };
 }
@@ -630,7 +639,8 @@ async function lexiTurn(v: Visitor, chatId: string, visitorMessageId: string, qu
     } else if (r.outcome === "answered" && r.reply) {
       const id = await insertAi(chatId, r.reply);
       await logTurn(chatId, visitorMessageId, question, r, id, r.reply, startedAt);
-      await askNext(v, chatId, fr).catch((e) => console.error("lexi ask", e));
+      // Not after small talk ("How are you?"), which uses no knowledge-base passages.
+      if (r.passages.length) await askNext(v, chatId, fr).catch((e) => console.error("lexi ask", e));
     } else {
       // Handoff; a partial answer (quote) goes first.
       let firstId: string | null = null;
