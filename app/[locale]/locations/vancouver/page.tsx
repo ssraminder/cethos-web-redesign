@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import LocationPageTemplate from '@/components/locations/LocationPageTemplate';
+import { LOCATION_FR } from '@/lib/locations-fr';
 import { withLocaleAlternates } from '@/lib/seo-alternates'
 
 const baseMetadata: Metadata = {
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: { params: { locale: string } 
 }
 
 
-export default function VancouverTranslationPage() {
+export default function VancouverTranslationPage({ params }: { params: { locale: string } }) {
   return (
     <LocationPageTemplate
       city="Vancouver"
@@ -60,6 +61,7 @@ export default function VancouverTranslationPage() {
           answer: 'Yes! We serve the entire Lower Mainland including Surrey, Richmond, Burnaby, Coquitlam, and all surrounding communities.'
         }
       ]}
+      {...(params.locale === 'fr' ? LOCATION_FR.vancouver : {})}
     />
   );
 }

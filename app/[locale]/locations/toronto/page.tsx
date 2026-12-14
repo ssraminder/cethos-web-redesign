@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import LocationPageTemplate from '@/components/locations/LocationPageTemplate';
+import { LOCATION_FR } from '@/lib/locations-fr';
 import { withLocaleAlternates } from '@/lib/seo-alternates'
 
 const baseMetadata: Metadata = {
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: { params: { locale: string } 
 }
 
 
-export default function TorontoTranslationPage() {
+export default function TorontoTranslationPage({ params }: { params: { locale: string } }) {
   return (
     <LocationPageTemplate
       city="Toronto"
@@ -60,6 +61,7 @@ export default function TorontoTranslationPage() {
           answer: 'Yes! We serve the entire Greater Toronto Area including Mississauga, Brampton, Markham, Richmond Hill, Vaughan, and all surrounding cities.'
         }
       ]}
+      {...(params.locale === 'fr' ? LOCATION_FR.toronto : {})}
     />
   );
 }

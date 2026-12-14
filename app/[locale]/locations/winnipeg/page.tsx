@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import LocationPageTemplate from '@/components/locations/LocationPageTemplate';
+import { LOCATION_FR } from '@/lib/locations-fr';
 import { withLocaleAlternates } from '@/lib/seo-alternates'
 
 const baseMetadata: Metadata = {
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: { params: { locale: string } 
 }
 
 
-export default function WinnipegTranslationPage() {
+export default function WinnipegTranslationPage({ params }: { params: { locale: string } }) {
   return (
     <LocationPageTemplate
       city="Winnipeg"
@@ -60,6 +61,7 @@ export default function WinnipegTranslationPage() {
           answer: 'Standard turnaround is 2-3 business days. Rush service (24-48 hours) is available for urgent deadlines.'
         }
       ]}
+      {...(params.locale === 'fr' ? LOCATION_FR.winnipeg : {})}
     />
   );
 }

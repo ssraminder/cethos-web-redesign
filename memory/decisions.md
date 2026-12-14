@@ -328,3 +328,8 @@ If a decision is later reversed or refined, mark the old one **superseded** rath
 - Review marker: confirmed_at IS NULL = not reviewed (translator_note "MT published 2026-12-14, NOT REVIEWED"); 474 FR rows have confirmed_at (reviewed). Review goes to a translator via Cethos CAT (tm.cethos.com).
 - FR is now >95% published, so the header EN/FR switcher (cethos-components.js, /api/i18n/locales) shows FR. No auto-detection by browser language (localeDetection false, by design).
 - Pages were static until redeploy, so translation edits never went live by themselves: added `export const revalidate = 300` to app/[locale]/layout.tsx and /api/i18n/locales.
+- 224 missing FR texts (newer life sciences/industry keys) added by Claude, published, translator_note "Claude translation 2026-12-14, NOT REVIEWED". FR published = 100% of EN keys.
+- Page <title>/meta description were English on every /fr page (cethosweb_i18n_metadata is empty and getPageMetadata() is unused). Added lib/seo-meta-i18n.ts (per-path FR title/description, keyed by locale so ES can be added) applied in withLocaleAlternates(). Pages that localize their own metadata (home, Bill 96) stay out of the map.
+- Location pages: the template was translated but the per-city props (h1, features, languages, FAQs) were English. lib/locations-fr.ts holds FR overrides spread over the props when locale === 'fr'.
+- Still English under /fr: rare-language pages (lib/rare-languages.ts, /fr noindex), blog post bodies (not in FR sitemap), job descriptions (lib/careers.ts), research panel pages.
+- Sitemap: added /services/certified/documents and /services/certified/drivers-license-translation/alberta-registries (indexable but missing).

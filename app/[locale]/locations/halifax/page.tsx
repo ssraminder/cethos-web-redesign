@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import LocationPageTemplate from '@/components/locations/LocationPageTemplate';
+import { LOCATION_FR } from '@/lib/locations-fr';
 import { withLocaleAlternates } from '@/lib/seo-alternates'
 
 const baseMetadata: Metadata = {
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: { params: { locale: string } 
 }
 
 
-export default function HalifaxTranslationPage() {
+export default function HalifaxTranslationPage({ params }: { params: { locale: string } }) {
   return (
     <LocationPageTemplate
       city="Halifax"
@@ -60,6 +61,7 @@ export default function HalifaxTranslationPage() {
           answer: 'Yes! We provide certified translation for academic transcripts, diplomas, and other documents required for Maritime university applications.'
         }
       ]}
+      {...(params.locale === 'fr' ? LOCATION_FR.halifax : {})}
     />
   );
 }
