@@ -835,7 +835,7 @@ async function continueAfterDetails(s: AiSettings, v: Visitor, chatId: string, v
     return;
   }
   await insertAi(chatId, fr ? `Merci${n ? `, ${n}` : ""} ! Revenons à votre question.` : `Thanks${n ? `, ${n}` : ""}! Now, about your question.`);
-  await answerTurn(s, v, chatId, visitorMessageId, pending, Date.now());
+  await answerTurn(s, v, chatId, visitorMessageId, pending, Date.now(), true);
 }
 
 async function lexiTurn(v: Visitor, chatId: string, visitorMessageId: string, question: string) {
@@ -898,7 +898,7 @@ async function lexiTurn(v: Visitor, chatId: string, visitorMessageId: string, qu
 
 /** Answer one question from the knowledge base, or hand off. */
 async function answerTurn(s: AiSettings, v: Visitor, chatId: string, visitorMessageId: string, question: string,
-  startedAt: number) {
+  startedAt: number, afterThanks = false) {
   await lexiTyping(v.topic, s.name, true);
   let r: LexiResult;
   try {
@@ -915,6 +915,10 @@ async function answerTurn(s: AiSettings, v: Visitor, chatId: string, visitorMess
   }
   try {
     // The visitor wrote again, or an agent joined, while Lexi was thinking.
+    // We just said "Thanks, Sam!": don't let the answer say it again.
+    if (afterThanks && r.reply) {
+      r.reply = r.reply.replace(/^(thanks|thank you|merci)\b[^.!?]*[.!?]\s*/i, "").trim() || r.reply;
+    }
     if (!(await stillCurrent(chatId, visitorMessageId))) return;
 
     const fr = (v.locale || "").startsWith("fr");
