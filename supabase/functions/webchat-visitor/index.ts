@@ -325,7 +325,7 @@ function visitorLabel(v: Visitor): string {
 }
 
 /** Email the team when a chat starts and nobody is online, or a message is left. */
-async function notifyTeam(v: Visitor, chatId: string, text: string, kind: "new_chat" | "offline", ticket?: number | null,
+async function notifyTeam(v: Visitor, chatId: string, text: string, kind: "new_chat" | "offline" | "handoff", ticket?: number | null,
   category?: string | null) {
   const { data: settings } = await admin().from("webchat_settings").select("offline_email").eq("id", 1).maybeSingle();
   const to = settings?.offline_email || "support@cethos.com";
@@ -334,11 +334,15 @@ async function notifyTeam(v: Visitor, chatId: string, text: string, kind: "new_c
   const html = emailShell(
     [
       statusBadge("info", (ticket ? `Ticket #${ticket} · ` : "") + (topic ? `${topic} · ` : "") +
-        (kind === "offline" ? "Message left · website chat" : "New website chat · nobody online")),
-      title(kind === "offline" ? `${esc(name)} left a message on cethos.com` : `${esc(name)} started a chat on cethos.com`),
+        (kind === "offline" ? "Message left · website chat" : kind === "handoff" ? "Lexi needs a team member · claim within 60 seconds"
+          : "New website chat · nobody online")),
+      title(kind === "offline" ? `${esc(name)} left a message on cethos.com`
+        : kind === "handoff" ? `${esc(name)} is waiting for a team member` : `${esc(name)} started a chat on cethos.com`),
       lead(
         kind === "offline"
           ? "No agent was online. Reply from Cethos Chat — the reply is emailed to the visitor."
+          : kind === "handoff"
+          ? "Lexi couldn't answer confidently. Claim the chat in Cethos Chat within 60 seconds; after that Lexi opens a ticket and lets the visitor go."
           : "No agent was online when this chat started. Open Cethos Chat to answer — the visitor gets your reply live, or by email if they left an address.",
       ),
       detailsTable([
@@ -362,7 +366,8 @@ async function notifyTeam(v: Visitor, chatId: string, text: string, kind: "new_c
     ],
     ...(v.email ? { replyTo: { email: v.email, name } } : {}),
     subject: (ticket ? `Ticket #${ticket} · ` : "") + (topic ? `${topic} · ` : "") +
-      (kind === "offline" ? `Website chat message: ${name}` : `Website chat (nobody online): ${name}`),
+      (kind === "offline" ? `Website chat message: ${name}` : kind === "handoff" ? `Claim within 60 s: website chat from ${name}`
+        : `Website chat (nobody online): ${name}`),
     htmlContent: html,
     tags: ["webchat-staff-notify"],
   });
@@ -418,10 +423,24 @@ function ticketText(n: number | null, created: boolean, hasEmail: boolean, fr: b
   }
   if (fr) {
     return `J’ai transmis votre demande à notre équipe${ref}. Elle vous répondra ici dès son retour` +
-      (hasEmail ? ", ou par courriel si vous avez quitté le site." : ". Laissez-moi votre courriel pour recevoir la réponse même si vous quittez le site.");
+      (hasEmail ? ", ou par courriel si vous avez quitté le site." : ".");
   }
+  // Missing details are asked for in the next bubble (askNext), one at a time.
   return `I’ve passed this to our team${ref}. They’ll reply right here as soon as they’re back` +
-    (hasEmail ? ", or by email if you’ve left the site." : ". Share your email so the reply reaches you even if you leave the site.");
+    (hasEmail ? ", or by email if you’ve left the site." : ".");
+}
+
+/** Nobody claimed the chat within CLAIM_WAIT_MS: Lexi opens a ticket and lets the visitor go. */
+function unclaimedText(n: number | null, hasEmail: boolean, fr: boolean): string {
+  const ref = n ? (fr ? ` n° ${n}` : ` #${n}`) : "";
+  if (fr) {
+    return `Personne de l’équipe n’est libre pour le moment, alors j’ai créé le billet${ref} pour vous. ` +
+      (hasEmail ? "Vous recevrez une confirmation et notre réponse par courriel : vous pouvez quitter la page." :
+        "Laissez-moi votre courriel pour recevoir la confirmation et notre réponse.");
+  }
+  return `No one from our team is free right now, so I’ve created ticket${ref} for you. ` +
+    (hasEmail ? "You’ll get a confirmation and our reply by email, so you’re free to go." :
+      "Share your email and we’ll send the confirmation and our reply there.");
 }
 
 /** Tell the visitor we have their request (support form and left messages). */
@@ -510,9 +529,37 @@ async function logTurn(chatId: string, visitorMessageId: string, question: strin
   if (error) console.error("lexi log", error);
 }
 
+const CLAIM_WAIT_MS = 60_000;
+
+/**
+ * After a handoff with agents online: wait CLAIM_WAIT_MS. If no agent claimed
+ * the chat or replied, Lexi opens a ticket, gives the number, emails the
+ * visitor a confirmation and stays on the chat (asking for an email if needed).
+ */
+async function watchClaim(v: Visitor, chatId: string, reason: HandoffReason, question: string, since: string) {
+  await new Promise((r) => setTimeout(r, CLAIM_WAIT_MS));
+  const [{ data: chat }, { count }] = await Promise.all([
+    admin().from("webchat_chats").select("assigned_staff_id, status, ai_active").eq("id", chatId).maybeSingle(),
+    admin().from("webchat_messages").select("id", { count: "exact", head: true })
+      .eq("chat_id", chatId).eq("sender_type", "staff").gte("created_at", since),
+  ]);
+  if (!chat || chat.status === "closed" || chat.assigned_staff_id || chat.ai_active || (count ?? 0) > 0) return;
+  const { data: cur } = await admin().from("webchat_visitors").select(VISITOR_COLUMNS).eq("id", v.id).maybeSingle();
+  const cv = (cur ?? v) as Visitor;
+  const fr = (cv.locale || "").startsWith("fr");
+  const ticket = await openTicket(cv, chatId, reason, question);
+  await insertAi(chatId, unclaimedText(ticket?.number ?? null, !!cv.email, fr));
+  await admin().from("webchat_chats").update({ ai_active: true, status: "offline" }).eq("id", chatId).neq("status", "closed");
+  if (ticket && cv.email) {
+    await confirmTicket(cv.email, cv.name || "", ticket.number, question, fr).catch((e) => console.error("confirmTicket", e));
+  }
+  // unclaimedText already asks for the email; the reply is read as the email.
+  if (!cv.email) await setCollecting(chatId, "email");
+}
+
 /** Lexi steps back: handoff message, chat leaves Lexi, agents are told. */
 async function handOff(s: AiSettings, v: Visitor, chatId: string, visitorMessageId: string, reason: HandoffReason,
-  questionForEmail: string): Promise<{ id: string | null; text: string }> {
+  questionForEmail: string, answered = false): Promise<{ id: string | null; text: string }> {
   const online = (await team()).online;
   const fr = (v.locale || "").startsWith("fr");
   const { data: before } = await admin().from("webchat_chats").select("ai_handoff_at, ai_collecting").eq("id", chatId)
@@ -523,7 +570,16 @@ async function handOff(s: AiSettings, v: Visitor, chatId: string, visitorMessage
   const text = online
     ? handoffText(s, true, fr)
     : ticketText(ticket?.number ?? null, ticket ? ticket.created : !before?.ai_handoff_at, !!v.email, fr);
-  const id = await insertAi(chatId, text);
+  // Lexi already answered and the ticket exists: no "added to your request"
+  // bubble after every pricing answer (e2e 2026-12-14).
+  const quiet = !online && answered && !!ticket && !ticket.created;
+  const id = quiet ? null : await insertAi(chatId, text);
+  if (online) {
+    // Raminder 2026-12-14: staff get a push and an email; if nobody claims
+    // the chat within 60 seconds, Lexi opens a ticket and lets the visitor go.
+    await notifyTeam(v, chatId, questionForEmail, "handoff").catch((e) => console.error("notifyTeam", e));
+    background(watchClaim(v, chatId, reason, questionForEmail, new Date().toISOString()));
+  }
   // Nobody online: Lexi stays on the chat (24/7, Raminder 2026-12-14). The team
   // gets the question and the chat waits in their queue, but the visitor can
   // keep asking Lexi. With someone online, the team takes over as before.
@@ -536,13 +592,18 @@ async function handOff(s: AiSettings, v: Visitor, chatId: string, visitorMessage
   if (!online) {
     if (ticket ? ticket.created : !before?.ai_handoff_at) {
       await notifyTeam(v, chatId, questionForEmail, "new_chat", ticket?.number).catch((e) => console.error("notifyTeam", e));
+      if (ticket?.created && v.email) {
+        await confirmTicket(v.email, v.name || "", ticket.number, questionForEmail, fr).catch((e) => console.error("confirmTicket", e));
+      }
     }
     // So the team can reply, Lexi asks for any missing details in the chat.
     const { data: cur } = await admin().from("webchat_visitors").select(VISITOR_COLUMNS).eq("id", v.id).maybeSingle();
     const pending = before?.ai_collecting as DetailField | null;
     const cv = (cur ?? v) as Visitor;
-    if (pending && !cv[pending]) await insertAi(chatId, askText(pending, cv, fr));
-    else await askNext(cv, chatId, fr).catch((e) => console.error("lexi ask", e));
+    // Already asked for this detail: don't ask again on every handoff.
+    if (pending && !cv[pending]) {
+      if (!ticket || ticket.created) await insertAi(chatId, askText(pending, cv, fr));
+    } else await askNext(cv, chatId, fr).catch((e) => console.error("lexi ask", e));
   }
   return { id, text };
 }
@@ -668,6 +729,15 @@ async function saveField(v: Visitor, field: DetailField, value: string): Promise
   if (field === "email") {
     await admin().from("webchat_chats").update({ customer_id: patch.customer_id ?? null })
       .eq("visitor_id", v.id).neq("status", "closed");
+    // A ticket opened before we had the email: send its confirmation now.
+    if (!v.email) {
+      const { data: t } = await admin().from("webchat_tickets").select("number, question")
+        .eq("visitor_id", v.id).neq("status", "solved").order("created_at", { ascending: false }).limit(1).maybeSingle();
+      if (t) {
+        await confirmTicket(value, v.name || "", t.number, t.question || "", (v.locale || "").startsWith("fr"))
+          .catch((e) => console.error("confirmTicket", e));
+      }
+    }
   }
   return { ...v, [field]: value } as Visitor;
 }
@@ -807,8 +877,8 @@ async function lexiTurn(v: Visitor, chatId: string, visitorMessageId: string, qu
       // Handoff; a partial answer (quote) goes first.
       let firstId: string | null = null;
       if (r.reply) firstId = await insertAi(chatId, r.reply);
-      const h = await handOff(s, v, chatId, visitorMessageId, r.handoff_reason ?? "error", question);
-      await logTurn(chatId, visitorMessageId, question, r, firstId ?? h.id, r.reply ? `${r.reply}\n\n${h.text}` : h.text, startedAt);
+      const h = await handOff(s, v, chatId, visitorMessageId, r.handoff_reason ?? "error", question, !!r.reply);
+      await logTurn(chatId, visitorMessageId, question, r, firstId ?? h.id, r.reply && h.id ? `${r.reply}\n\n${h.text}` : (r.reply ?? h.text), startedAt);
     }
   } finally {
     await lexiTyping(v.topic, s.name, false);
