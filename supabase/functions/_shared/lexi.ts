@@ -26,9 +26,13 @@ import { admin, sha256 } from "./webchat-common.ts";
 declare const Supabase: any;
 
 export const LEXI_MODEL = "claude-opus-5-5";
-export const LEXI_PROMPT_VERSION = "lexi-v2";
+export const LEXI_PROMPT_VERSION = "lexi-v3";
 const MAX_PASSAGES = 6;
 const HISTORY_TURNS = 8;
+/** Follow-up questions Lexi may ask per chat before handing off. */
+const MAX_CLARIFY = 2;
+/** Passages this far below min_score still go to the AI, marked by their score. */
+const WEAK_MARGIN = 0.06;
 
 // ── settings ─────────────────────────────────────────────────────────────────
 
@@ -171,7 +175,7 @@ export type HandoffReason =
 export interface Passage { doc_id: string; title: string; url: string | null; heading: string | null; content: string; score: number }
 
 export interface LexiResult {
-  outcome: "answered" | "handoff" | "greeting" | "error";
+  outcome: "answered" | "clarify" | "handoff" | "greeting" | "error";
   reply: string | null;              // what Lexi says (null → use the handoff text)
   handoff_reason: HandoffReason | null;
   /** One plain sentence for staff: why Lexi passed this on (Raminder 2026-12-14). */
@@ -226,7 +230,9 @@ const SYSTEM_BASE = `You are {NAME}, the AI assistant in the chat on cethos.com,
 
 How to answer:
 - Answer ONLY from the numbered passages in the latest user message. They come from Cethos's own website and documents. Do not use outside knowledge about Cethos, prices, turnaround times or official requirements, and never guess.
-- If the passages don't answer the question, set handoff to "no_answer" (the team will follow up).
+- The passages were found by searching for the visitor's need; some may be only loosely related. Use only those that really fit.
+- If the question is vague or the passages fit only some readings of it (which document? which language? what is it for, such as immigration, school or work?), and you may still ask (see <clarify_allowed>), set handoff to "clarify" and make reply ONE short, friendly question that would let you answer. Don't ask for anything already said in the chat.
+- If the passages don't answer the question and asking won't help, set handoff to "no_answer" (the team will follow up).
 - If the visitor wants a quote or price for their specific documents, answer what the passages allow (published starting prices, how quoting works) and set handoff to "quote".
 - If the visitor complains, is upset, or raises a problem with an existing order, set handoff to "complaint".
 - If the question is about a specific existing order, payment, a refund, legal advice, or anything you shouldn't handle, set handoff to "sensitive".
@@ -243,7 +249,7 @@ const OUTPUT_SCHEMA = {
   required: ["reply", "handoff", "handoff_note", "sources"],
   properties: {
     reply: { type: "string", description: "Your message to the visitor." },
-    handoff: { type: "string", enum: ["none", "no_answer", "quote", "complaint", "sensitive"] },
+    handoff: { type: "string", enum: ["none", "clarify", "no_answer", "quote", "complaint", "sensitive"] },
     handoff_note: {
       type: "string",
       description: "For Cethos staff, never shown to the visitor. If handoff is not \"none\": one short sentence saying exactly why, naming what the passages were missing (e.g. \"No passage gives apostille fees for Mexico.\" or \"Visitor wants a firm price for a 40-page contract.\"). Empty string when handoff is \"none\".",
@@ -263,7 +269,58 @@ function transcriptBlock(history: Turn[]): string {
   return `<conversation_so_far>\n${history.map((t) => `${t.role === "visitor" ? "Visitor" : "You"}: ${t.text}`).join("\n")}\n</conversation_so_far>\n\n`;
 }
 
-async function callClaude(s: AiSettings, passages: Passage[], history: Turn[], question: string) {
+const PLAN_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["queries"],
+  properties: {
+    queries: {
+      type: "array", items: { type: "string" },
+      description: "1 to 3 short search queries for Cethos's knowledge base that capture what the visitor needs, using the whole chat (e.g. \"how much for my papers from Ukraine\" → \"Ukrainian birth certificate certified translation\", \"certified translation price per page\").",
+    },
+  },
+};
+
+/**
+ * The AI reads the chat and writes search queries, so oddly worded or follow-up
+ * questions still find the right knowledge-base pages (Raminder 2026-12-14).
+ * Returns [] on any failure: the plain question is always searched too.
+ */
+async function planQueries(history: Turn[], question: string): Promise<string[]> {
+  try {
+    const client = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") ?? undefined });
+    const msg = await client.messages.create({
+      model: LEXI_MODEL,
+      max_tokens: 1000,
+      // deno-lint-ignore no-explicit-any
+      output_config: { effort: "low", format: { type: "json_schema", schema: PLAN_SCHEMA } } as any,
+      system: "You turn a website chat visitor's message into search queries for a certified translation company's knowledge base. Output only the queries; never answer.",
+      messages: [{ role: "user", content: `${transcriptBlock(history.slice(-HISTORY_TURNS))}<visitor_message>\n${question}\n</visitor_message>` }],
+    // deno-lint-ignore no-explicit-any
+    } as any);
+    // deno-lint-ignore no-explicit-any
+    const text = ((msg.content ?? []) as any[]).filter((b) => b.type === "text").map((b) => b.text).join("");
+    const q = (JSON.parse(text).queries ?? []) as string[];
+    return q.map((x) => String(x).trim().slice(0, 300)).filter(Boolean).slice(0, 3);
+  } catch (e) {
+    console.error("lexi plan", e);
+    return [];
+  }
+}
+
+/** Search with several queries; keep each passage's best score. */
+async function retrieveMany(queries: string[]): Promise<Passage[]> {
+  const lists = await Promise.all(queries.map((q) => retrieve(q).catch(() => [] as Passage[])));
+  const best = new Map<string, Passage>();
+  for (const p of lists.flat()) {
+    const key = `${p.doc_id}|${p.heading ?? ""}|${p.content.slice(0, 80)}`;
+    const cur = best.get(key);
+    if (!cur || p.score > cur.score) best.set(key, p);
+  }
+  return [...best.values()].sort((a, b) => b.score - a.score).slice(0, MAX_PASSAGES);
+}
+
+async function callClaude(s: AiSettings, passages: Passage[], history: Turn[], question: string, mayClarify = true) {
   const client = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") ?? undefined });
   const system = SYSTEM_BASE.replace("{NAME}", s.name).replace("{INSTRUCTIONS}", s.instructions.trim() || "(none)");
   // deno-lint-ignore no-explicit-any
@@ -274,7 +331,8 @@ async function callClaude(s: AiSettings, passages: Passage[], history: Turn[], q
     system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
     messages: [{
       role: "user",
-      content: `${passageBlock(passages)}\n\n${transcriptBlock(history)}<visitor_message>\n${question}\n</visitor_message>`,
+      content: `${passages.length ? passageBlock(passages) : "<no_passages_found />"}\n\n${transcriptBlock(history)}` +
+        `<clarify_allowed>${mayClarify ? "yes" : "no"}</clarify_allowed>\n\n<visitor_message>\n${question}\n</visitor_message>`,
     }],
   };
   // deno-lint-ignore no-explicit-any
@@ -310,7 +368,7 @@ async function callClaude(s: AiSettings, passages: Passage[], history: Turn[], q
  * (used to pick a conversation back up from the visitor's first question).
  */
 export async function answer(s: AiSettings, question: string, history: Turn[], aiRepliesSoFar = 0,
-  retrievalQuery?: string): Promise<LexiResult> {
+  retrievalQuery?: string, clarifiesSoFar = 0): Promise<LexiResult> {
   const base: LexiResult = {
     outcome: "handoff", reply: null, handoff_reason: null, confidence: null, top_score: null,
     passages: [], model: null, input_tokens: null, output_tokens: null,
@@ -332,14 +390,13 @@ export async function answer(s: AiSettings, question: string, history: Turn[], a
     return { ...base, handoff_reason: "reply_cap", handoff_note: `Lexi reached her limit of ${s.max_replies} replies in this chat.` };
   }
 
-  // A short follow-up ("how long does that take?") is retrieved with the
-  // visitor's previous message too; the better match wins.
-  let passages = await retrieve(retrievalQuery?.trim() ? retrievalQuery.slice(0, 1000) : q);
+  // The AI writes search queries from the whole chat; the visitor's own words
+  // (and, for a short follow-up, their previous message) are searched too.
   const prev = [...history].reverse().find((t) => t.role === "visitor")?.text;
-  if (!retrievalQuery && prev && q.length < 120) {
-    const withPrev = await retrieve(`${prev}\n${q}`);
-    if ((withPrev[0]?.score ?? 0) > (passages[0]?.score ?? 0)) passages = withPrev;
-  }
+  const base0 = retrievalQuery?.trim() ? retrievalQuery.slice(0, 1000) : q;
+  const planned = await planQueries(history, q);
+  const queries = [base0, ...(prev && q.length < 120 && !retrievalQuery ? [`${prev}\n${q}`] : []), ...planned];
+  const passages = await retrieveMany(queries);
   const scores = passages.map((p) => p.score);
   const top = scores[0] ?? 0;
   const result = { ...base, top_score: passages.length ? top : null, passages };
@@ -348,15 +405,16 @@ export async function answer(s: AiSettings, question: string, history: Turn[], a
       `${passages[0].heading ? ` (${passages[0].heading})` : ""}, score ${top.toFixed(3)} ` +
       `(Lexi answers from ${(s.min_score + 0.015).toFixed(3)}). Add an FAQ for this question so she can answer it next time.`
     : "Nothing in the knowledge base matches this question.";
-  if (!passages.length || top < s.min_score) {
+  const confidence = passages.length ? confidenceFor(scores, s.min_score) : "low";
+  const mayClarify = clarifiesSoFar < MAX_CLARIFY;
+  // Weak matches no longer hand off on the score alone: the AI sees the
+  // nearest passages and answers only if they really fit, else asks a
+  // follow-up question (twice at most), else hands off.
+  const used = passages.filter((p) => p.score >= s.min_score - WEAK_MARGIN);
+  if (!used.length && !mayClarify) {
     return { ...result, handoff_reason: "low_confidence", confidence: "low", handoff_note: lowNote };
   }
-
-  const confidence = confidenceFor(scores, s.min_score);
-  // Low confidence always goes to the team, without a guess from the model.
-  if (confidence === "low") return { ...result, handoff_reason: "low_confidence", confidence, handoff_note: lowNote };
-  const used = passages.filter((p) => p.score >= s.min_score - 0.02);
-  const { parsed, msg } = await callClaude(s, used, history.slice(-HISTORY_TURNS), q);
+  const { parsed, msg } = await callClaude(s, used, history.slice(-HISTORY_TURNS), q, mayClarify);
   const meta = {
     model: msg?.model ?? LEXI_MODEL,
     input_tokens: msg?.usage?.input_tokens ?? null,
@@ -371,7 +429,16 @@ export async function answer(s: AiSettings, question: string, history: Turn[], a
   }
   const cited = (parsed.sources ?? []).map((n) => used[n - 1]).filter(Boolean);
   const kept = cited.length ? cited : used;
-  const handoff = parsed.handoff as HandoffReason | "none";
+  const handoff = parsed.handoff as HandoffReason | "none" | "clarify";
+  if (handoff === "clarify" && mayClarify) {
+    return { ...result, ...meta, passages: kept, confidence, outcome: "clarify", reply: parsed.reply.trim() };
+  }
+  if (handoff === "clarify" || (handoff === "no_answer" && top < s.min_score + 0.015)) {
+    return {
+      ...result, ...meta, passages: kept, confidence: "low", handoff_reason: "low_confidence",
+      handoff_note: (parsed.handoff_note || "").trim().slice(0, 300) || lowNote,
+    };
+  }
   if (handoff === "none") {
     return { ...result, ...meta, passages: kept, confidence, outcome: "answered", reply: parsed.reply.trim() };
   }

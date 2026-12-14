@@ -903,7 +903,9 @@ async function answerTurn(s: AiSettings, v: Visitor, chatId: string, visitorMess
   let r: LexiResult;
   try {
     const { turns, aiReplies } = await chatHistory(chatId, visitorMessageId);
-    r = await answer(s, question, turns, aiReplies);
+    const { count: clarifies } = await admin().from("webchat_ai_replies").select("id", { count: "exact", head: true })
+      .eq("chat_id", chatId).eq("outcome", "clarify");
+    r = await answer(s, question, turns, aiReplies, undefined, clarifies ?? 0);
   } catch (e) {
     console.error("lexi answer", e);
     r = {
@@ -920,6 +922,10 @@ async function answerTurn(s: AiSettings, v: Visitor, chatId: string, visitorMess
       const text = fr ? s.greeting_fr : s.greeting_en;
       const id = await insertAi(chatId, text);
       await logTurn(chatId, visitorMessageId, question, r, id, text, startedAt);
+    } else if (r.outcome === "clarify" && r.reply) {
+      // A follow-up question so Lexi can answer (Raminder 2026-12-14).
+      const id = await insertAi(chatId, r.reply);
+      await logTurn(chatId, visitorMessageId, question, r, id, r.reply, startedAt);
     } else if (r.outcome === "answered" && r.reply) {
       const id = await insertAi(chatId, r.reply);
       await logTurn(chatId, visitorMessageId, question, r, id, r.reply, startedAt);
