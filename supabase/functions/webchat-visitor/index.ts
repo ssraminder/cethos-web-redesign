@@ -563,8 +563,10 @@ async function continueAfterDetails(s: AiSettings, v: Visitor, chatId: string, v
         ? `Je viens de donner mes coordonnées. Reprenons ma question : « ${original} ». Quelle est la prochaine étape pour moi ?`
         : `I've shared my contact details. Back to my question: "${original}". What's my next step?`;
       const { turns, aiReplies } = await chatHistory(chatId, visitorMessageId);
-      const r = await answer(s, prompt, turns, aiReplies);
-      if (r.outcome === "answered" && r.reply) {
+      // Search with the original question; the model sees the "next step" prompt.
+      const r = await answer(s, prompt, turns, aiReplies, original);
+      // A next step often points to a quote; Lexi's text is still the right continuation here.
+      if (r.reply && (r.outcome === "answered" || r.handoff_reason === "quote")) {
         const text = `${thanks} ${r.reply.replace(/^(thank you|thanks|merci)[^.!?]*[.!?]\s*/i, "")}`;
         const id = await insertAi(chatId, text);
         await logTurn(chatId, visitorMessageId, prompt, r, id, text, startedAt);

@@ -295,7 +295,12 @@ async function callClaude(s: AiSettings, passages: Passage[], history: Turn[], q
  * Decide and write Lexi's answer to `question` (pure: writes nothing).
  * `history` = earlier turns of this chat, oldest first, without the question.
  */
-export async function answer(s: AiSettings, question: string, history: Turn[], aiRepliesSoFar = 0): Promise<LexiResult> {
+/**
+ * retrievalQuery: search the knowledge base with this instead of the question
+ * (used to pick a conversation back up from the visitor's first question).
+ */
+export async function answer(s: AiSettings, question: string, history: Turn[], aiRepliesSoFar = 0,
+  retrievalQuery?: string): Promise<LexiResult> {
   const base: LexiResult = {
     outcome: "handoff", reply: null, handoff_reason: null, confidence: null, top_score: null,
     passages: [], model: null, input_tokens: null, output_tokens: null,
@@ -308,9 +313,9 @@ export async function answer(s: AiSettings, question: string, history: Turn[], a
 
   // A short follow-up ("how long does that take?") is retrieved with the
   // visitor's previous message too; the better match wins.
-  let passages = await retrieve(q);
+  let passages = await retrieve(retrievalQuery?.trim() ? retrievalQuery.slice(0, 1000) : q);
   const prev = [...history].reverse().find((t) => t.role === "visitor")?.text;
-  if (prev && q.length < 120) {
+  if (!retrievalQuery && prev && q.length < 120) {
     const withPrev = await retrieve(`${prev}\n${q}`);
     if ((withPrev[0]?.score ?? 0) > (passages[0]?.score ?? 0)) passages = withPrev;
   }
