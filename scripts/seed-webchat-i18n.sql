@@ -64,7 +64,11 @@ from (values
   ($q$error_file_too_large$q$, $q$That file is over 10 MB.$q$),
   ($q$error_file_type$q$, $q$That file type isn’t supported. Try PDF, JPG, PNG, Word or Excel.$q$),
   ($q$error_too_many$q$, $q$Too many messages — please try again later.$q$),
-  ($q$error_details_required$q$, $q$Please add your name, email and phone to continue the chat.$q$)
+  ($q$error_details_required$q$, $q$Please add your name, email and phone to continue the chat.$q$),
+  ($q$ai_label$q$, $q$AI assistant$q$),
+  ($q$ai_status$q$, $q$AI assistant · answers right away$q$),
+  ($q$ai_status_away$q$, $q$AI assistant · our team is away, I can help now$q$),
+  ($q$ai_disclaimer$q$, $q$Answers are AI-generated from Cethos’s own information. Ask for a person any time.$q$)
 ) as v(k, val)
 join cethosweb_i18n_namespaces n on n.name = 'webchat'
 on conflict (namespace_id, key, segment_index, locale)
@@ -126,7 +130,11 @@ from (values
   ($q$error_file_too_large$q$, $q$Ce fichier dépasse 10 Mo.$q$),
   ($q$error_file_type$q$, $q$Ce type de fichier n’est pas pris en charge. Essayez PDF, JPG, PNG, Word ou Excel.$q$),
   ($q$error_too_many$q$, $q$Trop de messages — veuillez réessayer plus tard.$q$),
-  ($q$error_details_required$q$, $q$Veuillez indiquer votre nom, votre courriel et votre téléphone pour continuer.$q$)
+  ($q$error_details_required$q$, $q$Veuillez indiquer votre nom, votre courriel et votre téléphone pour continuer.$q$),
+  ($q$ai_label$q$, $q$Assistante IA$q$),
+  ($q$ai_status$q$, $q$Assistante IA · réponse immédiate$q$),
+  ($q$ai_status_away$q$, $q$Assistante IA · notre équipe est absente, je peux vous aider$q$),
+  ($q$ai_disclaimer$q$, $q$Réponses générées par IA à partir des informations de Cethos. Demandez une personne à tout moment.$q$)
 ) as v(k, val)
 join cethosweb_i18n_namespaces n on n.name = 'webchat'
 on conflict (namespace_id, key, segment_index, locale)

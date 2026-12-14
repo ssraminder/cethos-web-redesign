@@ -12,7 +12,7 @@ export interface ChatAttachment {
 export interface ChatMessage {
   id: string
   chat_id: string
-  sender_type: 'visitor' | 'staff' | 'system'
+  sender_type: 'visitor' | 'staff' | 'system' | 'ai'
   sender_name: string | null
   sender_avatar: string | null
   body: string
@@ -32,6 +32,18 @@ export interface ChatInfo {
   status: 'open' | 'offline' | 'closed'
   rating: 'up' | 'down' | null
   agent: Agent | null
+  /** Lexi (AI assistant) is handling this chat */
+  ai_active?: boolean
+}
+
+/** Lexi, the AI assistant (null when switched off) */
+export interface LexiInfo {
+  /** Lexi takes new chats right now */
+  available: boolean
+  name: string
+  title: string
+  avatar: string | null
+  greeting: string
 }
 
 export interface Team {
@@ -51,6 +63,7 @@ export interface HelloResult {
   topic: string
   visitor: VisitorInfo
   team: Team
+  ai?: LexiInfo | null
   settings: { greeting_enabled: boolean; greeting_delay_s: number; greeting: string }
   chat: ChatInfo | null
   messages: ChatMessage[]
@@ -121,12 +134,20 @@ export const webchatApi = {
     geo: Record<string, string> | null
   }) => call<HelloResult>('hello', p),
   ping: (token: string, url: string, title: string) =>
-    call<{ team: Team; chat_id: string | null; chat_status: ChatInfo['status'] | null; unread: number }>('ping', {
+    call<{
+      team: Team
+      ai_available?: boolean
+      chat_ai_active?: boolean
+      chat_id: string | null
+      chat_status: ChatInfo['status'] | null
+      unread: number
+    }>('ping', {
       token,
       url,
       title,
     }),
-  send: (token: string, body: string) => call<{ chat_id: string; message: ChatMessage }>('send', { token, body }),
+  send: (token: string, body: string) =>
+    call<{ chat_id: string; message: ChatMessage; ai_active?: boolean }>('send', { token, body }),
   upload,
   history: (token: string, chat_id: string, since?: string, mark_read?: boolean) =>
     call<{ chat: ChatInfo; messages: ChatMessage[] }>('history', { token, chat_id, since, mark_read }),

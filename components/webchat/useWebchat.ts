@@ -24,6 +24,7 @@ import {
   type ChatInfo,
   type ChatMessage,
   type HelloResult,
+  type LexiInfo,
   type Team,
   type VisitorInfo,
 } from './api'
@@ -87,6 +88,7 @@ export function useWebchat(open: boolean) {
   const [topic, setTopic] = useState<string | null>(null)
   const [visitor, setVisitor] = useState<VisitorInfo>({ name: null, email: null, phone: null })
   const [team, setTeam] = useState<Team>({ online: false, agents: [] })
+  const [ai, setAi] = useState<LexiInfo | null>(null)
   const [settings, setSettings] = useState<HelloResult['settings'] | null>(null)
   const [chat, setChat] = useState<ChatInfo | null>(null)
   const [messages, setMessages] = useState<ChatMessage[]>([])
@@ -136,11 +138,22 @@ export function useWebchat(open: boolean) {
     (incoming: ChatMessage[], notify: boolean) => {
       if (!incoming.length) return
       const known = new Set(messagesRef.current.map((m) => m.id))
-      const fresh = incoming.filter((m) => !known.has(m.id) && m.sender_type === 'staff')
+      const fresh = incoming.filter((m) => !known.has(m.id) && (m.sender_type === 'staff' || m.sender_type === 'ai'))
       setMessages((cur) => mergeMessages(cur, incoming))
       if (fresh.length) {
         setAgentTyping(null)
         if (notify) onIncoming(fresh[fresh.length - 1])
+        // Lexi's message may come with a handoff: refresh who's handling the chat.
+        if (fresh.some((m) => m.sender_type === 'ai') && tokenRef.current && chatRef.current) {
+          const id = chatRef.current.id
+          window.setTimeout(() => {
+            if (!tokenRef.current || chatRef.current?.id !== id) return
+            void webchatApi
+              .history(tokenRef.current, id, undefined, openRef.current)
+              .then((r) => setChat(r.chat))
+              .catch(() => undefined)
+          }, 1200)
+        }
         // Broadcast copies have no signed file URLs — fetch them.
         if (fresh.some((m) => m.attachments.some((a) => !a.url)) && tokenRef.current && chatRef.current) {
           void webchatApi
@@ -160,7 +173,7 @@ export function useWebchat(open: boolean) {
       setChat(r.chat)
       const before = new Set(messagesRef.current.map((m) => m.id))
       setMessages(r.messages)
-      const fresh = r.messages.filter((m) => m.sender_type === 'staff' && !before.has(m.id))
+      const fresh = r.messages.filter((m) => (m.sender_type === 'staff' || m.sender_type === 'ai') && !before.has(m.id))
       if (notify && fresh.length) onIncoming(fresh[fresh.length - 1])
     },
     [onIncoming],
@@ -189,12 +202,13 @@ export function useWebchat(open: boolean) {
       setTopic(r.topic)
       setVisitor(r.visitor)
       setTeam(r.team)
+      setAi(r.ai ?? null)
       setSettings(r.settings)
       setChat(r.chat)
       setMessages(r.messages)
       // Returning visitor with an open chat whose last word is from staff: badge it.
       const last = r.messages[r.messages.length - 1]
-      if (r.chat && r.chat.status !== 'closed' && last?.sender_type === 'staff') {
+      if (r.chat && r.chat.status !== 'closed' && (last?.sender_type === 'staff' || last?.sender_type === 'ai')) {
         setUnread(1)
         setPreviewText(preview(last))
       }
@@ -215,7 +229,14 @@ export function useWebchat(open: boolean) {
     try {
       const r = await webchatApi.ping(token, url, title)
       setTeam(r.team)
+      if (typeof r.ai_available === 'boolean') {
+        const available = r.ai_available
+        setAi((a) => (a ? { ...a, available } : a))
+      }
       const cur = chatRef.current
+      if (cur && r.chat_id === cur.id && typeof r.chat_ai_active === 'boolean' && r.chat_ai_active !== !!cur.ai_active) {
+        setChat({ ...cur, ai_active: r.chat_ai_active })
+      }
       if (r.chat_id && r.chat_id !== cur?.id) {
         await loadChat(r.chat_id, true) // new chat (e.g. an agent started one)
       } else if (cur && r.chat_id === cur.id && r.chat_status && r.chat_status !== cur.status) {
@@ -281,14 +302,24 @@ export function useWebchat(open: boolean) {
           )
         })
         .on('broadcast', { event: 'typing' }, ({ payload }) => {
-          const p = payload as { sender: string; name?: string; typing?: boolean }
+          // Agents and Lexi (server-side, ai: true) both send sender 'staff'.
+          const p = payload as { sender: string; name?: string; typing?: boolean; ai?: boolean }
           if (p.sender !== 'staff') return
           if (typingTimer.current) window.clearTimeout(typingTimer.current)
           if (p.typing === false) return setAgentTyping(null)
           setAgentTyping(p.name || '')
           typingTimer.current = window.setTimeout(() => setAgentTyping(null), 6000)
         })
-        .subscribe((status) => setRealtimeOk(status === 'SUBSCRIBED'))
+        .subscribe((status) => {
+          setRealtimeOk(status === 'SUBSCRIBED')
+          // A reply (e.g. from Lexi) can land before the channel is up: catch up once subscribed.
+          if (status === 'SUBSCRIBED' && tokenRef.current && chatRef.current) {
+            void webchatApi
+              .history(tokenRef.current, chatRef.current.id, lastServerTs(), openRef.current)
+              .then((r) => ingest(r.messages, true))
+              .catch(() => undefined)
+          }
+        })
       channelRef.current = channel
     })
     return () => {
@@ -297,7 +328,7 @@ export function useWebchat(open: boolean) {
       channelRef.current = null
       if (client && channel) client.removeChannel(channel)
     }
-  }, [topic, hasChat, ingest, loadChat])
+  }, [topic, hasChat, ingest, loadChat, lastServerTs])
 
   // Fallback polling while the panel is open and Realtime is down.
   useEffect(() => {
@@ -368,8 +399,8 @@ export function useWebchat(open: boolean) {
         const first = !chatRef.current
         const r = await webchatApi.send(token, body)
         if (first || chatRef.current?.id !== r.chat_id) {
-          setChat({ id: r.chat_id, status: 'open', rating: null, agent: null })
-          track('webchat_started')
+          setChat({ id: r.chat_id, status: 'open', rating: null, agent: null, ai_active: !!r.ai_active })
+          track('webchat_started', r.ai_active ? { webchat_ai: 'lexi' } : undefined)
         }
         setMessages((cur) => mergeMessages(cur.filter((m) => m.id !== tempId), [r.message]))
         sendTyping('')
@@ -521,6 +552,7 @@ export function useWebchat(open: boolean) {
     banned,
     visitor,
     team,
+    ai,
     settings,
     chat,
     messages,

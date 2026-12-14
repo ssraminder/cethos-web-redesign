@@ -78,7 +78,11 @@ export default function ChatPanel({ open, onClose, chat }: Props) {
 
   const c = chat.chat
   const closed = c?.status === 'closed'
-  const showOffline = !c && !chat.team.online
+  // Lexi (AI assistant) can take a new chat even when the team is away.
+  const lexi = chat.ai
+  const lexiActive = !!lexi && !c?.agent && (c ? !!c.ai_active : lexi.available)
+  const lexiAgent: Agent | null = lexi ? { name: lexi.name, avatar: lexi.avatar } : null
+  const showOffline = !c && !chat.team.online && !lexi?.available
   const visitorSent = chat.messages.some((m) => m.sender_type === 'visitor' && !m.pending)
   // Name, email and phone are required after the first message (no skip):
   // the composer stays locked until they're given.
@@ -130,7 +134,7 @@ export default function ChatPanel({ open, onClose, chat }: Props) {
     if (files.length) void chat.uploadFiles(files)
   }
 
-  const headerAgents = c?.agent ? [c.agent] : chat.team.agents
+  const headerAgents = c?.agent ? [c.agent] : lexiActive && lexiAgent ? [lexiAgent] : chat.team.agents
 
   return (
     <div
@@ -157,14 +161,22 @@ export default function ChatPanel({ open, onClose, chat }: Props) {
         </div>
         <div className="min-w-0 flex-1">
           <p className="truncate text-[16px] font-semibold leading-tight text-white">
-            {c?.agent?.name || copy('header_title')}
+            {c?.agent?.name || (lexiActive && lexi ? `${lexi.name} · ${lexi.title}` : copy('header_title'))}
           </p>
           <p className="mt-0.5 flex items-center gap-1.5 text-[12px] leading-snug text-slate-300">
             <span
-              className={`inline-block h-2 w-2 shrink-0 rounded-full ${chat.team.online ? 'bg-green-400' : 'bg-slate-400'}`}
+              className={`inline-block h-2 w-2 shrink-0 rounded-full ${chat.team.online || lexiActive ? 'bg-green-400' : 'bg-slate-400'}`}
               aria-hidden="true"
             />
-            <span className="truncate">{chat.team.online ? copy('status_online') : copy('status_away')}</span>
+            <span className="truncate">
+              {lexiActive
+                ? chat.team.online
+                  ? copy('ai_status')
+                  : copy('ai_status_away')
+                : chat.team.online
+                  ? copy('status_online')
+                  : copy('status_away')}
+            </span>
           </p>
         </div>
         <button
@@ -200,10 +212,19 @@ export default function ChatPanel({ open, onClose, chat }: Props) {
       ) : (
         <>
           <div ref={listRef} className="relative flex-1 space-y-3 overflow-y-auto bg-cethos-bg-light px-4 py-4" aria-live="polite">
-            {/* Welcome from the team */}
-            <StaffBubble agent={c?.agent ?? chat.team.agents[0] ?? null} label={copy('staff_label')}>
-              {copy('welcome')}
-            </StaffBubble>
+            {/* Welcome: from Lexi when Lexi has (or will take) the chat, else from the team */}
+            {lexi && lexiAgent && (c ? !!c.ai_active || chat.messages.some((m) => m.sender_type === 'ai') : lexi.available) ? (
+              <>
+                <StaffBubble agent={lexiAgent} label={lexi.title}>
+                  {lexi.greeting}
+                </StaffBubble>
+                <p className="pl-9 text-[11px] leading-snug text-slate-400">{copy('ai_disclaimer')}</p>
+              </>
+            ) : (
+              <StaffBubble agent={c?.agent ?? chat.team.agents[0] ?? null} label={copy('staff_label')}>
+                {copy('welcome')}
+              </StaffBubble>
+            )}
 
             {chat.messages.map((m) => (
               <MessageRow key={m.id} m={m} time={timeFmt.format(new Date(m.created_at))} copy={copy} />
@@ -362,7 +383,11 @@ function MessageRow({ m, time, copy }: { m: ChatMessage; time: string; copy: Cop
         <AgentAvatar agent={{ name: m.sender_name, avatar: m.sender_avatar }} size={28} />
         <div className="max-w-[80%]">
           <p className="mb-1 text-[11px] font-medium text-slate-500">
-            {m.sender_name ? `${m.sender_name} · ${copy('staff_label')}` : copy('staff_label')}
+            {m.sender_type === 'ai'
+              ? `${m.sender_name || 'Lexi'} · ${copy('ai_label')}`
+              : m.sender_name
+                ? `${m.sender_name} · ${copy('staff_label')}`
+                : copy('staff_label')}
           </p>
           {m.body && (
             <div className="whitespace-pre-wrap break-words rounded-2xl rounded-bl-sm border border-cethos-border bg-white px-3.5 py-2.5 text-[14.5px] leading-relaxed text-cethos-navy">
