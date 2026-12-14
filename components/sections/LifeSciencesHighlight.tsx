@@ -23,7 +23,7 @@ export function LifeSciencesHighlight() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
           <div>
             <p className="text-sm font-semibold text-[#22D3EE] uppercase tracking-widest mb-4">{t('eyebrow')}</p>
-            <h2 id="home-ls-heading" className="text-3xl md:text-4xl font-bold leading-tight mb-5">
+            <h2 id="home-ls-heading" className="text-3xl md:text-4xl font-bold leading-tight mb-5 !text-white">
               {t('heading')}
             </h2>
             <p className="text-lg text-slate-300 leading-relaxed mb-8">{t('intro')}</p>
