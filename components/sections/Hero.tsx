@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import Link from 'next/link'
+import { Link } from '@/i18n/routing'
 import { ArrowRight, Shield } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
@@ -16,7 +16,7 @@ export function Hero() {
           <div className="lg:pr-8">
             {/* Eyebrow */}
             <p className="text-sm font-semibold text-[#0891B2] uppercase tracking-widest mb-4">
-              {t('eyebrow')}
+              {t('eyebrow_v2')}
             </p>
 
             {/* Headline */}
@@ -27,7 +27,7 @@ export function Hero() {
 
             {/* Subheadline */}
             <p className="text-xl text-[#4B5563] leading-relaxed mb-8 max-w-xl">
-              {t('description')}
+              {t('description_v2')}
             </p>
 
             {/* CTA Buttons */}
@@ -50,7 +50,7 @@ export function Hero() {
             {/* Trust text */}
             <div className="flex items-center gap-2 text-sm text-[#717182]">
               <Shield className="w-4 h-4 text-[#0891B2]" strokeWidth={1.5} />
-              <span>{t('trust_badge')}</span>
+              <span>{t('trust_badge_v2')}</span>
             </div>
           </div>
 
