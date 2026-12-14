@@ -49,6 +49,7 @@ export const SITE_DIRECTORY: DirectorySection[] = [
       { label: 'Certified Translation', href: '/services/certified' },
       { label: 'Apostille Services', href: '/services/apostille' },
       { label: 'Canadian Translation', href: '/services/canadian' },
+      { label: 'Bill 96 French Compliance', href: '/services/canadian/bill-96' },
       { label: 'Business Translation', href: '/services/business' },
       { label: 'Legal Translation', href: '/services/legal' },
       { label: 'Software Localization', href: '/services/software' },

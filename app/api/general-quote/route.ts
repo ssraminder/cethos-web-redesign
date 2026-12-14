@@ -14,7 +14,11 @@ const SERVICE_TYPE_LABELS: Record<string, string> = {
   'software-localization': 'Software Localization',
   'website-localization': 'Website Localization',
   'multimedia-translation': 'Multimedia Translation',
+  'bill-96-check': 'Bill 96 Free Compliance Check',
 }
+
+const esc = (v: unknown) =>
+  String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string))
 
 export async function POST(req: Request) {
   console.log('[API General Quote] Request received at:', new Date().toISOString())
@@ -145,6 +149,13 @@ export async function POST(req: Request) {
           if (info.content_type) sections.push(`<p style="margin: 8px 0;"><strong>Content Type:</strong> ${info.content_type}</p>`)
           if (info.video_duration_minutes) sections.push(`<p style="margin: 8px 0;"><strong>Duration:</strong> ${info.video_duration_minutes} minutes</p>`)
           if (info.number_of_videos) sections.push(`<p style="margin: 8px 0;"><strong>Number of Videos:</strong> ${info.number_of_videos}</p>`)
+          break
+
+        case 'bill-96-check':
+          if (info.check_scope) sections.push(`<p style="margin: 8px 0;"><strong>What to check:</strong> ${esc(info.check_scope)}</p>`)
+          if (info.website_url) sections.push(`<p style="margin: 8px 0;"><strong>Website / product link:</strong> ${esc(info.website_url)}</p>`)
+          if (info.item_count) sections.push(`<p style="margin: 8px 0;"><strong>Products or pages:</strong> ${esc(info.item_count)}</p>`)
+          if (info.page_locale) sections.push(`<p style="margin: 8px 0;"><strong>Form language:</strong> ${esc(info.page_locale)}</p>`)
           break
       }
 
