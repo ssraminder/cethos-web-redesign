@@ -135,7 +135,14 @@
   // Helper function to resolve URLs
   // When running on the same origin (e.g., cethos.com or localhost), use relative paths
   const isSameOrigin = typeof window !== 'undefined' &&
-    (window.location.origin === CONFIG.baseUrl || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+    (window.location.origin === CONFIG.baseUrl ||
+      // The live site is served from www.cethos.com, which is not CONFIG.baseUrl:
+      // without this, the header fetched https://cethos.com/api/i18n/locales
+      // cross-origin, the request failed (redirect + no CORS) and the language
+      // switcher and translated nav labels never appeared.
+      window.location.hostname === 'www.cethos.com' ||
+      window.location.hostname.endsWith('.vercel.app') ||
+      window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
 
   function resolveUrl(path) {
     if (path.startsWith('http')) return path;
@@ -164,7 +171,7 @@
 
   // Cache for published locales (shared across instances)
   let _publishedLocalesCache = null;
-  let _publishedLocalesFetching = false;
+  let _publishedLocalesPromise = null;
 
   /**
    * CethosHeader Web Component
@@ -194,33 +201,24 @@
     }
 
     async _fetchPublishedLocales() {
-      // Use cache if available
-      if (_publishedLocalesCache) {
-        this._languages = _publishedLocalesCache;
-        this._fetchNavTranslations();
-        return;
-      }
-      // Prevent duplicate fetches
-      if (_publishedLocalesFetching) return;
-      _publishedLocalesFetching = true;
-
-      try {
+      // One shared request for every header instance. Before, a header that
+      // connected while another instance's request was in flight returned early
+      // and never re-rendered, so it kept the English-only fallback and the
+      // language switcher never appeared (React re-mounts the header on load).
+      if (!_publishedLocalesPromise) {
         const apiUrl = isSameOrigin ? '/api/i18n/locales' : CONFIG.baseUrl + '/api/i18n/locales';
-        const res = await fetch(apiUrl);
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data.locales && data.locales.length > 0) {
-          _publishedLocalesCache = data.locales;
-          this._languages = data.locales;
-          // Fetch nav translations for non-English locales, then re-render
-          await this._fetchNavTranslations();
-          this.render();
-        }
-      } catch (e) {
-        // Silently fail — keep fallback (English only, selector hidden)
-      } finally {
-        _publishedLocalesFetching = false;
+        _publishedLocalesPromise = fetch(apiUrl)
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data) => (data && data.locales && data.locales.length > 0 ? data.locales : null))
+          .catch(() => null); // Silently fail — keep fallback (English only, selector hidden)
       }
+      const locales = await _publishedLocalesPromise;
+      if (!locales) return;
+      _publishedLocalesCache = locales;
+      this._languages = locales;
+      // Fetch nav translations for non-English locales, then re-render
+      await this._fetchNavTranslations();
+      if (this.isConnected) this.render();
     }
 
     async _fetchNavTranslations() {
