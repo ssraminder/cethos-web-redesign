@@ -9,7 +9,8 @@
 //   1. small talk ("hi", "thanks")          → the configured greeting, no AI call
 //   2. visitor asks for a person            → handoff (human_requested)
 //   3. reply cap for this chat reached      → handoff (reply_cap)
-//   4. best passage below min_score         → handoff (low_confidence), no AI call
+//   4. best passage below min_score, or confidence "low" (top score within
+//      0.015 of min_score)                  → handoff (low_confidence), no AI call
 //   5. Claude answers from the passages, or flags no_answer / quote /
 //      complaint / sensitive               → handoff with that reason
 // Confidence comes from the retrieval scores, not the model. Every turn is
@@ -319,6 +320,8 @@ export async function answer(s: AiSettings, question: string, history: Turn[], a
   if (!passages.length || top < s.min_score) return { ...result, handoff_reason: "low_confidence", confidence: "low" };
 
   const confidence = confidenceFor(scores, s.min_score);
+  // Low confidence always goes to the team, without a guess from the model.
+  if (confidence === "low") return { ...result, handoff_reason: "low_confidence", confidence };
   const used = passages.filter((p) => p.score >= s.min_score - 0.02);
   const { parsed, msg } = await callClaude(s, used, history.slice(-HISTORY_TURNS), q);
   const meta = {

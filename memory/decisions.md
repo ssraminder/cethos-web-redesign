@@ -19,6 +19,14 @@ If a decision is later reversed or refined, mark the old one **superseded** rath
 
 ## Decisions
 
+### 2026-12-14 — Lexi learns from team replies; low confidence always hands off (migration 021)
+- **Decision (Raminder):** "Write human replies as FAQs. When confidence is low, transfer the chat."
+- **Low confidence:** besides top score < `min_score`, a "low" confidence turn (top score within 0.015 of `min_score`) now hands off without calling the model (`_shared/lexi.ts`).
+- **Auto-FAQ:** when Lexi handed off for low_confidence / no_answer / error and the question is still open in Unanswered, the team's next reply in that chat (webchat-agent v1.1) is saved as an FAQ (title = visitor question, answer = reply, `auto_from_chat = true`), indexed, and the question is marked resolved. Later team replies in the same chat are appended to that FAQ. Not saved: replies under 25 chars, small talk, replies containing an email address; a leading "Hi Name," is stripped. Quote / complaint / sensitive / human_requested handoffs are never auto-saved (customer-specific).
+- **Rationale:** past team replies in `webchat_messages` were only tests, and portal/email `conversation_messages` are order-specific customer data, so nothing was back-filled; Lexi learns going forward.
+- **Deployed 2026-12-14:** migration 021, webchat-agent v3 and webchat-visitor v5 via MCP. webchat-ai-admin (Try Lexi) was NOT redeployed, so Try Lexi can still answer in the 0.83–0.845 "low" band; redeploy it next time it changes.
+- **Vendor questions:** Lexi hands all of them off (the crawler skips /careers, /apply, /join). Waiting on Raminder for vendor FAQ answers.
+
 ### 2026-12-14 — Lexi, the AI assistant in the website chat (migration 020)
 - **Decision:** Raminder approved an AI assistant named **Lexi**, shown as "Lexi · Cethos AI Assistant". No fine-tuning: Lexi answers from a staff-controlled knowledge base (`webchat_kb_docs`/`webchat_kb_chunks`: crawled cethos.com pages, FAQs, uploaded PDF/DOCX/TXT, answers saved from past chats), embedded in-Supabase with gte-small (same pattern as the portal's Ask Cethos). Claude (`claude-opus-5-5`, effort low, refusal fallback on) writes the reply from the passages only, as JSON with a handoff flag.
 - **Code decides the path:** small talk → configured greeting (no AI call); "talk to a person" → handoff; reply cap → handoff; best passage < `min_score` (default 0.83, Ask Cethos calibration) → handoff, no AI call; model flags no_answer / quote / complaint / sensitive → handoff. A visitor file upload while Lexi has the chat → handoff (quote). Every turn is logged append-only in `webchat_ai_replies` (passages, scores, model, tokens); low_confidence / no_answer / error go to the Unanswered queue.

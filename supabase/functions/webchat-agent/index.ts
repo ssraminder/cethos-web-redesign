@@ -1,5 +1,5 @@
 // ============================================================================
-// webchat-agent v1.0 — Cethos Chat (portal.cethos.com/chat) agent actions
+// webchat-agent v1.1 — Cethos Chat (portal.cethos.com/chat) agent actions
 //
 // Auth: the caller's Supabase JWT (supabase.functions.invoke from the portal).
 // The user must be an active staff member with website-chat access (admin,
@@ -16,6 +16,14 @@
 //
 // A reply auto-claims an unassigned chat. If the visitor left the site and
 // gave an email, the reply is emailed (at most once per 10 min per chat).
+//
+// v1.1 — Lexi learns from the team: when Lexi handed the chat over because it
+// couldn't answer (low_confidence / no_answer / error) and that question is
+// still open, the team's reply is saved as an FAQ (question = the visitor's
+// question, answer = the reply) and indexed, and the question leaves the
+// Unanswered queue. Further team replies in the same chat are appended to that
+// FAQ. Greetings, very short replies and replies with an email address or
+// attachment-only replies are not saved.
 // ============================================================================
 
 import {
@@ -33,6 +41,7 @@ import {
   SUPABASE_URL,
   type Attachment,
 } from "../_shared/webchat-common.ts";
+import { indexDoc, UNANSWERED_REASONS } from "../_shared/lexi.ts";
 import { emailShell, esc, lead, messageBlock, REPLY, title, type TemplateMeta } from "../_shared/email-shell.ts";
 
 const REPLY_TEMPLATE: TemplateMeta = { name: "Customer — Website Chat Reply", version: "1.0", updatedAt: "2026-11-24" };
@@ -160,8 +169,63 @@ async function doSend(agent: Agent, chatId: unknown, text: string, files: File[]
     .single();
   if (error) throw error;
   await maybeEmailVisitor(chat, agent, text, atts).catch((e) => console.error("reply email", e));
+  // Saving + embedding the FAQ runs after the response so the reply isn't slowed down.
+  const learning = learnFromReply(chat.id, agent, text, (data as any).id).catch((e) => console.error("auto faq", e));
+  const rt = (globalThis as any).EdgeRuntime;
+  if (rt?.waitUntil) rt.waitUntil(learning); else await learning;
   const [message] = await decorateMessages([data as any]);
   return { message };
+}
+
+// ── Lexi learns from team replies ───────────────────────────────────────────
+
+const FAQ_MIN_CHARS = 25;
+const GREETING_RX = /^(hi|hello|hey|bonjour|salut|good (morning|afternoon|evening))( [A-Za-zÀ-ÿ'-]+){0,2}\s*[,!.:\n-]+\s*/i;
+const SMALL_TALK_RX = /^(thanks?|thank you|merci|you're welcome|ok(ay)?|sure|one moment|just a (moment|sec(ond)?)|let me check)\b[^.!?]{0,40}[.!]?$/i;
+const EMAIL_RX = /[\w.+-]+@[\w-]+\.[\w.]+/;
+
+/** The reply as an FAQ answer: drop a leading "Hi Sam," so names don't end up in the knowledge base. */
+function faqAnswerText(text: string): string | null {
+  const t = text.trim().replace(GREETING_RX, "").trim();
+  if (t.length < FAQ_MIN_CHARS || SMALL_TALK_RX.test(t) || EMAIL_RX.test(t)) return null;
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+async function learnFromReply(chatId: string, agent: Agent, text: string, messageId: string) {
+  const answer = faqAnswerText(text);
+  if (!answer) return;
+  const db = admin();
+
+  // Already learning from this chat → append to that FAQ.
+  const { data: doc } = await db.from("webchat_kb_docs")
+    .select("id, content").eq("origin_chat_id", chatId).eq("auto_from_chat", true)
+    .order("created_at", { ascending: false }).limit(1).maybeSingle();
+  if (doc) {
+    if (doc.content.includes(answer)) return;
+    await db.from("webchat_kb_docs").update({
+      content: `${doc.content}\n\n${answer}`.slice(0, 4000), updated_by: agent.id, updated_at: new Date().toISOString(),
+    }).eq("id", doc.id);
+    await indexDoc(doc.id, { left: 4 });
+    return;
+  }
+
+  // Otherwise only when Lexi couldn't answer a question in this chat.
+  const { data: q } = await db.from("webchat_ai_replies")
+    .select("id, question, handoff_reason").eq("chat_id", chatId).eq("outcome", "handoff").eq("review_status", "open")
+    .order("created_at", { ascending: false }).limit(1).maybeSingle();
+  if (!q || !UNANSWERED_REASONS.has(q.handoff_reason)) return;
+  const question = q.question.trim().slice(0, 300);
+  if (question.length < 3) return;
+
+  const { data: created, error } = await db.from("webchat_kb_docs").insert({
+    source_type: "faq", title: question, content: answer, auto_from_chat: true,
+    origin_chat_id: chatId, origin_message_id: messageId, created_by: agent.id, updated_by: agent.id,
+  }).select("id").single();
+  if (error) throw error;
+  await db.from("webchat_ai_replies").update({
+    review_status: "resolved", resolved_doc_id: created.id, reviewed_by: agent.id, reviewed_at: new Date().toISOString(),
+  }).eq("id", q.id);
+  await indexDoc(created.id, { left: 4 });
 }
 
 async function actionStart(agent: Agent, body: Record<string, unknown>) {
