@@ -505,7 +505,9 @@ function parseField(field: DetailField, text: string): string | null {
 
 /** Does the reply read like a new question rather than an answer to ours? */
 function looksLikeQuestion(text: string): boolean {
-  return /\?/.test(text) || text.trim().split(/\s+/).length > 8;
+  const t = text.trim();
+  return /\?/.test(t) || t.split(/\s+/).length >= 4 ||
+    /\b(translat\w*|certif\w*|notar\w*|apostille|quote|price|cost|how|what|when|where|why|need|want|can|could|do you|does|is it|ircc|document|birth|marriage|diploma|licen[cs]e)\b/i.test(t);
 }
 
 async function saveField(v: Visitor, field: DetailField, value: string): Promise<Visitor> {
