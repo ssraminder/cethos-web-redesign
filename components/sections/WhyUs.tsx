@@ -46,7 +46,7 @@ export function WhyUs() {
       titleKey: 'experts_title',
       descKey: 'experts_desc',
       icon: UsersIcon,
-      highlightKeys: ['experts_highlight1', 'experts_highlight2', 'experts_highlight3', 'experts_highlight4'],
+      highlightKeys: ['experts_highlight1_v2', 'experts_highlight2', 'experts_highlight3', 'experts_highlight4'],
     },
   ]
 

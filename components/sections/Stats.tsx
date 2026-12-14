@@ -63,8 +63,8 @@ export function Stats() {
 
   const stats = [
     { value: 200, suffix: '+', label: t('languages_label') },
-    { value: 5000, suffix: '+', label: t('specialists_label') },
-    { value: 99.8, suffix: '%', label: t('accuracy_label') },
+    { value: 2000, suffix: '+', label: t('linguists_label') },
+    { value: 118, suffix: '', label: t('countries_label') },
     { value: 24, suffix: '/7', label: t('support_label') },
   ]
 
