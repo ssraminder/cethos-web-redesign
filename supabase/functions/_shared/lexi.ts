@@ -345,7 +345,8 @@ export async function answer(s: AiSettings, question: string, history: Turn[], a
   const result = { ...base, top_score: passages.length ? top : null, passages };
   const lowNote = passages.length
     ? `Nothing in the knowledge base answers this well enough: the closest match was "${passages[0].title}"` +
-      `${passages[0].heading ? ` (${passages[0].heading})` : ""}, score ${top.toFixed(2)} (needs ${s.min_score.toFixed(2)}).`
+      `${passages[0].heading ? ` (${passages[0].heading})` : ""}, score ${top.toFixed(3)} ` +
+      `(Lexi answers from ${(s.min_score + 0.015).toFixed(3)}). Add an FAQ for this question so she can answer it next time.`
     : "Nothing in the knowledge base matches this question.";
   if (!passages.length || top < s.min_score) {
     return { ...result, handoff_reason: "low_confidence", confidence: "low", handoff_note: lowNote };
