@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import LocationPageTemplate from '@/components/locations/LocationPageTemplate';
+import { LOCATION_FR } from '@/lib/locations-fr';
 import { withLocaleAlternates } from '@/lib/seo-alternates'
 
 const baseMetadata: Metadata = {
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: { params: { locale: string } 
 }
 
 
-export default function MontrealTranslationPage() {
+export default function MontrealTranslationPage({ params }: { params: { locale: string } }) {
   return (
     <LocationPageTemplate
       city="Montreal"
@@ -61,6 +62,7 @@ export default function MontrealTranslationPage() {
           answer: 'Yes! We serve all Greater Montreal including Laval, Longueuil, Brossard, and all surrounding communities.'
         }
       ]}
+      {...(params.locale === 'fr' ? LOCATION_FR.montreal : {})}
     />
   );
 }

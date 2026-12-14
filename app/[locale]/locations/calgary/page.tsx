@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import LocationPageTemplate from '@/components/locations/LocationPageTemplate';
+import { LOCATION_FR } from '@/lib/locations-fr';
 import { withLocaleAlternates } from '@/lib/seo-alternates'
 
 const baseMetadata: Metadata = {
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: { params: { locale: string } 
 }
 
 
-export default function CalgaryTranslationPage() {
+export default function CalgaryTranslationPage({ params }: { params: { locale: string } }) {
   return (
     <LocationPageTemplate
       city="Calgary"
@@ -64,6 +65,7 @@ export default function CalgaryTranslationPage() {
           answer: 'Yes, we provide professional interpretation services in Calgary including on-site, over-the-phone (OPI), and video remote interpretation (VRI) in 200+ languages. Available for medical, legal, business, and conference settings.'
         }
       ]}
+      {...(params.locale === 'fr' ? LOCATION_FR.calgary : {})}
     />
   );
 }

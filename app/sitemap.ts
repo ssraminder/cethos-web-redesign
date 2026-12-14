@@ -82,6 +82,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: '/services/certified/pr-citizenship-translation', changeFrequency: 'weekly', priority: 0.8 },
     { path: '/services/certified/divorce-certificate-translation', changeFrequency: 'weekly', priority: 0.8 },
     { path: '/services/certified/drivers-license-translation', changeFrequency: 'weekly', priority: 0.8 },
+    { path: '/services/certified/drivers-license-translation/alberta-registries', changeFrequency: 'monthly', priority: 0.7 },
+    { path: '/services/certified/documents', changeFrequency: 'monthly', priority: 0.7 },
     { path: '/services/certified/hindi-translation', changeFrequency: 'weekly', priority: 0.8 },
     { path: '/services/certified/police-clearance-translation', changeFrequency: 'weekly', priority: 0.8 },
     { path: '/services/certified/punjabi-translation', changeFrequency: 'weekly', priority: 0.8 },

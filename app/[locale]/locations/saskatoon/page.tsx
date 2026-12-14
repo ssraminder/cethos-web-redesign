@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import LocationPageTemplate from '@/components/locations/LocationPageTemplate';
+import { LOCATION_FR } from '@/lib/locations-fr';
 import { withLocaleAlternates } from '@/lib/seo-alternates'
 
 const baseMetadata: Metadata = {
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: { params: { locale: string } 
 }
 
 
-export default function SaskatoonTranslationPage() {
+export default function SaskatoonTranslationPage({ params }: { params: { locale: string } }) {
   return (
     <LocationPageTemplate
       city="Saskatoon"
@@ -60,6 +61,7 @@ export default function SaskatoonTranslationPage() {
           answer: 'Yes! We provide certified translation for academic transcripts, diplomas, and other documents required for Saskatchewan university applications.'
         }
       ]}
+      {...(params.locale === 'fr' ? LOCATION_FR.saskatoon : {})}
     />
   );
 }

@@ -22,6 +22,10 @@ const LOCALE_LABELS: Record<string, string> = {
   ru: '\u0420\u0443\u0441\u0441\u043a\u0438\u0439',
 }
 
+// Static by default (built once per deploy): re-check every 5 minutes so the
+// header language switcher appears as soon as a locale reaches the threshold.
+export const revalidate = 300
+
 const COMPLETENESS_THRESHOLD = 0.95 // 95% of English keys must be published
 
 export async function GET() {

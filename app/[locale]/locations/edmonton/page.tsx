@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import LocationPageTemplate from '@/components/locations/LocationPageTemplate';
+import { LOCATION_FR } from '@/lib/locations-fr';
 import { withLocaleAlternates } from '@/lib/seo-alternates'
 
 const baseMetadata: Metadata = {
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: { params: { locale: string } 
 }
 
 
-export default function EdmontonTranslationPage() {
+export default function EdmontonTranslationPage({ params }: { params: { locale: string } }) {
   return (
     <LocationPageTemplate
       city="Edmonton"
@@ -60,6 +61,7 @@ export default function EdmontonTranslationPage() {
           answer: 'All our certified translations include notarization. The notarized documents are valid across Canada for all government purposes.'
         }
       ]}
+      {...(params.locale === 'fr' ? LOCATION_FR.edmonton : {})}
     />
   );
 }
