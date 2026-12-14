@@ -139,7 +139,7 @@ export async function storeAttachment(chatId: string, file: File): Promise<Attac
 export interface OutMessage {
   id: string;
   chat_id: string;
-  sender_type: "visitor" | "staff" | "system";
+  sender_type: "visitor" | "staff" | "system" | "ai";
   sender_name: string | null;
   sender_avatar: string | null;
   body: string;
@@ -150,7 +150,7 @@ export interface OutMessage {
 interface MessageRow {
   id: string;
   chat_id: string;
-  sender_type: "visitor" | "staff" | "system";
+  sender_type: "visitor" | "staff" | "system" | "ai";
   staff_id: string | null;
   body: string;
   attachments: Attachment[] | null;
@@ -165,6 +165,12 @@ export async function decorateMessages(rows: MessageRow[]): Promise<OutMessage[]
     const { data } = await admin().from("staff_users").select("id, full_name, avatar_url").in("id", staffIds);
     for (const s of data ?? []) staff.set(s.id, { name: firstName(s.full_name), avatar: s.avatar_url ?? null });
   }
+  // Lexi's messages (sender_type 'ai') carry the assistant's current name/avatar.
+  let ai: { name: string; avatar: string | null } | null = null;
+  if (rows.some((r) => r.sender_type === "ai")) {
+    const { data } = await admin().from("webchat_ai_settings").select("name, avatar_url").eq("id", 1).maybeSingle();
+    ai = { name: data?.name || "Lexi", avatar: data?.avatar_url ?? null };
+  }
   const paths = rows.flatMap((r) => (r.attachments ?? []).map((a) => a.path));
   const urls = new Map<string, string>();
   if (paths.length) {
@@ -175,8 +181,8 @@ export async function decorateMessages(rows: MessageRow[]): Promise<OutMessage[]
     id: r.id,
     chat_id: r.chat_id,
     sender_type: r.sender_type,
-    sender_name: r.staff_id ? staff.get(r.staff_id)?.name || null : null,
-    sender_avatar: r.staff_id ? staff.get(r.staff_id)?.avatar ?? null : null,
+    sender_name: r.sender_type === "ai" ? ai?.name ?? "Lexi" : r.staff_id ? staff.get(r.staff_id)?.name || null : null,
+    sender_avatar: r.sender_type === "ai" ? ai?.avatar ?? null : r.staff_id ? staff.get(r.staff_id)?.avatar ?? null : null,
     body: r.body,
     attachments: (r.attachments ?? []).map((a) => ({
       name: a.name,

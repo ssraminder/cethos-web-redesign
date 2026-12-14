@@ -1,5 +1,5 @@
 // ============================================================================
-// webchat-visitor v1.0 — backend for the Tawk.to-style cethos.com chat bubble
+// webchat-visitor v1.1 — backend for the Tawk.to-style cethos.com chat bubble
 // (replaces `webchat`, which served the v1 form-first widget).
 //
 // Model (migration 019): visitor → chats → messages. A visitor is created on
@@ -22,6 +22,14 @@
 //   rate       { chat_id, rating, comment? } → { ok }
 //   transcript { chat_id, email? }         → { ok }
 //   offline    { name, email, phone, message } → { chat_id }
+//
+// Lexi (v1.1, migration 020): when Lexi takes a chat (webchat_ai_settings.mode
+// and agent presence decide, see lexiAvailable), the chat is created with
+// ai_active = true and every visitor message runs a Lexi turn in the
+// background (EdgeRuntime.waitUntil) after `send` returns. Lexi's reply is a
+// webchat_messages row with sender_type 'ai' and reaches the bubble like a
+// staff reply. A handoff turns ai_active off, pushes agents and, when nobody is
+// online, emails the team.
 //
 // Staff replies reach the bubble via Broadcast on `webchat:<topic>` (trigger
 // webchat_v2_on_message). Typing indicators are client-to-client Broadcasts
@@ -48,6 +56,19 @@ import {
   sha256,
   storeAttachment,
 } from "../_shared/webchat-common.ts";
+import {
+  answer,
+  type AiSettings,
+  handoffText,
+  type HandoffReason,
+  lexiAvailable,
+  lexiPublic,
+  loadAiSettings,
+  type LexiResult,
+  LEXI_PROMPT_VERSION,
+  type Turn,
+  UNANSWERED_REASONS,
+} from "../_shared/lexi.ts";
 import {
   ctaButton,
   detailsTable,
@@ -139,9 +160,10 @@ interface ChatRow {
   closed_at: string | null;
   unread_visitor: number;
   created_at: string;
+  ai_active: boolean;
 }
 
-const CHAT_COLUMNS = "id, status, assigned_staff_id, rating, closed_at, unread_visitor, created_at";
+const CHAT_COLUMNS = "id, status, assigned_staff_id, rating, closed_at, unread_visitor, created_at, ai_active";
 
 /** The chat the bubble should show: an open one, or one closed in the last 30 min. */
 async function currentChat(visitorId: string): Promise<ChatRow | null> {
@@ -179,7 +201,13 @@ async function agentInfo(staffId: string | null) {
 
 async function chatOut(c: ChatRow | null) {
   if (!c) return null;
-  return { id: c.id, status: c.status, rating: c.rating, agent: await agentInfo(c.assigned_staff_id) };
+  return {
+    id: c.id,
+    status: c.status,
+    rating: c.rating,
+    agent: await agentInfo(c.assigned_staff_id),
+    ai_active: !!c.ai_active,
+  };
 }
 
 async function loadMessages(chatId: string, since?: string) {
@@ -197,24 +225,31 @@ async function team() {
   return { online: agents.length > 0, agents: agents.slice(0, 3) };
 }
 
-/** Open chat for the visitor, or a new one (status open). */
-async function openOrCreateChat(v: Visitor): Promise<{ id: string; created: boolean }> {
+/** Open chat for the visitor, or a new one (status open; Lexi takes it when available). */
+async function openOrCreateChat(v: Visitor): Promise<{ id: string; created: boolean; ai_active: boolean }> {
   const { data: existing } = await admin()
     .from("webchat_chats")
-    .select("id")
+    .select("id, ai_active")
     .eq("visitor_id", v.id)
     .neq("status", "closed")
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
-  if (existing) return { id: existing.id, created: false };
+  if (existing) return { id: existing.id, created: false, ai_active: !!existing.ai_active };
+  const ai = lexiAvailable(await loadAiSettings(), (await team()).online);
   const { data, error } = await admin()
     .from("webchat_chats")
-    .insert({ visitor_id: v.id, customer_id: v.customer_id, started_url: v.current_url, status: "open" })
+    .insert({
+      visitor_id: v.id,
+      customer_id: v.customer_id,
+      started_url: v.current_url,
+      status: "open",
+      ...(ai ? { ai_active: true } : {}),
+    })
     .select("id")
     .single();
   if (error) throw error;
-  return { id: data.id, created: true };
+  return { id: data.id, created: true, ai_active: ai };
 }
 
 async function checkRate(v: Visitor): Promise<void> {
@@ -294,6 +329,164 @@ async function notifyTeam(v: Visitor, chatId: string, text: string, kind: "new_c
   });
 }
 
+// ── Lexi ────────────────────────────────────────────────────────────────────
+
+// deno-lint-ignore no-explicit-any
+declare const EdgeRuntime: any;
+
+/** Keep the worker alive for work that finishes after the response. */
+function background(p: Promise<unknown>) {
+  const safe = p.catch((e) => console.error("webchat-visitor background", e));
+  if (typeof EdgeRuntime !== "undefined" && EdgeRuntime?.waitUntil) EdgeRuntime.waitUntil(safe);
+}
+
+async function lexiTyping(topic: string, name: string, typing: boolean) {
+  // sender 'staff' so bubbles already on visitors' screens show "Lexi is typing…" too.
+  await admin().rpc("webchat_broadcast", {
+    p_topic: topic,
+    p_event: "typing",
+    p_payload: { sender: "staff", ai: true, name, typing },
+  });
+}
+
+async function insertAi(chatId: string, body: string): Promise<string | null> {
+  const { data, error } = await admin()
+    .from("webchat_messages")
+    .insert({ chat_id: chatId, sender_type: "ai", body })
+    .select("id")
+    .single();
+  if (error) {
+    console.error("lexi insert", error);
+    return null;
+  }
+  return data.id;
+}
+
+async function logTurn(chatId: string, visitorMessageId: string, question: string, r: LexiResult, messageId: string | null,
+  reply: string | null, startedAt: number) {
+  const unanswered = r.outcome === "handoff" && r.handoff_reason && UNANSWERED_REASONS.has(r.handoff_reason);
+  const { error } = await admin().from("webchat_ai_replies").insert({
+    chat_id: chatId,
+    visitor_message_id: visitorMessageId,
+    message_id: messageId,
+    question: question.slice(0, 2000),
+    reply,
+    outcome: r.outcome,
+    handoff_reason: r.handoff_reason,
+    confidence: r.confidence,
+    top_score: r.top_score,
+    passages: r.passages.map((p) => ({ doc_id: p.doc_id, title: p.title, url: p.url, score: Math.round(p.score * 1000) / 1000 })),
+    model: r.model,
+    prompt_version: LEXI_PROMPT_VERSION,
+    input_tokens: r.input_tokens,
+    output_tokens: r.output_tokens,
+    latency_ms: Date.now() - startedAt,
+    review_status: unanswered ? "open" : "none",
+  });
+  if (error) console.error("lexi log", error);
+}
+
+/** Lexi steps back: handoff message, chat leaves Lexi, agents are told. */
+async function handOff(s: AiSettings, v: Visitor, chatId: string, visitorMessageId: string, reason: HandoffReason,
+  questionForEmail: string): Promise<{ id: string | null; text: string }> {
+  const online = (await team()).online;
+  const fr = (v.locale || "").startsWith("fr");
+  const text = handoffText(s, online, fr);
+  const id = await insertAi(chatId, text);
+  await admin().from("webchat_chats").update({
+    ai_active: false,
+    ai_handoff_at: new Date().toISOString(),
+    ai_handoff_reason: reason,
+    ...(online ? {} : { status: "offline" }),
+  }).eq("id", chatId).neq("status", "closed");
+  await admin().rpc("staff_push_dispatch", { p_kind: "webchat", p_id: visitorMessageId });
+  if (!online) {
+    await notifyTeam(v, chatId, questionForEmail, "new_chat").catch((e) => console.error("notifyTeam", e));
+  }
+  return { id, text };
+}
+
+async function chatHistory(chatId: string, excludeId: string): Promise<{ turns: Turn[]; aiReplies: number }> {
+  const { data } = await admin()
+    .from("webchat_messages")
+    .select("id, sender_type, body")
+    .eq("chat_id", chatId)
+    .in("sender_type", ["visitor", "ai", "staff"])
+    .order("created_at", { ascending: false })
+    .limit(20);
+  const rows = ((data ?? []) as { id: string; sender_type: string; body: string }[]).filter((m) => m.id !== excludeId).reverse();
+  return {
+    turns: rows.filter((m) => m.body).map((m) => ({ role: m.sender_type === "visitor" ? "visitor" : "assistant", text: m.body.slice(0, 800) })),
+    aiReplies: rows.filter((m) => m.sender_type === "ai").length,
+  };
+}
+
+/** Is this message still the one to answer (no newer visitor message, Lexi still on the chat)? */
+async function stillCurrent(chatId: string, visitorMessageId: string): Promise<boolean> {
+  const [{ data: chat }, { data: last }] = await Promise.all([
+    admin().from("webchat_chats").select("ai_active, status").eq("id", chatId).maybeSingle(),
+    admin().from("webchat_messages").select("id").eq("chat_id", chatId).eq("sender_type", "visitor")
+      .order("created_at", { ascending: false }).limit(1).maybeSingle(),
+  ]);
+  return !!chat?.ai_active && chat.status !== "closed" && last?.id === visitorMessageId;
+}
+
+async function lexiTurn(v: Visitor, chatId: string, visitorMessageId: string, question: string) {
+  const startedAt = Date.now();
+  const s = await loadAiSettings();
+  if (!s || s.mode === "off") {
+    // Lexi was switched off mid-chat: the team takes over.
+    await admin().from("webchat_chats").update({ ai_active: false }).eq("id", chatId);
+    await admin().rpc("staff_push_dispatch", { p_kind: "webchat", p_id: visitorMessageId });
+    return;
+  }
+  await lexiTyping(v.topic, s.name, true);
+  let r: LexiResult;
+  try {
+    const { turns, aiReplies } = await chatHistory(chatId, visitorMessageId);
+    r = await answer(s, question, turns, aiReplies);
+  } catch (e) {
+    console.error("lexi answer", e);
+    r = {
+      outcome: "handoff", reply: null, handoff_reason: "error", confidence: null, top_score: null,
+      passages: [], model: null, input_tokens: null, output_tokens: null,
+    };
+  }
+  try {
+    // The visitor wrote again, or an agent joined, while Lexi was thinking.
+    if (!(await stillCurrent(chatId, visitorMessageId))) return;
+
+    const fr = (v.locale || "").startsWith("fr");
+    if (r.outcome === "greeting") {
+      const text = fr ? s.greeting_fr : s.greeting_en;
+      const id = await insertAi(chatId, text);
+      await logTurn(chatId, visitorMessageId, question, r, id, text, startedAt);
+    } else if (r.outcome === "answered" && r.reply) {
+      const id = await insertAi(chatId, r.reply);
+      await logTurn(chatId, visitorMessageId, question, r, id, r.reply, startedAt);
+    } else {
+      // Handoff; a partial answer (quote) goes first.
+      let firstId: string | null = null;
+      if (r.reply) firstId = await insertAi(chatId, r.reply);
+      const h = await handOff(s, v, chatId, visitorMessageId, r.handoff_reason ?? "error", question);
+      await logTurn(chatId, visitorMessageId, question, r, firstId ?? h.id, r.reply ? `${r.reply}\n\n${h.text}` : h.text, startedAt);
+    }
+  } finally {
+    await lexiTyping(v.topic, s.name, false);
+  }
+}
+
+/** A turn that can only hand off (e.g. the visitor sent a file). */
+async function lexiHandoffOnly(v: Visitor, chatId: string, visitorMessageId: string, question: string, reason: HandoffReason) {
+  const s = await loadAiSettings();
+  if (!s) return;
+  const h = await handOff(s, v, chatId, visitorMessageId, reason, question);
+  await logTurn(chatId, visitorMessageId, question, {
+    outcome: "handoff", reply: null, handoff_reason: reason, confidence: null, top_score: null,
+    passages: [], model: null, input_tokens: null, output_tokens: null,
+  }, h.id, h.text, Date.now());
+}
+
 // ── actions ─────────────────────────────────────────────────────────────────
 
 async function actionHello(body: Record<string, unknown>, req: Request) {
@@ -349,12 +542,14 @@ async function actionHello(body: Record<string, unknown>, req: Request) {
     .maybeSingle();
   const fr = (clean(body.locale, 10) || v.locale || "").startsWith("fr");
   const chat = await currentChat(v.id);
+  const teamNow = await team();
 
   return {
     ...(newToken ? { token: newToken } : {}),
     topic: v.topic,
     visitor: { name: v.name, email: v.email, phone: v.phone },
-    team: await team(),
+    team: teamNow,
+    ai: lexiPublic(await loadAiSettings(), teamNow.online, fr),
     settings: {
       greeting_enabled: settings?.greeting_enabled ?? false,
       greeting_delay_s: settings?.greeting_delay_s ?? 20,
@@ -369,8 +564,11 @@ async function actionPing(body: Record<string, unknown>) {
   const v = await requireVisitor(body.token);
   await touch(v, cleanUrl(body.url), clean(body.title, 200));
   const chat = await currentChat(v.id);
+  const teamNow = await team();
   return {
-    team: await team(),
+    team: teamNow,
+    ai_available: lexiAvailable(await loadAiSettings(), teamNow.online),
+    chat_ai_active: chat?.ai_active ?? false,
     chat_id: chat?.id ?? null,
     chat_status: chat?.status ?? null,
     unread: chat?.unread_visitor ?? 0,
@@ -391,11 +589,14 @@ async function actionSend(body: Record<string, unknown>) {
     .single();
   if (error) throw error;
   await admin().from("webchat_visitors").update({ last_seen_at: new Date().toISOString() }).eq("id", v.id);
-  if (chat.created && !(await team()).online) {
+  if (chat.ai_active) {
+    // Lexi answers after this request returns; its reply arrives by Broadcast.
+    background(lexiTurn(v, chat.id, data.id, text));
+  } else if (chat.created && !(await team()).online) {
     await notifyTeam(v, chat.id, text, "new_chat").catch((e) => console.error("notifyTeam", e));
   }
   const [message] = await decorateMessages([data as any]);
-  return { chat_id: chat.id, message };
+  return { chat_id: chat.id, message, ai_active: chat.ai_active };
 }
 
 async function actionUpload(req: Request) {
@@ -418,7 +619,10 @@ async function actionUpload(req: Request) {
     .select(MESSAGE_COLUMNS)
     .single();
   if (error) throw error;
-  if (chat.created && !(await team()).online) {
+  if (chat.ai_active) {
+    // Lexi doesn't read files: a document usually means a quote, so the team takes it.
+    background(lexiHandoffOnly(v, chat.id, data.id, `📎 ${att.name}`, "quote"));
+  } else if (chat.created && !(await team()).online) {
     await notifyTeam(v, chat.id, `📎 ${att.name}`, "new_chat").catch((e) => console.error("notifyTeam", e));
   }
   const [message] = await decorateMessages([data as any]);

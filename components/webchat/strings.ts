@@ -63,6 +63,10 @@ export type WebchatKey =
   | 'error_file_type'
   | 'error_too_many'
   | 'error_details_required'
+  | 'ai_label'
+  | 'ai_status'
+  | 'ai_status_away'
+  | 'ai_disclaimer'
 
 export const WEBCHAT_DEFAULTS: Record<'en' | 'fr', Record<WebchatKey, string>> = {
   en: {
@@ -120,6 +124,10 @@ export const WEBCHAT_DEFAULTS: Record<'en' | 'fr', Record<WebchatKey, string>> =
     error_file_type: 'That file type isn’t supported. Try PDF, JPG, PNG, Word or Excel.',
     error_too_many: 'Too many messages — please try again later.',
     error_details_required: 'Please add your name, email and phone to continue the chat.',
+    ai_label: 'AI assistant',
+    ai_status: 'AI assistant · answers right away',
+    ai_status_away: 'AI assistant · our team is away, I can help now',
+    ai_disclaimer: 'Answers are AI-generated from Cethos’s own information. Ask for a person any time.',
   },
   fr: {
     launcher_open: 'Clavardez avec nous',
@@ -176,6 +184,10 @@ export const WEBCHAT_DEFAULTS: Record<'en' | 'fr', Record<WebchatKey, string>> =
     error_file_type: 'Ce type de fichier n’est pas pris en charge. Essayez PDF, JPG, PNG, Word ou Excel.',
     error_too_many: 'Trop de messages — veuillez réessayer plus tard.',
     error_details_required: 'Veuillez indiquer votre nom, votre courriel et votre téléphone pour continuer.',
+    ai_label: 'Assistante IA',
+    ai_status: 'Assistante IA · réponse immédiate',
+    ai_status_away: 'Assistante IA · notre équipe est absente, je peux vous aider',
+    ai_disclaimer: 'Réponses générées par IA à partir des informations de Cethos. Demandez une personne à tout moment.',
   },
 }
 
