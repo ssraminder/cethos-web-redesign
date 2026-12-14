@@ -356,3 +356,10 @@ If a decision is later reversed or refined, mark the old one **superseded** rath
 
 ## 2026-12-14 — Language switcher never showed on www.cethos.com
 - Root cause: public/embed/cethos-components.js treated only CONFIG.baseUrl (https://cethos.com) as same-origin, but the site is served from www.cethos.com, so the header fetched https://cethos.com/api/i18n/locales cross-origin and the request failed silently (English-only fallback, no switcher, no translated nav). Fixed: www.cethos.com and *.vercel.app count as same-origin; one shared locales request for all header instances.
+
+## 2026-12-14 — Lexi 24/7 (Raminder: "It's not working, ai should be working 24/7")
+- Bug: "How are you?" matched nothing in the knowledge base, so Lexi handed off with the offline text, set ai_active = false and status 'offline'. Every later message (e.g. "I need a translation of my birth certificate") got no answer.
+- Small talk (how are you / who are you / are you a bot / ça va…) now gets the greeting instead of a handoff.
+- With no agent online, a handoff keeps Lexi on the chat: Lexi says the question went to the team (emailed once per chat), asks for missing details in the chat, and answers the next questions. With an agent online, handoff still gives the chat to the agent.
+- An open chat Lexi had left while nobody was online, with no agent assigned and no staff reply, goes back to Lexi on the visitor's next message (fixes chats already stuck).
+- Migration 023 rewrites the offline handoff text (old one pointed to a form "below") only where it was still the default.

@@ -187,6 +187,11 @@ export interface Turn { role: "visitor" | "assistant"; text: string }
 const GREETING_RX =
   /^\s*(hi+|hello+|hey+|hiya|yo|good (morning|afternoon|evening)|bonjour|bonsoir|salut|allo|allô|thanks?( you)?|thank u|thx|merci( beaucoup)?|ok(ay)?|cool|great|bye|goodbye|au revoir)[\s!.,?🙂😊👋]*$/i;
 
+// Small talk ("how are you?", "who are you?") has nothing to retrieve, so it
+// used to score below min_score and hand off. It gets the greeting instead.
+const SMALLTALK_RX =
+  /^\s*(hi|hello|hey|bonjour|salut)?[\s,!]*(how are (you|u)( doing)?( today)?|how's it going|how is it going|what'?s up|sup|who are (you|u)|what are (you|u)|are (you|u) (a |an )?(bot|robot|ai|real|human|there)|you there|anyone there|is anyone there|good|fine|i'?m (good|fine|ok(ay)?)|nice to meet you|comment (ça|ca) va|ça va|ca va|qui êtes[- ]vous|vous êtes là)[\s!.,?🙂😊👋]*$/i;
+
 const HUMAN_RX = new RegExp(
   [
     String.raw`\b(real|live|actual) (person|human|agent)\b`,
@@ -307,7 +312,7 @@ export async function answer(s: AiSettings, question: string, history: Turn[], a
   };
   const q = question.replace(/\s+/g, " ").trim().slice(0, 1000);
 
-  if (GREETING_RX.test(q)) return { ...base, outcome: "greeting" };
+  if (GREETING_RX.test(q) || SMALLTALK_RX.test(q)) return { ...base, outcome: "greeting" };
   if (HUMAN_RX.test(q)) return { ...base, handoff_reason: "human_requested" };
   if (aiRepliesSoFar >= s.max_replies) return { ...base, handoff_reason: "reply_cap" };
 

@@ -1,5 +1,5 @@
 // ============================================================================
-// webchat-visitor v1.2 — backend for the Tawk.to-style cethos.com chat bubble
+// webchat-visitor v1.4 — backend for the Tawk.to-style cethos.com chat bubble
 // (replaces `webchat`, which served the v1 form-first widget).
 //
 // Model (migration 019): visitor → chats → messages. A visitor is created on
@@ -37,6 +37,14 @@
 // holds the field it is waiting for). A reply that isn't that field is
 // answered normally and the question is asked again. Once Lexi hands off, the
 // usual form rule applies to anything still missing.
+//
+// Lexi 24/7 (v1.4, migration 023, Raminder 2026-12-14: "AI should be working
+// 24/7"): when no agent is online, a handoff no longer switches Lexi off. Lexi
+// says the question went to the team (emailed once per chat), keeps answering
+// the visitor's next questions and asks for missing details in the chat. Only
+// an online agent (handoff while online, or joining / replying) takes a chat
+// away from Lexi. An open chat Lexi had left while nobody was online, and that
+// no agent picked up, is handed back to Lexi on the visitor's next message.
 //
 // Staff replies reach the bubble via Broadcast on `webchat:<topic>` (trigger
 // webchat_v2_on_message). Typing indicators are client-to-client Broadcasts
@@ -232,6 +240,19 @@ async function team() {
   return { online: agents.length > 0, agents: agents.slice(0, 3) };
 }
 
+/** A chat Lexi left can go back to Lexi when no agent is online and none has taken or answered it. */
+async function lexiCanResume(chatId: string): Promise<boolean> {
+  const s = await loadAiSettings();
+  if (!s || s.mode === "off") return false;
+  if ((await team()).online) return false;
+  const [{ data: chat }, { count }] = await Promise.all([
+    admin().from("webchat_chats").select("assigned_staff_id").eq("id", chatId).maybeSingle(),
+    admin().from("webchat_messages").select("id", { count: "exact", head: true })
+      .eq("chat_id", chatId).eq("sender_type", "staff"),
+  ]);
+  return !!chat && !chat.assigned_staff_id && (count ?? 0) === 0;
+}
+
 /** Open chat for the visitor, or a new one (status open; Lexi takes it when available). */
 async function openOrCreateChat(v: Visitor): Promise<{ id: string; created: boolean; ai_active: boolean }> {
   const { data: existing } = await admin()
@@ -242,7 +263,15 @@ async function openOrCreateChat(v: Visitor): Promise<{ id: string; created: bool
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
-  if (existing) return { id: existing.id, created: false, ai_active: !!existing.ai_active };
+  if (existing) {
+    if (existing.ai_active) return { id: existing.id, created: false, ai_active: true };
+    // Lexi 24/7: nobody online and no agent on the chat → Lexi picks it back up.
+    if (await lexiCanResume(existing.id)) {
+      await admin().from("webchat_chats").update({ ai_active: true, status: "open" }).eq("id", existing.id);
+      return { id: existing.id, created: false, ai_active: true };
+    }
+    return { id: existing.id, created: false, ai_active: false };
+  }
   const ai = lexiAvailable(await loadAiSettings(), (await team()).online);
   const { data, error } = await admin()
     .from("webchat_chats")
@@ -393,24 +422,44 @@ async function logTurn(chatId: string, visitorMessageId: string, question: strin
   if (error) console.error("lexi log", error);
 }
 
-/** Lexi steps back: handoff message, chat leaves Lexi, agents are told. */
+/** What Lexi says when it passes something on while nobody is online. */
+function offlineHandoffText(s: AiSettings, reason: HandoffReason, fr: boolean): string {
+  if (reason === "human_requested") {
+    return fr
+      ? "Notre équipe est absente pour le moment, mais je l’ai prévenue et elle vous répondra par courriel dès son retour. En attendant, je peux continuer à vous aider."
+      : "Our team is away right now, but I’ve let them know and they’ll get back to you by email as soon as they’re in. I can keep helping in the meantime.";
+  }
+  if (reason === "quote") {
+    return fr
+      ? "Merci ! J’ai transmis ceci à notre équipe, qui vous enverra un devis par courriel dès son retour. Je peux répondre à d’autres questions en attendant."
+      : "Thanks! I’ve passed this to our team and they’ll email you a quote as soon as they’re in. I can answer anything else in the meantime.";
+  }
+  return handoffText(s, false, fr);
+}
+
+/**
+ * Lexi passes a question to the team. Agent online: the chat leaves Lexi.
+ * Nobody online (Lexi 24/7): Lexi stays on the chat, the team is emailed once
+ * per chat, and Lexi asks for any missing details so the team can reply.
+ */
 async function handOff(s: AiSettings, v: Visitor, chatId: string, visitorMessageId: string, reason: HandoffReason,
-  questionForEmail: string): Promise<{ id: string | null; text: string }> {
+  questionForEmail: string): Promise<{ id: string | null; text: string; stayed: boolean }> {
   const online = (await team()).online;
   const fr = (v.locale || "").startsWith("fr");
-  const text = handoffText(s, online, fr);
+  const text = online ? handoffText(s, online, fr) : offlineHandoffText(s, reason, fr);
   const id = await insertAi(chatId, text);
+  const { data: before } = await admin().from("webchat_chats").select("ai_handoff_at").eq("id", chatId).maybeSingle();
   await admin().from("webchat_chats").update({
-    ai_active: false,
+    ...(online ? { ai_active: false } : {}),
     ai_handoff_at: new Date().toISOString(),
     ai_handoff_reason: reason,
-    ...(online ? {} : { status: "offline" }),
   }).eq("id", chatId).neq("status", "closed");
   await admin().rpc("staff_push_dispatch", { p_kind: "webchat", p_id: visitorMessageId });
-  if (!online) {
+  if (!online && !before?.ai_handoff_at) {
     await notifyTeam(v, chatId, questionForEmail, "new_chat").catch((e) => console.error("notifyTeam", e));
   }
-  return { id, text };
+  if (!online) await askNext(v, chatId, fr).catch((e) => console.error("lexi ask", e));
+  return { id, text, stayed: !online };
 }
 
 async function chatHistory(chatId: string, excludeId: string): Promise<{ turns: Turn[]; aiReplies: number }> {
