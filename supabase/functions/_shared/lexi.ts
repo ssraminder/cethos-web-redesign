@@ -346,6 +346,56 @@ export async function answer(s: AiSettings, question: string, history: Turn[], a
   };
 }
 
+const FOLLOW_UP_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["reply"],
+  properties: { reply: { type: "string", description: "Your message to the visitor." } },
+};
+
+/**
+ * The visitor has just given their name, email and phone. Write the message
+ * that thanks them and picks the conversation back up where it started (their
+ * first question), instead of a generic "what else can I help you with?".
+ * Pure: writes nothing. Returns null when no good follow-up could be written;
+ * the caller then sends its own fallback.
+ */
+export async function followUpAfterDetails(
+  s: AiSettings, firstQuestion: string, history: Turn[], firstName: string, fr: boolean,
+): Promise<string | null> {
+  const q = firstQuestion.replace(/\s+/g, " ").trim().slice(0, 1000);
+  if (!q || GREETING_RX.test(q)) return null;
+  const passages = (await retrieve(q)).filter((p) => p.score >= s.min_score - 0.02);
+  const client = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") ?? undefined });
+  const system = SYSTEM_BASE.replace("{NAME}", s.name).replace("{INSTRUCTIONS}", s.instructions.trim() || "(none)");
+  const task = `The visitor has just finished giving you their contact details${firstName ? ` (first name: ${firstName})` : ""}. Write your next message.
+- Thank them briefly${firstName ? " by first name" : ""}.
+- Then carry on with the question that started this chat: "${q.replace(/"/g, "'")}". Move it one step forward: the most useful next step from the passages (for example how to upload or order), or one short question that helps you help them with it.
+- Do not repeat what you already said, do not ask for contact details, and do not ask a generic "what else can I help you with".
+- ${fr ? "Write in French." : "Write in the visitor's language."} Plain text, one to three short sentences.`;
+  // deno-lint-ignore no-explicit-any
+  const msg: any = await client.messages.create({
+    model: LEXI_MODEL,
+    max_tokens: 2000,
+    output_config: { effort: "low", format: { type: "json_schema", schema: FOLLOW_UP_SCHEMA } },
+    system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
+    messages: [{
+      role: "user",
+      content: `${passageBlock(passages)}\n\n${transcriptBlock(history.slice(-HISTORY_TURNS))}<task>\n${task}\n</task>`,
+    }],
+  } as any);
+  if (msg.stop_reason === "refusal") return null;
+  // deno-lint-ignore no-explicit-any
+  const text = ((msg.content ?? []) as any[]).filter((b) => b.type === "text").map((b) => b.text).join("");
+  try {
+    const reply = String(JSON.parse(text).reply ?? "").trim();
+    return reply || null;
+  } catch {
+    console.error("lexi follow-up: unparseable output", text.slice(0, 300));
+    return null;
+  }
+}
+
 export function handoffText(s: AiSettings, online: boolean, fr: boolean): string {
   if (online) return fr ? s.handoff_online_fr : s.handoff_online_en;
   return fr ? s.handoff_offline_fr : s.handoff_offline_en;
