@@ -647,9 +647,10 @@ async function stillCurrent(chatId: string, visitorMessageId: string): Promise<b
 type DetailField = "name" | "email" | "phone";
 
 function missingField(v: Visitor): DetailField | null {
+  // Raminder 2026-12-14: name, then phone, then email, before any answer.
   if (!v.name) return "name";
-  if (!v.email) return "email";
   if (!v.phone) return "phone";
+  if (!v.email) return "email";
   return null;
 }
 
@@ -660,13 +661,21 @@ function firstName(v: Visitor): string {
 function askText(field: DetailField, v: Visitor, fr: boolean, retry = false): string {
   const n = firstName(v);
   if (fr) {
-    if (field === "name") return retry ? "Désolée, je n'ai pas bien saisi. Quel est votre nom ?" : "Pour que notre équipe puisse faire le suivi au besoin, puis-je avoir votre nom ?";
-    if (field === "email") return retry ? "Cette adresse courriel ne semble pas valide. Pouvez-vous la vérifier ?" : `Merci${n ? `, ${n}` : ""} ! Quelle est la meilleure adresse courriel pour vous joindre ?`;
-    return retry ? "Pouvez-vous indiquer un numéro de téléphone d'au moins 7 chiffres ?" : "Et un numéro de téléphone, au cas où nous devrions vous appeler ?";
+    if (field === "name") return retry ? "Désolée, je n'ai pas bien saisi votre nom. Comment puis-je vous appeler ?" : "Avec qui ai-je le plaisir de clavarder ?";
+    if (field === "phone") {
+      return retry ? "Je n'ai pas bien saisi le numéro. Pouvez-vous l'écrire avec au moins 7 chiffres ?"
+        : `Enchantée${n ? `, ${n}` : ""} ! À quel numéro pouvons-nous vous joindre, au cas où la conversation serait coupée ?`;
+    }
+    return retry ? "Cette adresse courriel ne semble pas tout à fait juste. Pouvez-vous la vérifier ?"
+      : "Merci ! Et votre adresse courriel ? Notre équipe pourra ainsi vous envoyer le suivi.";
   }
-  if (field === "name") return retry ? "Sorry, I didn't catch that. What's your name?" : "So our team can follow up if needed, may I have your name?";
-  if (field === "email") return retry ? "That doesn't look like an email address. Could you check it?" : `Thanks${n ? `, ${n}` : ""}! What's the best email to reach you?`;
-  return retry ? "Could you share a phone number with at least 7 digits?" : "And a phone number, in case we need to call?";
+  if (field === "name") return retry ? "Sorry, I didn't catch your name. What should I call you?" : "Who am I chatting with today?";
+  if (field === "phone") {
+    return retry ? "I didn't quite get that number. Could you type it with at least 7 digits?"
+      : `Nice to meet you${n ? `, ${n}` : ""}! What's the best number to reach you, in case we get cut off?`;
+  }
+  return retry ? "That email doesn't look quite right. Could you check it?"
+    : "Thanks! And your email address? That way our team can send you a copy and follow up.";
 }
 
 function doneText(v: Visitor, fr: boolean): string {
@@ -791,47 +800,42 @@ async function collectTurn(s: AiSettings, v: Visitor, chatId: string, visitorMes
     }
     return true;
   }
-  if (looksLikeQuestion(text)) return false; // answer it, then ask again
+  if (looksLikeQuestion(text)) {
+    // Details first (Raminder 2026-12-14): keep the question, answer it once we have them.
+    await addPending(chatId, text);
+    await insertAi(chatId, (fr ? "Je m'en occupe juste après. " : "I'll help with that right after. ") + askText(field, v, fr));
+    return true;
+  }
   await insertAi(chatId, askText(field, v, fr, true));
   return true;
 }
 
+/** "Hi", "Hello, how are you?": a hello, not a question to keep for later. */
+const SMALL_TALK_ONLY_RX = /^(hi|hello|hey|hiya|good (morning|afternoon|evening)|bonjour|salut|allo)?[\s,!.]*(how are you( doing)?|how's it going|ça va|comment allez[- ]vous)?[\s?!.]*$/i;
+
+async function addPending(chatId: string, text: string) {
+  const { data } = await admin().from("webchat_chats").select("ai_pending_question").eq("id", chatId).maybeSingle();
+  const prev = (data?.ai_pending_question || "").trim();
+  const next = (prev ? `${prev}\n${text}` : text).slice(0, 2000);
+  await admin().from("webchat_chats").update({ ai_pending_question: next }).eq("id", chatId);
+}
+
 /**
- * All details given: pick the conversation back up from the question that
- * started it (Raminder, 2026-12-14), not a generic "anything else?".
+ * All details given: thank the visitor and answer the question they came with
+ * (kept in ai_pending_question while Lexi asked for the details).
  */
 async function continueAfterDetails(s: AiSettings, v: Visitor, chatId: string, visitorMessageId: string, fr: boolean) {
-  const startedAt = Date.now();
   const n = firstName(v);
-  const thanks = fr ? `Merci${n ? `, ${n}` : ""} !` : `Thank you${n ? `, ${n}` : ""}!`;
-  const { data: last } = await admin().from("webchat_ai_replies").select("question")
-    .eq("chat_id", chatId).eq("outcome", "answered").order("created_at", { ascending: false }).limit(1).maybeSingle();
-  const original = (last?.question || "").trim();
-  if (original) {
-    try {
-      const prompt = fr
-        ? `Je viens de donner mes coordonnées. Reprenons ma question : « ${original} ». Quelle est la prochaine étape pour moi ?`
-        : `I've shared my contact details. Back to my question: "${original}". What's my next step?`;
-      const { turns, aiReplies } = await chatHistory(chatId, visitorMessageId);
-      // Search with the original question; the model sees the "next step" prompt.
-      const r = await answer(s, prompt, turns, aiReplies, original);
-      // A next step often points to a quote; Lexi's text is still the right continuation here.
-      if (r.reply && (r.outcome === "answered" || r.handoff_reason === "quote")) {
-        const text = `${thanks} ${r.reply.replace(/^(thank you|thanks|merci)[^.!?]*[.!?]\s*/i, "")}`;
-        const id = await insertAi(chatId, text);
-        await logTurn(chatId, visitorMessageId, prompt, r, id, text, startedAt);
-        return;
-      }
-    } catch (e) {
-      console.error("lexi continue", e);
-    }
-    const back = fr
-      ? `${thanks} Avez-vous d'autres questions à ce sujet ?`
-      : `${thanks} Do you have any other questions about that?`;
-    await insertAi(chatId, back);
+  const { data } = await admin().from("webchat_chats").select("ai_pending_question").eq("id", chatId).maybeSingle();
+  const pending = (data?.ai_pending_question || "").trim();
+  await admin().from("webchat_chats").update({ ai_pending_question: null }).eq("id", chatId);
+  if (!pending) {
+    await insertAi(chatId, fr ? `Merci${n ? `, ${n}` : ""} ! Comment puis-je vous aider aujourd'hui ?`
+      : `Thanks${n ? `, ${n}` : ""}! How can I help you today?`);
     return;
   }
-  await insertAi(chatId, doneText(v, fr));
+  await insertAi(chatId, fr ? `Merci${n ? `, ${n}` : ""} ! Revenons à votre question.` : `Thanks${n ? `, ${n}` : ""}! Now, about your question.`);
+  await answerTurn(s, v, chatId, visitorMessageId, pending, Date.now());
 }
 
 async function lexiTurn(v: Visitor, chatId: string, visitorMessageId: string, question: string) {
@@ -857,6 +861,45 @@ async function lexiTurn(v: Visitor, chatId: string, visitorMessageId: string, qu
     }
     await lexiTyping(v.topic, s.name, true);
   }
+  // Details first, then answers (Raminder 2026-12-14): a visitor without name,
+  // phone and email is asked for them before Lexi answers; the question waits.
+  if (!(collecting && !v[collecting]) && missingField(v)) {
+    try {
+      const found = extractDetails(question);
+      if (found.name && looksLikeQuestion(found.name)) delete found.name;
+      let nv = v;
+      for (const f of ["name", "phone", "email"] as DetailField[]) {
+        const val = found[f];
+        if (val && !nv[f]) nv = await saveField(nv, f, val);
+      }
+      const next = missingField(nv);
+      if (next) {
+        const greetingOnly = !looksLikeQuestion(question) ||
+          (SMALL_TALK_ONLY_RX.test(question.trim()) && question.trim().split(/\s+/).length <= 6);
+        if (!greetingOnly) await addPending(chatId, question);
+        const intro = greetingOnly
+          ? (fr0 ? `Bonjour ! Je suis ${s.name}, l'assistante IA de Cethos. ` : `Hi! I'm ${s.name}, Cethos's AI assistant. `)
+          : (fr0 ? "Avec plaisir ! " : "Happy to help with that! ");
+        const ask = next === "name"
+          ? (fr0 ? "D'abord, avec qui ai-je le plaisir de clavarder ?" : "First, who am I chatting with today?")
+          : askText(next, nv, fr0);
+        await insertAi(chatId, intro + ask);
+        await setCollecting(chatId, next);
+        return;
+      }
+      v = nv; // everything was in the first message: answer it now
+    } finally {
+      await lexiTyping(v.topic, s.name, false);
+    }
+    await lexiTyping(v.topic, s.name, true);
+  }
+  await answerTurn(s, v, chatId, visitorMessageId, question, startedAt);
+}
+
+/** Answer one question from the knowledge base, or hand off. */
+async function answerTurn(s: AiSettings, v: Visitor, chatId: string, visitorMessageId: string, question: string,
+  startedAt: number) {
+  await lexiTyping(v.topic, s.name, true);
   let r: LexiResult;
   try {
     const { turns, aiReplies } = await chatHistory(chatId, visitorMessageId);
