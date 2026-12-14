@@ -1,25 +1,12 @@
 'use client'
 
-import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import Image from 'next/image'
-import { Phone, Mail, FileText, MapPin, Clock, CheckCircle, Send, ArrowRight } from 'lucide-react'
-import { Container, Card, Button, Input, Textarea, Select } from '@/components/ui'
-import { trackGenerateLead } from '@/lib/tracking'
-import { getAdTrackingPayload } from '@/lib/ad-tracking'
+import { Phone, Mail, FileText, MapPin, Clock } from 'lucide-react'
+import { Container, Card, Button } from '@/components/ui'
 import SupportTicketForm from '@/components/webchat/SupportTicketForm'
-
-const serviceOptions = [
-  { value: 'general-inquiry', label: 'General Inquiry' },
-  { value: 'certified-translation', label: 'Certified Translation' },
-  { value: 'business-translation', label: 'Business Translation' },
-  { value: 'legal-translation', label: 'Legal Translation' },
-  { value: 'software-localization', label: 'Software Localization' },
-  { value: 'life-sciences', label: 'Life Sciences' },
-  { value: 'interpretation', label: 'Interpretation' },
-]
 
 const offices = [
   {
@@ -78,14 +65,6 @@ const contactMethods = [
   },
 ]
 
-interface ContactFormData {
-  fullName: string
-  email: string
-  phone: string
-  serviceInterest: string
-  message: string
-}
-
 const fadeInUp = {
   initial: { opacity: 0, y: 24 },
   animate: { opacity: 1, y: 0 },
@@ -101,75 +80,9 @@ const staggerContainer = {
 }
 
 export default function ContactPageContent() {
-  const [formData, setFormData] = useState<ContactFormData>({
-    fullName: '',
-    email: '',
-    phone: '',
-    serviceInterest: '',
-    message: '',
-  })
-  const [isSubmitted, setIsSubmitted] = useState(false)
-  const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
   const tHero = useTranslations('contact.hero')
   const tOffices = useTranslations('contact.offices')
-  const tForm = useTranslations('contact.form')
   const tCta = useTranslations('contact.cta')
-
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
-  ) => {
-    const { name, value } = e.target
-    setFormData((prev) => ({ ...prev, [name]: value }))
-  }
-
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    setIsLoading(true)
-    setError(null)
-
-    try {
-      const submitData = new FormData()
-      submitData.append('fullName', formData.fullName)
-      submitData.append('email', formData.email)
-      submitData.append('phone', formData.phone)
-      submitData.append('companyName', '')
-      submitData.append('serviceType', formData.serviceInterest || 'general-inquiry')
-      submitData.append('sourceLanguage', 'English')
-      submitData.append('targetLanguages', JSON.stringify(['To be determined']))
-      submitData.append('timeline', 'flexible')
-      submitData.append('projectDescription', formData.message)
-
-      // Ad tracking
-      submitData.append('ad_tracking', JSON.stringify(getAdTrackingPayload()))
-
-      const response = await fetch('/api/quote', { method: 'POST', body: submitData })
-
-      if (!response.ok) {
-        throw new Error('Something went wrong. Please try again.')
-      }
-
-      setIsSubmitted(true)
-      trackGenerateLead('contact', 'Contact Form Submitted')
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
-    } finally {
-      setIsLoading(false)
-    }
-  }
-
-  const resetForm = () => {
-    setIsSubmitted(false)
-    setFormData({
-      fullName: '',
-      email: '',
-      phone: '',
-      serviceInterest: '',
-      message: '',
-    })
-    setError(null)
-  }
 
   return (
     <>
@@ -340,138 +253,7 @@ export default function ContactPageContent() {
         </Container>
       </section>
 
-      {/* Contact Form Section */}
-      <section className="py-20 bg-white">
-        <Container>
-          <div className="max-w-2xl mx-auto">
-            <div className="text-center mb-12">
-              <motion.h2
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5 }}
-                className="text-[32px] md:text-[40px] font-bold text-[#0C2340] mb-4 tracking-tight"
-              >
-                {tForm('heading')}
-              </motion.h2>
-              <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: 0.1 }}
-                className="text-lg text-slate-600"
-              >
-                {tForm('description')}
-              </motion.p>
-            </div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-            >
-              {isSubmitted ? (
-                <Card className="text-center py-16">
-                  <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    transition={{ type: 'spring', stiffness: 200, damping: 15, delay: 0.1 }}
-                  >
-                    <div className="w-20 h-20 rounded-full bg-teal-50 flex items-center justify-center mx-auto mb-6">
-                      <CheckCircle className="w-10 h-10 text-[#0891B2]" />
-                    </div>
-                  </motion.div>
-                  <motion.div
-                    initial={false}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.3 }}
-                  >
-                    <h3 className="text-2xl font-bold text-[#0C2340] mb-3">{tForm('success_heading')}</h3>
-                    <p className="text-slate-600 mb-8 max-w-md mx-auto">
-                      {tForm('success_desc')}
-                    </p>
-                    <Button onClick={resetForm} variant="secondary">
-                      {tForm('success_again')}
-                    </Button>
-                  </motion.div>
-                </Card>
-              ) : (
-                <Card padding="lg" className="shadow-medium">
-                  <form onSubmit={handleSubmit} className="space-y-6" aria-label="Contact form">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                      <Input
-                        label={tForm('name_label')}
-                        name="fullName"
-                        value={formData.fullName}
-                        onChange={handleChange}
-                        required
-                      />
-                      <Input
-                        label={tForm('email_label')}
-                        type="email"
-                        name="email"
-                        value={formData.email}
-                        onChange={handleChange}
-                        required
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                      <Input
-                        label={tForm('phone_label')}
-                        type="tel"
-                        name="phone"
-                        value={formData.phone}
-                        onChange={handleChange}
-                      />
-                      <Select
-                        label={tForm('service_label')}
-                        name="serviceInterest"
-                        value={formData.serviceInterest}
-                        onChange={handleChange}
-                        options={serviceOptions}
-                      />
-                    </div>
-
-                    <Textarea
-                      label={tForm('message_label')}
-                      name="message"
-                      value={formData.message}
-                      onChange={handleChange}
-                      required
-                      rows={5}
-                    />
-
-                    {error && (
-                      <motion.div
-                        initial={false}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="p-4 rounded-lg bg-red-50 border border-red-200"
-                      >
-                        <p className="text-sm text-red-600 font-medium">{error}</p>
-                      </motion.div>
-                    )}
-
-                    <div className="flex justify-start pt-2">
-                      <Button
-                        type="submit"
-                        size="lg"
-                        isLoading={isLoading}
-                        icon={!isLoading ? <Send className="w-4 h-4" /> : undefined}
-                      >
-                        {tForm('submit')}
-                      </Button>
-                    </div>
-                  </form>
-                </Card>
-              )}
-            </motion.div>
-          </div>
-        </Container>
-      </section>
-
-      {/* Support ticket (Cethos Chat → Tickets) */}
+      {/* Contact form = support ticket with a topic (Raminder 2026-12-14) */}
       <SupportTicketForm />
 
       {/* CTA Section */}

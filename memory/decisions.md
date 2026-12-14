@@ -373,3 +373,9 @@ Raminder: home page "says very less about lifesciences translations, and linguis
 
 ## 2026-12-14 — Language switcher on mobile + footer
 - Raminder approved ("Yes"): mobile top bar gets a globe + locale code button next to the ☰ (dropdown of published locales); the footer bottom bar lists every published language (cethos.com only, current one bold). Desktop pill unchanged. Both read the shared `loadPublishedLocales()` in `public/embed/cethos-components.js`.
+
+## 2026-12-14 — One contact form = ticket with a topic; Lexi revives stalled chats
+- Raminder: cethos.com/contact keeps only the ticket form, general for every topic (new quote, order, payment, revision, complaint, vendor, other). Payment tickets also email ap@cethos.com; phone stays required; up to 5 attachments (10 MB each). New-quote tickets still post the lead to /api/quote. Migration 025 adds webchat_tickets.category.
+- Lexi revives a chat that an earlier handoff left without her (ai_active false) when nobody is online and no staff has replied; before, the visitor's next message got no answer.
+- Lexi's detail questions accept several details in one reply ("Sam Lee, sam@x.com"), and a bare phone number is saved as the phone instead of being rejected as a name.
+- The "within 2 hours" reply time Lexi quoted comes from cethos.com pages themselves (contact, services), not the model.
