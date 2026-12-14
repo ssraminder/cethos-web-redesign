@@ -138,6 +138,7 @@ export const webchatApi = {
       team: Team
       ai_available?: boolean
       chat_ai_active?: boolean
+      visitor?: VisitorInfo
       chat_id: string | null
       chat_status: ChatInfo['status'] | null
       unread: number
@@ -150,7 +151,7 @@ export const webchatApi = {
     call<{ chat_id: string; message: ChatMessage; ai_active?: boolean }>('send', { token, body }),
   upload,
   history: (token: string, chat_id: string, since?: string, mark_read?: boolean) =>
-    call<{ chat: ChatInfo; messages: ChatMessage[] }>('history', { token, chat_id, since, mark_read }),
+    call<{ chat: ChatInfo; messages: ChatMessage[]; visitor?: VisitorInfo }>('history', { token, chat_id, since, mark_read }),
   identify: (token: string, p: { name?: string; email?: string; phone?: string }) =>
     call<{ visitor: VisitorInfo }>('identify', { token, ...p }),
   end: (token: string, chat_id: string) => call<{ ok: true }>('end', { token, chat_id }),

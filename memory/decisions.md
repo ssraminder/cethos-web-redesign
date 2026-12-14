@@ -19,6 +19,19 @@ If a decision is later reversed or refined, mark the old one **superseded** rath
 
 ## Decisions
 
+### 2026-12-14 — Lexi asks for name, email and phone as chat questions (migration 022)
+- **Decision:** In chats Lexi is handling, the details form is not shown and the server does not demand details after the first message. After Lexi's first answer it asks for the name, then email, then phone, one at a time (`webchat_chats.ai_collecting`). A reply that isn't the asked field gets answered (if it reads as a question) and the question is asked again. After a handoff the normal form rule applies to whatever is still missing.
+- **Rationale:** Raminder (2026-12-14): keep collecting the details in Lexi chats, but "instead of a form, lexi should collect this information as questions."
+- **Also:** 32 customer FAQs from the info@ mailbox were loaded into Lexi's knowledge base (file_name `info-kb-2026-12-14`). Rules from Raminder: no per-page prices (online orders are cheaper than emailed quotes), 2 business days turnaround, cethos.com/secure-upload, cethos.com addresses only, unlimited free revisions, refunds always to staff, walk-ins welcome Mon–Fri 9–5 MT.
+
+### 2026-12-14 — Lexi learns from team replies; low confidence always hands off (migration 021)
+- **Decision (Raminder):** "Write human replies as FAQs. When confidence is low, transfer the chat."
+- **Low confidence:** besides top score < `min_score`, a "low" confidence turn (top score within 0.015 of `min_score`) now hands off without calling the model (`_shared/lexi.ts`).
+- **Auto-FAQ:** when Lexi handed off for low_confidence / no_answer / error and the question is still open in Unanswered, the team's next reply in that chat (webchat-agent v1.1) is saved as an FAQ (title = visitor question, answer = reply, `auto_from_chat = true`), indexed, and the question is marked resolved. Later team replies in the same chat are appended to that FAQ. Not saved: replies under 25 chars, small talk, replies containing an email address; a leading "Hi Name," is stripped. Quote / complaint / sensitive / human_requested handoffs are never auto-saved (customer-specific).
+- **Rationale:** past team replies in `webchat_messages` were only tests, and portal/email `conversation_messages` are order-specific customer data, so nothing was back-filled; Lexi learns going forward.
+- **Deployed 2026-12-14:** migration 021, webchat-agent v3 and webchat-visitor v5 via MCP. webchat-ai-admin (Try Lexi) was NOT redeployed, so Try Lexi can still answer in the 0.83–0.845 "low" band; redeploy it next time it changes.
+- **Vendor questions:** Lexi hands all of them off (the crawler skips /careers, /apply, /join). Waiting on Raminder for vendor FAQ answers.
+
 ### 2026-12-14 — Lexi, the AI assistant in the website chat (migration 020)
 - **Decision:** Raminder approved an AI assistant named **Lexi**, shown as "Lexi · Cethos AI Assistant". No fine-tuning: Lexi answers from a staff-controlled knowledge base (`webchat_kb_docs`/`webchat_kb_chunks`: crawled cethos.com pages, FAQs, uploaded PDF/DOCX/TXT, answers saved from past chats), embedded in-Supabase with gte-small (same pattern as the portal's Ask Cethos). Claude (`claude-opus-5-5`, effort low, refusal fallback on) writes the reply from the passages only, as JSON with a handoff flag.
 - **Code decides the path:** small talk → configured greeting (no AI call); "talk to a person" → handoff; reply cap → handoff; best passage < `min_score` (default 0.83, Ask Cethos calibration) → handoff, no AI call; model flags no_answer / quote / complaint / sensitive → handoff. A visitor file upload while Lexi has the chat → handoff (quote). Every turn is logged append-only in `webchat_ai_replies` (passages, scores, model, tokens); low_confidence / no_answer / error go to the Unanswered queue.

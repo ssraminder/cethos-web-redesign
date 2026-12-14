@@ -1,5 +1,5 @@
 // ============================================================================
-// webchat-visitor v1.1 — backend for the Tawk.to-style cethos.com chat bubble
+// webchat-visitor v1.2 — backend for the Tawk.to-style cethos.com chat bubble
 // (replaces `webchat`, which served the v1 form-first widget).
 //
 // Model (migration 019): visitor → chats → messages. A visitor is created on
@@ -30,6 +30,13 @@
 // webchat_messages row with sender_type 'ai' and reaches the bubble like a
 // staff reply. A handoff turns ai_active off, pushes agents and, when nobody is
 // online, emails the team.
+//
+// Details in Lexi chats (v1.2, migration 022): while Lexi has the chat, the
+// details form is skipped. After Lexi's first answer it asks for the name,
+// then email, then phone, one question at a time (webchat_chats.ai_collecting
+// holds the field it is waiting for). A reply that isn't that field is
+// answered normally and the question is asked again. Once Lexi hands off, the
+// usual form rule applies to anything still missing.
 //
 // Staff replies reach the bubble via Broadcast on `webchat:<topic>` (trigger
 // webchat_v2_on_message). Typing indicators are client-to-client Broadcasts
@@ -431,6 +438,113 @@ async function stillCurrent(chatId: string, visitorMessageId: string): Promise<b
   return !!chat?.ai_active && chat.status !== "closed" && last?.id === visitorMessageId;
 }
 
+// ── details as questions (Lexi chats) ─────────────────────────────────────────
+
+type DetailField = "name" | "email" | "phone";
+
+function missingField(v: Visitor): DetailField | null {
+  if (!v.name) return "name";
+  if (!v.email) return "email";
+  if (!v.phone) return "phone";
+  return null;
+}
+
+function firstName(v: Visitor): string {
+  return (v.name || "").trim().split(/\s+/)[0] || "";
+}
+
+function askText(field: DetailField, v: Visitor, fr: boolean, retry = false): string {
+  const n = firstName(v);
+  if (fr) {
+    if (field === "name") return retry ? "Désolée, je n'ai pas bien saisi. Quel est votre nom ?" : "Pour que notre équipe puisse faire le suivi au besoin, puis-je avoir votre nom ?";
+    if (field === "email") return retry ? "Cette adresse courriel ne semble pas valide. Pouvez-vous la vérifier ?" : `Merci${n ? `, ${n}` : ""} ! Quelle est la meilleure adresse courriel pour vous joindre ?`;
+    return retry ? "Pouvez-vous indiquer un numéro de téléphone d'au moins 7 chiffres ?" : "Et un numéro de téléphone, au cas où nous devrions vous appeler ?";
+  }
+  if (field === "name") return retry ? "Sorry, I didn't catch that. What's your name?" : "So our team can follow up if needed, may I have your name?";
+  if (field === "email") return retry ? "That doesn't look like an email address. Could you check it?" : `Thanks${n ? `, ${n}` : ""}! What's the best email to reach you?`;
+  return retry ? "Could you share a phone number with at least 7 digits?" : "And a phone number, in case we need to call?";
+}
+
+function doneText(v: Visitor, fr: boolean): string {
+  const n = firstName(v);
+  return fr ? `Merci${n ? `, ${n}` : ""} ! Puis-je vous aider avec autre chose ?` : `Thank you${n ? `, ${n}` : ""}! What else can I help you with?`;
+}
+
+const NAME_PREFIX_RX = /^(my name is|my name's|name is|i am|i'm|im|it's|its|this is|je m'appelle|je suis|c'est|mon nom est)\s+/i;
+
+const NOT_A_NAME_RX = /^(no|nope|nah|non|yes|yeah|yep|oui|ok|okay|sure|skip|later|pass|why|thanks|thank you|merci|hi|hello|hey|bonjour|rather not|i'd rather not|prefer not)\b/i;
+
+/** Pull the asked-for field out of the visitor's reply, or null if it isn't there. */
+function parseField(field: DetailField, text: string): string | null {
+  const t = text.trim();
+  if (field === "email") {
+    const m = t.match(/[^\s@<>(),;:"']+@[^\s@<>(),;:"']+\.[A-Za-z]{2,}/);
+    const e = m ? m[0].replace(/[.]+$/, "").toLowerCase() : "";
+    return e && EMAIL_RE.test(e) ? e.slice(0, 200) : null;
+  }
+  if (field === "phone") {
+    const m = t.match(/\+?[\d()][\d()\-.\s]{5,23}\d/);
+    const ph = m ? m[0].trim() : "";
+    return ph && validPhone(ph) ? ph.slice(0, 40) : null;
+  }
+  const name = t.replace(NAME_PREFIX_RX, "").replace(/[.!]+$/, "").trim();
+  if (name.length < 2 || name.length > 80) return null;
+  if (/[?@\d]/.test(name) || name.split(/\s+/).length > 5) return null;
+  if (NOT_A_NAME_RX.test(name)) return null;
+  return name;
+}
+
+/** Does the reply read like a new question rather than an answer to ours? */
+function looksLikeQuestion(text: string): boolean {
+  return /\?/.test(text) || text.trim().split(/\s+/).length > 8;
+}
+
+async function saveField(v: Visitor, field: DetailField, value: string): Promise<Visitor> {
+  const patch: Record<string, unknown> = { [field]: value };
+  if (field === "email") patch.customer_id = await customerIdForEmail(value);
+  await admin().from("webchat_visitors").update(patch).eq("id", v.id);
+  if (field === "email") {
+    await admin().from("webchat_chats").update({ customer_id: patch.customer_id ?? null })
+      .eq("visitor_id", v.id).neq("status", "closed");
+  }
+  return { ...v, [field]: value } as Visitor;
+}
+
+async function setCollecting(chatId: string, field: DetailField | null) {
+  await admin().from("webchat_chats").update({ ai_collecting: field }).eq("id", chatId);
+}
+
+/** After an answer: ask for the next missing detail, if any. */
+async function askNext(v: Visitor, chatId: string, fr: boolean) {
+  const field = missingField(v);
+  if (!field) return;
+  await insertAi(chatId, askText(field, v, fr));
+  await setCollecting(chatId, field);
+}
+
+/**
+ * Lexi was waiting for a detail. Returns true when this message was that detail
+ * (or a retry was asked), so no knowledge-base answer is needed.
+ */
+async function collectTurn(v: Visitor, chatId: string, field: DetailField, text: string, fr: boolean): Promise<boolean> {
+  const value = parseField(field, text);
+  if (value) {
+    const nv = await saveField(v, field, value);
+    const next = missingField(nv);
+    if (next) {
+      await insertAi(chatId, askText(next, nv, fr));
+      await setCollecting(chatId, next);
+    } else {
+      await insertAi(chatId, doneText(nv, fr));
+      await setCollecting(chatId, null);
+    }
+    return true;
+  }
+  if (looksLikeQuestion(text)) return false; // answer it, then ask again
+  await insertAi(chatId, askText(field, v, fr, true));
+  return true;
+}
+
 async function lexiTurn(v: Visitor, chatId: string, visitorMessageId: string, question: string) {
   const startedAt = Date.now();
   const s = await loadAiSettings();
@@ -441,6 +555,19 @@ async function lexiTurn(v: Visitor, chatId: string, visitorMessageId: string, qu
     return;
   }
   await lexiTyping(v.topic, s.name, true);
+  const fr0 = (v.locale || "").startsWith("fr");
+  const { data: cc } = await admin().from("webchat_chats").select("ai_collecting").eq("id", chatId).maybeSingle();
+  const collecting = (cc?.ai_collecting ?? null) as DetailField | null;
+  if (collecting && !v[collecting]) {
+    try {
+      if (await collectTurn(v, chatId, collecting, question, fr0)) return;
+    } catch (e) {
+      console.error("lexi collect", e);
+    } finally {
+      await lexiTyping(v.topic, s.name, false);
+    }
+    await lexiTyping(v.topic, s.name, true);
+  }
   let r: LexiResult;
   try {
     const { turns, aiReplies } = await chatHistory(chatId, visitorMessageId);
@@ -464,6 +591,7 @@ async function lexiTurn(v: Visitor, chatId: string, visitorMessageId: string, qu
     } else if (r.outcome === "answered" && r.reply) {
       const id = await insertAi(chatId, r.reply);
       await logTurn(chatId, visitorMessageId, question, r, id, r.reply, startedAt);
+      await askNext(v, chatId, fr).catch((e) => console.error("lexi ask", e));
     } else {
       // Handoff; a partial answer (quote) goes first.
       let firstId: string | null = null;
@@ -569,6 +697,7 @@ async function actionPing(body: Record<string, unknown>) {
     team: teamNow,
     ai_available: lexiAvailable(await loadAiSettings(), teamNow.online),
     chat_ai_active: chat?.ai_active ?? false,
+    visitor: { name: v.name, email: v.email, phone: v.phone },
     chat_id: chat?.id ?? null,
     chat_status: chat?.status ?? null,
     unread: chat?.unread_visitor ?? 0,
@@ -579,7 +708,8 @@ async function actionSend(body: Record<string, unknown>) {
   const v = await requireVisitor(body.token);
   const text = clean(body.body, MAX_MESSAGE_LEN);
   if (!text) throw new HttpError(400, "empty_message");
-  await requireDetailsAfterFirst(v);
+  // In a Lexi chat, Lexi asks for the details itself.
+  if (!(await currentChat(v.id))?.ai_active) await requireDetailsAfterFirst(v);
   await checkRate(v);
   const chat = await openOrCreateChat(v);
   const { data, error } = await admin()
@@ -604,7 +734,7 @@ async function actionUpload(req: Request) {
   const v = await requireVisitor(form.get("token"));
   const file = form.get("file");
   if (!(file instanceof File)) throw new HttpError(400, "file_required");
-  await requireDetailsAfterFirst(v);
+  if (!(await currentChat(v.id))?.ai_active) await requireDetailsAfterFirst(v);
   await checkRate(v);
   const chat = await openOrCreateChat(v);
   const att = await storeAttachment(chat.id, file);
@@ -639,7 +769,7 @@ async function actionHistory(body: Record<string, unknown>) {
     await admin().from("webchat_messages").update({ read_at: new Date().toISOString() })
       .eq("chat_id", chat.id).eq("sender_type", "staff").is("read_at", null);
   }
-  return { chat: await chatOut(chat), messages };
+  return { chat: await chatOut(chat), messages, visitor: { name: v.name, email: v.email, phone: v.phone } };
 }
 
 async function actionIdentify(body: Record<string, unknown>) {

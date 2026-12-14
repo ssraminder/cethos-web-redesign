@@ -150,7 +150,11 @@ export function useWebchat(open: boolean) {
             if (!tokenRef.current || chatRef.current?.id !== id) return
             void webchatApi
               .history(tokenRef.current, id, undefined, openRef.current)
-              .then((r) => setChat(r.chat))
+              .then((r) => {
+                setChat(r.chat)
+                // Lexi may have just collected the visitor's details in the chat.
+                if (r.visitor) setVisitor(r.visitor)
+              })
               .catch(() => undefined)
           }, 1200)
         }
@@ -229,6 +233,12 @@ export function useWebchat(open: boolean) {
     try {
       const r = await webchatApi.ping(token, url, title)
       setTeam(r.team)
+      if (r.visitor) {
+        const pv = r.visitor
+        setVisitor((cur) =>
+          cur.name === pv.name && cur.email === pv.email && cur.phone === pv.phone ? cur : pv,
+        )
+      }
       if (typeof r.ai_available === 'boolean') {
         const available = r.ai_available
         setAi((a) => (a ? { ...a, available } : a))

@@ -87,7 +87,8 @@ export default function ChatPanel({ open, onClose, chat }: Props) {
   // Name, email and phone are required after the first message (no skip):
   // the composer stays locked until they're given.
   const missingDetails = !chat.visitor.name || !chat.visitor.email || !chat.visitor.phone
-  const askIdentify = !!c && !closed && visitorSent && missingDetails
+  // In a Lexi chat, Lexi asks for these as chat questions instead of the form.
+  const askIdentify = !!c && !closed && visitorSent && missingDetails && !c.ai_active
 
   // Keep the newest message in view.
   useEffect(() => {
