@@ -398,9 +398,14 @@ async function handOff(s: AiSettings, v: Visitor, chatId: string, visitorMessage
   questionForEmail: string): Promise<{ id: string | null; text: string }> {
   const online = (await team()).online;
   const fr = (v.locale || "").startsWith("fr");
-  const text = handoffText(s, online, fr);
+  const { data: before } = await admin().from("webchat_chats").select("ai_handoff_at, ai_collecting").eq("id", chatId)
+    .maybeSingle();
+  // Offline and already passed on: don't repeat the away message every time.
+  const repeat = !online && !!before?.ai_handoff_at;
+  const text = repeat
+    ? (fr ? "J’ai ajouté ceci à votre demande pour notre équipe." : "I’ve added this to your request for our team.")
+    : handoffText(s, online, fr);
   const id = await insertAi(chatId, text);
-  const { data: before } = await admin().from("webchat_chats").select("ai_handoff_at").eq("id", chatId).maybeSingle();
   // Nobody online: Lexi stays on the chat (24/7, Raminder 2026-12-14). The team
   // gets the question and the chat waits in their queue, but the visitor can
   // keep asking Lexi. With someone online, the team takes over as before.
@@ -416,8 +421,10 @@ async function handOff(s: AiSettings, v: Visitor, chatId: string, visitorMessage
     }
     // So the team can reply, Lexi asks for any missing details in the chat.
     const { data: cur } = await admin().from("webchat_visitors").select(VISITOR_COLUMNS).eq("id", v.id).maybeSingle();
-    const { data: ch } = await admin().from("webchat_chats").select("ai_collecting").eq("id", chatId).maybeSingle();
-    if (!ch?.ai_collecting) await askNext((cur ?? v) as Visitor, chatId, fr).catch((e) => console.error("lexi ask", e));
+    const pending = before?.ai_collecting as DetailField | null;
+    const cv = (cur ?? v) as Visitor;
+    if (pending && !cv[pending]) await insertAi(chatId, askText(pending, cv, fr));
+    else await askNext(cv, chatId, fr).catch((e) => console.error("lexi ask", e));
   }
   return { id, text };
 }
