@@ -124,7 +124,24 @@ async function upload(token: string, file: File, body: string) {
   return parse<{ chat_id: string; message: ChatMessage }>(res)
 }
 
+/** Contact-page ticket with attachments (multipart; webchat-visitor ?action=offline). */
+async function ticket(token: string, fields: Record<string, string>, files: File[]) {
+  const { url, key } = endpoint()
+  const form = new FormData()
+  form.append('token', token)
+  for (const [k, v] of Object.entries(fields)) form.append(k, v)
+  for (const f of files) form.append('file', f)
+  let res: Response
+  try {
+    res = await fetch(`${url}?action=offline`, { method: 'POST', headers: { Authorization: `Bearer ${key}`, apikey: key }, body: form })
+  } catch {
+    throw new WebchatError('network', 0)
+  }
+  return parse<{ chat_id: string; ticket?: number | null }>(res)
+}
+
 export const webchatApi = {
+  ticket,
   hello: (p: {
     token: string | null
     url: string
