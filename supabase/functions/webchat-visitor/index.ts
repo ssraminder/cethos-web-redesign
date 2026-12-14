@@ -326,7 +326,7 @@ function visitorLabel(v: Visitor): string {
 
 /** Email the team when a chat starts and nobody is online, or a message is left. */
 async function notifyTeam(v: Visitor, chatId: string, text: string, kind: "new_chat" | "offline" | "handoff", ticket?: number | null,
-  category?: string | null) {
+  category?: string | null, why?: string | null) {
   const { data: settings } = await admin().from("webchat_settings").select("offline_email").eq("id", 1).maybeSingle();
   const to = settings?.offline_email || "support@cethos.com";
   const topic = category ? TICKET_CATEGORIES[category]?.en ?? null : null;
@@ -346,6 +346,7 @@ async function notifyTeam(v: Visitor, chatId: string, text: string, kind: "new_c
           : "No agent was online when this chat started. Open Cethos Chat to answer — the visitor gets your reply live, or by email if they left an address.",
       ),
       detailsTable([
+        ...(why ? [["Why Lexi passed this on", esc(why)] as [string, string]] : []),
         ...(topic ? [["Topic", esc(topic)] as [string, string]] : []),
         ["Name", esc(v.name || "—")],
         ["Email", esc(v.email || "—")],
@@ -390,7 +391,8 @@ const PAYMENT_EMAIL = "ap@cethos.com";
 const MAX_TICKET_FILES = 5;
 
 /** The chat's unsolved ticket, opened now if there isn't one. Null if tickets aren't available. */
-async function openTicket(v: Visitor, chatId: string, reason: string, question: string, category: string | null = null):
+async function openTicket(v: Visitor, chatId: string, reason: string, question: string, category: string | null = null,
+  note: string | null = null):
   Promise<{ number: number; created: boolean } | null> {
   const existing = async () => {
     const { data } = await admin().from("webchat_tickets").select("number").eq("chat_id", chatId)
@@ -399,9 +401,13 @@ async function openTicket(v: Visitor, chatId: string, reason: string, question: 
   };
   try {
     const found = await existing();
-    if (found) return { number: found, created: false };
+    if (found) {
+      // Keep the latest reason Lexi gave, so staff see why it came back.
+      if (note) await admin().from("webchat_tickets").update({ handoff_note: note }).eq("number", found);
+      return { number: found, created: false };
+    }
     const { data, error } = await admin().from("webchat_tickets")
-      .insert({ chat_id: chatId, visitor_id: v.id, reason, question: question.slice(0, 2000), category })
+      .insert({ chat_id: chatId, visitor_id: v.id, reason, question: question.slice(0, 2000), category, handoff_note: note })
       .select("number").single();
     if (error) {
       // Another request opened it first (one unsolved ticket per chat).
@@ -516,6 +522,7 @@ async function logTurn(chatId: string, visitorMessageId: string, question: strin
     reply,
     outcome: r.outcome,
     handoff_reason: r.handoff_reason,
+    handoff_note: r.handoff_note ?? null,
     confidence: r.confidence,
     top_score: r.top_score,
     passages: r.passages.map((p) => ({ doc_id: p.doc_id, title: p.title, url: p.url, score: Math.round(p.score * 1000) / 1000 })),
@@ -536,7 +543,8 @@ const CLAIM_WAIT_MS = 60_000;
  * the chat or replied, Lexi opens a ticket, gives the number, emails the
  * visitor a confirmation and stays on the chat (asking for an email if needed).
  */
-async function watchClaim(v: Visitor, chatId: string, reason: HandoffReason, question: string, since: string) {
+async function watchClaim(v: Visitor, chatId: string, reason: HandoffReason, question: string, since: string,
+  note: string | null) {
   await new Promise((r) => setTimeout(r, CLAIM_WAIT_MS));
   const [{ data: chat }, { count }] = await Promise.all([
     admin().from("webchat_chats").select("assigned_staff_id, status, ai_active").eq("id", chatId).maybeSingle(),
@@ -547,7 +555,7 @@ async function watchClaim(v: Visitor, chatId: string, reason: HandoffReason, que
   const { data: cur } = await admin().from("webchat_visitors").select(VISITOR_COLUMNS).eq("id", v.id).maybeSingle();
   const cv = (cur ?? v) as Visitor;
   const fr = (cv.locale || "").startsWith("fr");
-  const ticket = await openTicket(cv, chatId, reason, question);
+  const ticket = await openTicket(cv, chatId, reason, question, null, note);
   await insertAi(chatId, unclaimedText(ticket?.number ?? null, !!cv.email, fr));
   await admin().from("webchat_chats").update({ ai_active: true, status: "offline" }).eq("id", chatId).neq("status", "closed");
   if (ticket && cv.email) {
@@ -559,14 +567,14 @@ async function watchClaim(v: Visitor, chatId: string, reason: HandoffReason, que
 
 /** Lexi steps back: handoff message, chat leaves Lexi, agents are told. */
 async function handOff(s: AiSettings, v: Visitor, chatId: string, visitorMessageId: string, reason: HandoffReason,
-  questionForEmail: string, answered = false): Promise<{ id: string | null; text: string }> {
+  questionForEmail: string, answered = false, note: string | null = null): Promise<{ id: string | null; text: string }> {
   const online = (await team()).online;
   const fr = (v.locale || "").startsWith("fr");
   const { data: before } = await admin().from("webchat_chats").select("ai_handoff_at, ai_collecting").eq("id", chatId)
     .maybeSingle();
   // Nobody online: no away message (Raminder 2026-12-14). Lexi opens a ticket
   // for the team instead and says so; later handoffs add to the same ticket.
-  const ticket = online ? null : await openTicket(v, chatId, reason, questionForEmail);
+  const ticket = online ? null : await openTicket(v, chatId, reason, questionForEmail, null, note);
   const text = online
     ? handoffText(s, true, fr)
     : ticketText(ticket?.number ?? null, ticket ? ticket.created : !before?.ai_handoff_at, !!v.email, fr);
@@ -577,8 +585,8 @@ async function handOff(s: AiSettings, v: Visitor, chatId: string, visitorMessage
   if (online) {
     // Raminder 2026-12-14: staff get a push and an email; if nobody claims
     // the chat within 60 seconds, Lexi opens a ticket and lets the visitor go.
-    await notifyTeam(v, chatId, questionForEmail, "handoff").catch((e) => console.error("notifyTeam", e));
-    background(watchClaim(v, chatId, reason, questionForEmail, new Date().toISOString()));
+    await notifyTeam(v, chatId, questionForEmail, "handoff", null, null, note).catch((e) => console.error("notifyTeam", e));
+    background(watchClaim(v, chatId, reason, questionForEmail, new Date().toISOString(), note));
   }
   // Nobody online: Lexi stays on the chat (24/7, Raminder 2026-12-14). The team
   // gets the question and the chat waits in their queue, but the visitor can
@@ -587,11 +595,12 @@ async function handOff(s: AiSettings, v: Visitor, chatId: string, visitorMessage
     ...(online ? { ai_active: false } : { status: "offline" }),
     ai_handoff_at: new Date().toISOString(),
     ai_handoff_reason: reason,
+    ai_handoff_note: note,
   }).eq("id", chatId).neq("status", "closed");
   await admin().rpc("staff_push_dispatch", { p_kind: "webchat", p_id: visitorMessageId });
   if (!online) {
     if (ticket ? ticket.created : !before?.ai_handoff_at) {
-      await notifyTeam(v, chatId, questionForEmail, "new_chat", ticket?.number).catch((e) => console.error("notifyTeam", e));
+      await notifyTeam(v, chatId, questionForEmail, "new_chat", ticket?.number, null, note).catch((e) => console.error("notifyTeam", e));
       if (ticket?.created && v.email) {
         await confirmTicket(v.email, v.name || "", ticket.number, questionForEmail, fr).catch((e) => console.error("confirmTicket", e));
       }
@@ -877,7 +886,8 @@ async function lexiTurn(v: Visitor, chatId: string, visitorMessageId: string, qu
       // Handoff; a partial answer (quote) goes first.
       let firstId: string | null = null;
       if (r.reply) firstId = await insertAi(chatId, r.reply);
-      const h = await handOff(s, v, chatId, visitorMessageId, r.handoff_reason ?? "error", question, !!r.reply);
+      const h = await handOff(s, v, chatId, visitorMessageId, r.handoff_reason ?? "error", question, !!r.reply,
+        r.handoff_note ?? null);
       await logTurn(chatId, visitorMessageId, question, r, firstId ?? h.id, r.reply && h.id ? `${r.reply}\n\n${h.text}` : (r.reply ?? h.text), startedAt);
     }
   } finally {
@@ -889,9 +899,10 @@ async function lexiTurn(v: Visitor, chatId: string, visitorMessageId: string, qu
 async function lexiHandoffOnly(v: Visitor, chatId: string, visitorMessageId: string, question: string, reason: HandoffReason) {
   const s = await loadAiSettings();
   if (!s) return;
-  const h = await handOff(s, v, chatId, visitorMessageId, reason, question);
+  const note = question.startsWith("📎") ? `The visitor sent a file (${question.slice(2).trim()}); Lexi doesn't read files.` : null;
+  const h = await handOff(s, v, chatId, visitorMessageId, reason, question, false, note);
   await logTurn(chatId, visitorMessageId, question, {
-    outcome: "handoff", reply: null, handoff_reason: reason, confidence: null, top_score: null,
+    outcome: "handoff", reply: null, handoff_reason: reason, handoff_note: note, confidence: null, top_score: null,
     passages: [], model: null, input_tokens: null, output_tokens: null,
   }, h.id, h.text, Date.now());
 }

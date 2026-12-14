@@ -26,7 +26,7 @@ import { admin, sha256 } from "./webchat-common.ts";
 declare const Supabase: any;
 
 export const LEXI_MODEL = "claude-opus-5-5";
-export const LEXI_PROMPT_VERSION = "lexi-v1";
+export const LEXI_PROMPT_VERSION = "lexi-v2";
 const MAX_PASSAGES = 6;
 const HISTORY_TURNS = 8;
 
@@ -174,6 +174,8 @@ export interface LexiResult {
   outcome: "answered" | "handoff" | "greeting" | "error";
   reply: string | null;              // what Lexi says (null → use the handoff text)
   handoff_reason: HandoffReason | null;
+  /** One plain sentence for staff: why Lexi passed this on (Raminder 2026-12-14). */
+  handoff_note?: string | null;
   confidence: "high" | "medium" | "low" | null;
   top_score: number | null;
   passages: Passage[];
@@ -238,10 +240,14 @@ Cethos's own instructions for you:
 const OUTPUT_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["reply", "handoff", "sources"],
+  required: ["reply", "handoff", "handoff_note", "sources"],
   properties: {
     reply: { type: "string", description: "Your message to the visitor." },
     handoff: { type: "string", enum: ["none", "no_answer", "quote", "complaint", "sensitive"] },
+    handoff_note: {
+      type: "string",
+      description: "For Cethos staff, never shown to the visitor. If handoff is not \"none\": one short sentence saying exactly why, naming what the passages were missing (e.g. \"No passage gives apostille fees for Mexico.\" or \"Visitor wants a firm price for a 40-page contract.\"). Empty string when handoff is \"none\".",
+    },
     sources: { type: "array", items: { type: "integer" }, description: "Numbers of the passages you used." },
   },
 };
@@ -286,7 +292,7 @@ async function callClaude(s: AiSettings, passages: Passage[], history: Turn[], q
   const blocks = (msg.content ?? []) as any[];
   const lastFallback = blocks.map((b) => b.type).lastIndexOf("fallback");
   const text = blocks.slice(lastFallback + 1).filter((b) => b.type === "text").map((b) => b.text).join("");
-  let parsed: { reply: string; handoff: string; sources: number[] } | null = null;
+  let parsed: { reply: string; handoff: string; handoff_note?: string; sources: number[] } | null = null;
   try {
     parsed = JSON.parse(text);
   } catch {
@@ -321,8 +327,10 @@ export async function answer(s: AiSettings, question: string, history: Turn[], a
         : "I'm doing well, thanks for asking! What can I help you with today?",
     };
   }
-  if (HUMAN_RX.test(q)) return { ...base, handoff_reason: "human_requested" };
-  if (aiRepliesSoFar >= s.max_replies) return { ...base, handoff_reason: "reply_cap" };
+  if (HUMAN_RX.test(q)) return { ...base, handoff_reason: "human_requested", handoff_note: "The visitor asked to speak to a person." };
+  if (aiRepliesSoFar >= s.max_replies) {
+    return { ...base, handoff_reason: "reply_cap", handoff_note: `Lexi reached her limit of ${s.max_replies} replies in this chat.` };
+  }
 
   // A short follow-up ("how long does that take?") is retrieved with the
   // visitor's previous message too; the better match wins.
@@ -335,11 +343,17 @@ export async function answer(s: AiSettings, question: string, history: Turn[], a
   const scores = passages.map((p) => p.score);
   const top = scores[0] ?? 0;
   const result = { ...base, top_score: passages.length ? top : null, passages };
-  if (!passages.length || top < s.min_score) return { ...result, handoff_reason: "low_confidence", confidence: "low" };
+  const lowNote = passages.length
+    ? `Nothing in the knowledge base answers this well enough: the closest match was "${passages[0].title}"` +
+      `${passages[0].heading ? ` (${passages[0].heading})` : ""}, score ${top.toFixed(2)} (needs ${s.min_score.toFixed(2)}).`
+    : "Nothing in the knowledge base matches this question.";
+  if (!passages.length || top < s.min_score) {
+    return { ...result, handoff_reason: "low_confidence", confidence: "low", handoff_note: lowNote };
+  }
 
   const confidence = confidenceFor(scores, s.min_score);
   // Low confidence always goes to the team, without a guess from the model.
-  if (confidence === "low") return { ...result, handoff_reason: "low_confidence", confidence };
+  if (confidence === "low") return { ...result, handoff_reason: "low_confidence", confidence, handoff_note: lowNote };
   const used = passages.filter((p) => p.score >= s.min_score - 0.02);
   const { parsed, msg } = await callClaude(s, used, history.slice(-HISTORY_TURNS), q);
   const meta = {
@@ -348,7 +362,11 @@ export async function answer(s: AiSettings, question: string, history: Turn[], a
     output_tokens: msg?.usage?.output_tokens ?? null,
   };
   if (!parsed || !parsed.reply?.trim()) {
-    return { ...result, ...meta, passages: used, confidence, handoff_reason: msg?.stop_reason === "refusal" ? "sensitive" : "error" };
+    const refused = msg?.stop_reason === "refusal";
+    return {
+      ...result, ...meta, passages: used, confidence, handoff_reason: refused ? "sensitive" : "error",
+      handoff_note: refused ? "The AI model declined to answer this question." : "Lexi's answer failed (technical error), so the team takes it.",
+    };
   }
   const cited = (parsed.sources ?? []).map((n) => used[n - 1]).filter(Boolean);
   const kept = cited.length ? cited : used;
@@ -360,6 +378,7 @@ export async function answer(s: AiSettings, question: string, history: Turn[], a
   return {
     ...result, ...meta, passages: kept, confidence,
     handoff_reason: handoff,
+    handoff_note: (parsed.handoff_note || "").trim().slice(0, 300) || null,
     reply: handoff === "quote" ? parsed.reply.trim() : null,
   };
 }
