@@ -84,9 +84,9 @@ export default function ChatPanel({ open, onClose, chat }: Props) {
   const lexiAgent: Agent | null = lexi ? { name: lexi.name, avatar: lexi.avatar } : null
   const showOffline = !c && !chat.team.online && !lexi?.available
   const visitorSent = chat.messages.some((m) => m.sender_type === 'visitor' && !m.pending)
-  // Name, email and phone are required after the first message (no skip):
+  // Name and email are required after the first message (no skip):
   // the composer stays locked until they're given.
-  const missingDetails = !chat.visitor.name || !chat.visitor.email || !chat.visitor.phone
+  const missingDetails = !chat.visitor.name || !chat.visitor.email
   // In a Lexi chat, Lexi asks for these as chat questions instead of the form.
   const askIdentify = !!c && !closed && visitorSent && missingDetails && !c.ai_active
 
@@ -263,7 +263,7 @@ export default function ChatPanel({ open, onClose, chat }: Props) {
 
           {!closed && askIdentify && (
             <p className="border-t border-cethos-border bg-white px-4 py-3 text-center text-[13px] text-cethos-gray">
-              {copy('details_needed')}
+              {copy('details_needed_v2')}
             </p>
           )}
 
@@ -430,7 +430,7 @@ function IdentifyCard({ chat }: { chat: Webchat }) {
     chat.setError(null)
     if (name.trim().length < 2) return chat.setError('error_invalid_name')
     if (!EMAIL_RE.test(email.trim())) return chat.setError('error_invalid_email')
-    if (!phoneOk(phone)) return chat.setError('error_invalid_phone')
+    if (phone.trim() && !phoneOk(phone)) return chat.setError('error_invalid_phone')
     setBusy(true)
     await chat.identify({ name: name.trim(), email: email.trim(), phone: phone.trim() })
     setBusy(false)
@@ -439,10 +439,10 @@ function IdentifyCard({ chat }: { chat: Webchat }) {
   return (
     <form onSubmit={save} className="space-y-2 rounded-xl border border-teal-200 bg-white p-3.5 shadow-sm">
       <p className="text-[14px] font-semibold text-cethos-navy">{copy('identify_title')}</p>
-      <p className="text-[12.5px] leading-snug text-cethos-gray">{copy('identify_body')}</p>
+      <p className="text-[12.5px] leading-snug text-cethos-gray">{copy('identify_body_v2')}</p>
       <input className={inputCls} placeholder={copy('field_name')} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={120} required />
       <input className={inputCls} placeholder={copy('field_email')} type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" maxLength={200} required />
-      <input className={inputCls} placeholder={copy('field_phone')} type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" maxLength={25} required />
+      <input className={inputCls} placeholder={copy('field_phone_optional')} type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" maxLength={25} />
       {chat.error && (
         <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-[13px] text-red-700">
           {copy(chat.error)}

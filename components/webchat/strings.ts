@@ -27,13 +27,14 @@ export type WebchatKey =
   | 'mute'
   | 'unmute'
   | 'identify_title'
-  | 'identify_body'
+  | 'identify_body_v2'
   | 'field_name'
   | 'field_email'
   | 'field_phone'
+  | 'field_phone_optional'
   | 'field_message'
   | 'identify_save'
-  | 'details_needed'
+  | 'details_needed_v2'
   | 'identify_saved'
   | 'offline_title'
   | 'offline_body'
@@ -62,7 +63,7 @@ export type WebchatKey =
   | 'error_file_too_large'
   | 'error_file_type'
   | 'error_too_many'
-  | 'error_details_required'
+  | 'error_details_required_v2'
   | 'ai_label'
   | 'ai_status'
   | 'ai_status_away'
@@ -88,13 +89,14 @@ export const WEBCHAT_DEFAULTS: Record<'en' | 'fr', Record<WebchatKey, string>> =
     mute: 'Mute sounds',
     unmute: 'Turn sounds on',
     identify_title: 'How can we reach you?',
-    identify_body: 'Please share your name, email and phone so our team can follow up — we’ll reply here, and by email if you step away.',
+    identify_body_v2: 'Please share your name and email so our team can follow up — we’ll reply here, and by email if you step away.',
     field_name: 'Name',
     field_email: 'Email',
     field_phone: 'Phone',
+    field_phone_optional: 'Phone (optional)',
     field_message: 'Message',
     identify_save: 'Save',
-    details_needed: 'Add your name, email and phone above to keep chatting.',
+    details_needed_v2: 'Add your name and email above to keep chatting.',
     identify_saved: 'Thanks! We’ll reply here, and by email if you step away.',
     offline_title: 'Leave us a message',
     offline_body: 'No one is online right now. Leave a message and we’ll reply by email, usually within one business day.',
@@ -123,7 +125,7 @@ export const WEBCHAT_DEFAULTS: Record<'en' | 'fr', Record<WebchatKey, string>> =
     error_file_too_large: 'That file is over 10 MB.',
     error_file_type: 'That file type isn’t supported. Try PDF, JPG, PNG, Word or Excel.',
     error_too_many: 'Too many messages — please try again later.',
-    error_details_required: 'Please add your name, email and phone to continue the chat.',
+    error_details_required_v2: 'Please add your name and email to continue the chat.',
     ai_label: 'AI assistant',
     ai_status: 'AI assistant · answers right away',
     ai_status_away: 'AI assistant · our team is away, I can help now',
@@ -148,13 +150,14 @@ export const WEBCHAT_DEFAULTS: Record<'en' | 'fr', Record<WebchatKey, string>> =
     mute: 'Couper le son',
     unmute: 'Activer le son',
     identify_title: 'Comment vous joindre ?',
-    identify_body: 'Indiquez votre nom, votre courriel et votre téléphone pour que notre équipe puisse faire le suivi — nous répondrons ici, et par courriel si vous partez.',
+    identify_body_v2: 'Indiquez votre nom et votre courriel pour que notre équipe puisse faire le suivi — nous répondrons ici, et par courriel si vous partez.',
     field_name: 'Nom',
     field_email: 'Courriel',
     field_phone: 'Téléphone',
+    field_phone_optional: 'Téléphone (facultatif)',
     field_message: 'Message',
     identify_save: 'Enregistrer',
-    details_needed: 'Ajoutez votre nom, votre courriel et votre téléphone ci-dessus pour continuer.',
+    details_needed_v2: 'Ajoutez votre nom et votre courriel ci-dessus pour continuer.',
     identify_saved: 'Merci ! Nous répondrons ici, et par courriel si vous partez.',
     offline_title: 'Laissez-nous un message',
     offline_body: 'Personne n’est en ligne pour le moment. Laissez un message et nous vous répondrons par courriel, habituellement en un jour ouvrable.',
@@ -183,7 +186,7 @@ export const WEBCHAT_DEFAULTS: Record<'en' | 'fr', Record<WebchatKey, string>> =
     error_file_too_large: 'Ce fichier dépasse 10 Mo.',
     error_file_type: 'Ce type de fichier n’est pas pris en charge. Essayez PDF, JPG, PNG, Word ou Excel.',
     error_too_many: 'Trop de messages — veuillez réessayer plus tard.',
-    error_details_required: 'Veuillez indiquer votre nom, votre courriel et votre téléphone pour continuer.',
+    error_details_required_v2: 'Veuillez indiquer votre nom et votre courriel pour continuer.',
     ai_label: 'Assistante IA',
     ai_status: 'Assistante IA · réponse immédiate',
     ai_status_away: 'Assistante IA · notre équipe est absente, je peux vous aider',
@@ -205,7 +208,7 @@ export function errorKey(code: string | undefined): WebchatKey {
     case 'too_many':
       return 'error_too_many'
     case 'details_required':
-      return 'error_details_required'
+      return 'error_details_required_v2'
     case 'file_too_large':
       return 'error_file_too_large'
     case 'file_type_not_allowed':
