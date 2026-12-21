@@ -19,7 +19,7 @@
 //   offline    JSON, or form (contact page): token, name, email, phone, message,
 //              source "support", category, order, file(s) → { chat_id, ticket }
 //   history    { chat_id, since?, mark_read? } → { chat, messages }
-//   identify   { name, email, phone }      → { visitor }   (all required)
+//   identify   { name, email, phone? }     → { visitor }
 //   end        { chat_id }                 → { ok }
 //   rate       { chat_id, rating, comment? } → { ok }
 //   transcript { chat_id, email? }         → { ok }
@@ -33,12 +33,14 @@
 // staff reply. A handoff turns ai_active off, pushes agents and, when nobody is
 // online, emails the team.
 //
-// Details in Lexi chats (v1.2, migration 022): while Lexi has the chat, the
-// details form is skipped. After Lexi's first answer it asks for the name,
-// then email, then phone, one question at a time (webchat_chats.ai_collecting
-// holds the field it is waiting for). A reply that isn't that field is
-// answered normally and the question is asked again. Once Lexi hands off, the
-// usual form rule applies to anything still missing.
+// Details in Lexi chats (v1.3, migrations 022 + 029): while Lexi has the chat,
+// the details form is skipped. Lexi answers first, then asks for the name,
+// email and phone, one question at a time (webchat_chats.ai_collecting holds
+// the field it is waiting for). A new question is always answered before any
+// detail is asked for again, and each detail is asked for a limited number of
+// times (MAX_ASKS, counted in ai_details_asked), so visitors can skip them.
+// Once Lexi hands off to someone online, the form rule applies to a missing
+// name or email; the phone is optional.
 //
 // Staff replies reach the bubble via Broadcast on `webchat:<topic>` (trigger
 // webchat_v2_on_message). Typing indicators are client-to-client Broadcasts
@@ -303,11 +305,12 @@ function validPhone(p: string): boolean {
 }
 
 /**
- * Name, email and phone are required after the visitor's first message: the
- * first question goes through, anything more needs the details (2026-11-25).
+ * Name and email are required after the visitor's first message: the first
+ * question goes through, anything more needs the details (2026-11-25). The
+ * phone is optional (Raminder 2026-12-21).
  */
 async function requireDetailsAfterFirst(v: Visitor): Promise<void> {
-  if (v.name && v.email && v.phone) return;
+  if (v.name && v.email) return;
   const { data: chats } = await admin().from("webchat_chats").select("id").eq("visitor_id", v.id)
     .neq("status", "closed");
   const ids = (chats ?? []).map((c) => c.id);
@@ -562,7 +565,7 @@ async function watchClaim(v: Visitor, chatId: string, reason: HandoffReason, que
     await confirmTicket(cv.email, cv.name || "", ticket.number, question, fr).catch((e) => console.error("confirmTicket", e));
   }
   // unclaimedText already asks for the email; the reply is read as the email.
-  if (!cv.email) await setCollecting(chatId, "email");
+  if (!cv.email) await setAsked(chatId, "email");
 }
 
 /** Lexi steps back: handoff message, chat leaves Lexi, agents are told. */
@@ -609,10 +612,8 @@ async function handOff(s: AiSettings, v: Visitor, chatId: string, visitorMessage
     const { data: cur } = await admin().from("webchat_visitors").select(VISITOR_COLUMNS).eq("id", v.id).maybeSingle();
     const pending = before?.ai_collecting as DetailField | null;
     const cv = (cur ?? v) as Visitor;
-    // Already asked for this detail: don't ask again on every handoff.
-    if (pending && !cv[pending]) {
-      if (!ticket || ticket.created) await insertAi(chatId, askText(pending, cv, fr));
-    } else await askNext(cv, chatId, fr).catch((e) => console.error("lexi ask", e));
+    // Still waiting for a detail: don't ask again on every handoff.
+    if (!pending || cv[pending] || !ticket || ticket.created) await askNext(cv, chatId, fr).catch((e) => console.error("lexi ask", e));
   }
   return { id, text };
 }
@@ -646,12 +647,13 @@ async function stillCurrent(chatId: string, visitorMessageId: string): Promise<b
 
 type DetailField = "name" | "email" | "phone";
 
-function missingField(v: Visitor): DetailField | null {
-  // Raminder 2026-12-14: name, then phone, then email, before any answer.
-  if (!v.name) return "name";
-  if (!v.phone) return "phone";
-  if (!v.email) return "email";
-  return null;
+/** How often Lexi may ask for each detail in one chat. The phone is optional. */
+const MAX_ASKS: Record<DetailField, number> = { name: 2, email: 2, phone: 1 };
+
+/** The next detail to ask for: name, then email, then phone, skipping any asked often enough. */
+function nextField(v: Visitor, asked: string[]): DetailField | null {
+  return (["name", "email", "phone"] as DetailField[])
+    .find((f) => !v[f] && asked.filter((a) => a === f).length < MAX_ASKS[f]) ?? null;
 }
 
 function firstName(v: Visitor): string {
@@ -661,21 +663,21 @@ function firstName(v: Visitor): string {
 function askText(field: DetailField, v: Visitor, fr: boolean, retry = false): string {
   const n = firstName(v);
   if (fr) {
-    if (field === "name") return retry ? "Désolée, je n'ai pas bien saisi votre nom. Comment puis-je vous appeler ?" : "Avec qui ai-je le plaisir de clavarder ?";
+    if (field === "name") return retry ? "Désolée, je n'ai pas bien saisi votre nom. Comment puis-je vous appeler ?" : "Au fait, avec qui ai-je le plaisir de clavarder ?";
     if (field === "phone") {
-      return retry ? "Je n'ai pas bien saisi le numéro. Pouvez-vous l'écrire avec au moins 7 chiffres ?"
-        : `Enchantée${n ? `, ${n}` : ""} ! À quel numéro pouvons-nous vous joindre, au cas où la conversation serait coupée ?`;
+      return retry ? "Je n'ai pas bien saisi le numéro. Pouvez-vous l'écrire avec au moins 7 chiffres, ou répondre « passer » ?"
+        : "Souhaitez-vous laisser un numéro de téléphone, au cas où nous devrions vous appeler ? C'est facultatif : répondez « passer » si vous préférez.";
     }
     return retry ? "Cette adresse courriel ne semble pas tout à fait juste. Pouvez-vous la vérifier ?"
-      : "Merci ! Et votre adresse courriel ? Notre équipe pourra ainsi vous envoyer le suivi.";
+      : `${n ? `Enchantée, ${n} ! ` : ""}À quelle adresse courriel notre équipe peut-elle vous écrire pour le suivi ?`;
   }
-  if (field === "name") return retry ? "Sorry, I didn't catch your name. What should I call you?" : "Who am I chatting with today?";
+  if (field === "name") return retry ? "Sorry, I didn't catch your name. What should I call you?" : "By the way, who am I chatting with today?";
   if (field === "phone") {
-    return retry ? "I didn't quite get that number. Could you type it with at least 7 digits?"
-      : `Nice to meet you${n ? `, ${n}` : ""}! What's the best number to reach you, in case we get cut off?`;
+    return retry ? "I didn't quite get that number. Could you type it with at least 7 digits, or reply \"skip\"?"
+      : "Would you like to leave a phone number, in case we need to call? It's optional, so just reply \"skip\" if you'd rather not.";
   }
   return retry ? "That email doesn't look quite right. Could you check it?"
-    : "Thanks! And your email address? That way our team can send you a copy and follow up.";
+    : `${n ? `Nice to meet you, ${n}! ` : ""}What's the best email for our team to follow up with you?`;
 }
 
 function doneText(v: Visitor, fr: boolean): string {
@@ -686,6 +688,17 @@ function doneText(v: Visitor, fr: boolean): string {
 const NAME_PREFIX_RX = /^(my name is|my name's|name is|i am|i'm|im|it's|its|this is|je m'appelle|je suis|c'est|mon nom est)\s+/i;
 
 const NOT_A_NAME_RX = /^(no|nope|nah|non|yes|yeah|yep|oui|ok|okay|sure|skip|later|pass|why|thanks|thank you|merci|hi|hello|hey|bonjour|rather not|i'd rather not|prefer not)\b/i;
+
+/** "Skip", "no thanks", "aucun", "I don't have one": the visitor won't give this detail. */
+const DECLINE_RX = /^(no|nope|nah|non|none|n\/?a|skip|pass|passer|later|plus tard|aucun(e)?|pas de|rather not|i'?d rather not|prefer not|i prefer not|i don'?t (have|want)|don'?t (have|want)|je n'ai pas|je pr[ée]f[èe]re)(?![a-zà-ÿ])/i;
+
+/** "No, I need a translation" is about the request, not a refusal. */
+const ABOUT_REQUEST_RX = /\b(i need|j'ai besoin|translat\w*|traduc\w*|tradui\w*|certif\w*|notar\w*|apostille|quote|price|cost|ircc|document|how|what|when|where|why)\b/i;
+
+function declines(text: string): boolean {
+  const t = text.trim().replace(/[’`]/g, "'");
+  return DECLINE_RX.test(t) && !ABOUT_REQUEST_RX.test(t) && !/\?/.test(t) && t.split(/\s+/).length <= 8;
+}
 
 /** Pull the asked-for field out of the visitor's reply, or null if it isn't there. */
 function parseField(field: DetailField, text: string): string | null {
@@ -764,20 +777,34 @@ async function setCollecting(chatId: string, field: DetailField | null) {
   await admin().from("webchat_chats").update({ ai_collecting: field }).eq("id", chatId);
 }
 
-/** After an answer: ask for the next missing detail, if any. */
-async function askNext(v: Visitor, chatId: string, fr: boolean) {
-  const field = missingField(v);
-  if (!field) return;
-  await insertAi(chatId, askText(field, v, fr));
-  await setCollecting(chatId, field);
+async function askedSoFar(chatId: string): Promise<string[]> {
+  const { data } = await admin().from("webchat_chats").select("ai_details_asked").eq("id", chatId).maybeSingle();
+  return (data?.ai_details_asked ?? []) as string[];
+}
+
+/** Lexi just asked for this detail: wait for it, and count the ask. */
+async function setAsked(chatId: string, field: DetailField) {
+  const asked = await askedSoFar(chatId);
+  await admin().from("webchat_chats").update({ ai_collecting: field, ai_details_asked: [...asked, field] }).eq("id", chatId);
+}
+
+/** Ask for the next missing detail, if any. Returns whether Lexi asked. */
+async function askNext(v: Visitor, chatId: string, fr: boolean, prefix = ""): Promise<boolean> {
+  const field = nextField(v, await askedSoFar(chatId));
+  if (!field) {
+    await setCollecting(chatId, null);
+    return false;
+  }
+  await insertAi(chatId, prefix + askText(field, v, fr));
+  await setAsked(chatId, field);
+  return true;
 }
 
 /**
- * Lexi was waiting for a detail. Returns true when this message was that detail
- * (or a retry was asked), so no knowledge-base answer is needed.
+ * Lexi was waiting for a detail. Returns true when this message was that detail,
+ * a "no", or something unclear; false when it is a question to answer.
  */
-async function collectTurn(s: AiSettings, v: Visitor, chatId: string, visitorMessageId: string, field: DetailField, text: string,
-  fr: boolean): Promise<boolean> {
+async function collectTurn(v: Visitor, chatId: string, field: DetailField, text: string, fr: boolean): Promise<boolean> {
   // Take every missing detail the reply holds, not only the one asked for.
   const found = extractDetails(text);
   // A lone word answering the email or phone question is not a name.
@@ -790,52 +817,35 @@ async function collectTurn(s: AiSettings, v: Visitor, chatId: string, visitorMes
     if (val && !nv[f]) nv = await saveField(nv, f, val);
   }
   if (nv !== v) {
-    const next = missingField(nv);
-    if (next) {
-      await insertAi(chatId, askText(next, nv, fr));
-      await setCollecting(chatId, next);
-    } else {
-      await setCollecting(chatId, null);
-      await continueAfterDetails(s, nv, chatId, visitorMessageId, fr);
+    if (!(await askNext(nv, chatId, fr))) await insertAi(chatId, doneText(nv, fr));
+    return true;
+  }
+  if (declines(text)) {
+    // Never push: count this detail as asked often enough and move on.
+    const asked = await askedSoFar(chatId);
+    await admin().from("webchat_chats")
+      .update({ ai_details_asked: [...asked, ...Array(MAX_ASKS[field]).fill(field)] }).eq("id", chatId);
+    if (!(await askNext(v, chatId, fr, fr ? "Pas de souci. " : "No problem. "))) {
+      await insertAi(chatId, fr ? "Pas de souci. Puis-je vous aider avec autre chose ?" : "No problem. Is there anything else I can help with?");
     }
     return true;
   }
   if (looksLikeQuestion(text)) {
-    // Details first (Raminder 2026-12-14): keep the question, answer it once we have them.
-    await addPending(chatId, text);
-    await insertAi(chatId, (fr ? "Je m'en occupe juste après. " : "I'll help with that right after. ") + askText(field, v, fr));
+    // Answer first (Raminder 2026-12-21); askNext may ask again afterwards.
+    await setCollecting(chatId, null);
+    return false;
+  }
+  // "Sure" or a mistyped email or phone: ask once more. Anything else goes to Lexi.
+  const asked = await askedSoFar(chatId);
+  const typo = field === "email" ? /@/.test(text) : field === "phone" ? /\d/.test(text) : false;
+  const willing = /^(yes|yeah|yep|ok(ay)?|sure|of course|oui|d'accord|bien s[ûu]r)[\s.!]*$/i.test(text.trim());
+  if ((typo || willing) && !asked.includes(`${field}_retry`)) {
+    await insertAi(chatId, askText(field, v, fr, true));
+    await admin().from("webchat_chats").update({ ai_details_asked: [...asked, `${field}_retry`] }).eq("id", chatId);
     return true;
   }
-  await insertAi(chatId, askText(field, v, fr, true));
-  return true;
-}
-
-/** "Hi", "Hello, how are you?": a hello, not a question to keep for later. */
-const SMALL_TALK_ONLY_RX = /^(hi|hello|hey|hiya|good (morning|afternoon|evening)|bonjour|salut|allo)?[\s,!.]*(how are you( doing)?|how's it going|ça va|comment allez[- ]vous)?[\s?!.]*$/i;
-
-async function addPending(chatId: string, text: string) {
-  const { data } = await admin().from("webchat_chats").select("ai_pending_question").eq("id", chatId).maybeSingle();
-  const prev = (data?.ai_pending_question || "").trim();
-  const next = (prev ? `${prev}\n${text}` : text).slice(0, 2000);
-  await admin().from("webchat_chats").update({ ai_pending_question: next }).eq("id", chatId);
-}
-
-/**
- * All details given: thank the visitor and answer the question they came with
- * (kept in ai_pending_question while Lexi asked for the details).
- */
-async function continueAfterDetails(s: AiSettings, v: Visitor, chatId: string, visitorMessageId: string, fr: boolean) {
-  const n = firstName(v);
-  const { data } = await admin().from("webchat_chats").select("ai_pending_question").eq("id", chatId).maybeSingle();
-  const pending = (data?.ai_pending_question || "").trim();
-  await admin().from("webchat_chats").update({ ai_pending_question: null }).eq("id", chatId);
-  if (!pending) {
-    await insertAi(chatId, fr ? `Merci${n ? `, ${n}` : ""} ! Comment puis-je vous aider aujourd'hui ?`
-      : `Thanks${n ? `, ${n}` : ""}! How can I help you today?`);
-    return;
-  }
-  await insertAi(chatId, fr ? `Merci${n ? `, ${n}` : ""} ! Revenons à votre question.` : `Thanks${n ? `, ${n}` : ""}! Now, about your question.`);
-  await answerTurn(s, v, chatId, visitorMessageId, pending, Date.now(), true);
+  await setCollecting(chatId, null);
+  return false;
 }
 
 async function lexiTurn(v: Visitor, chatId: string, visitorMessageId: string, question: string) {
@@ -849,56 +859,39 @@ async function lexiTurn(v: Visitor, chatId: string, visitorMessageId: string, qu
   }
   await lexiTyping(v.topic, s.name, true);
   const fr0 = (v.locale || "").startsWith("fr");
-  const { data: cc } = await admin().from("webchat_chats").select("ai_collecting").eq("id", chatId).maybeSingle();
-  const collecting = (cc?.ai_collecting ?? null) as DetailField | null;
+  const { data: cc } = await admin().from("webchat_chats").select("ai_collecting, ai_pending_question")
+    .eq("id", chatId).maybeSingle();
+  let collecting = (cc?.ai_collecting ?? null) as DetailField | null;
+  if (cc?.ai_pending_question) {
+    // A chat from before v1.3, where the question waited for the details: answer it now.
+    question = `${cc.ai_pending_question}\n${question}`;
+    collecting = null;
+    await admin().from("webchat_chats").update({ ai_pending_question: null, ai_collecting: null }).eq("id", chatId);
+  }
   if (collecting && !v[collecting]) {
     try {
-      if (await collectTurn(s, v, chatId, visitorMessageId, collecting, question, fr0)) return;
+      if (await collectTurn(v, chatId, collecting, question, fr0)) return;
     } catch (e) {
       console.error("lexi collect", e);
     } finally {
       await lexiTyping(v.topic, s.name, false);
     }
-    await lexiTyping(v.topic, s.name, true);
   }
-  // Details first, then answers (Raminder 2026-12-14): a visitor without name,
-  // phone and email is asked for them before Lexi answers; the question waits.
-  if (!(collecting && !v[collecting]) && missingField(v)) {
-    try {
-      const found = extractDetails(question);
-      if (found.name && looksLikeQuestion(found.name)) delete found.name;
-      let nv = v;
-      for (const f of ["name", "phone", "email"] as DetailField[]) {
-        const val = found[f];
-        if (val && !nv[f]) nv = await saveField(nv, f, val);
-      }
-      const next = missingField(nv);
-      if (next) {
-        const greetingOnly = !looksLikeQuestion(question) ||
-          (SMALL_TALK_ONLY_RX.test(question.trim()) && question.trim().split(/\s+/).length <= 6);
-        if (!greetingOnly) await addPending(chatId, question);
-        const intro = greetingOnly
-          ? (fr0 ? `Bonjour ! Je suis ${s.name}, l'assistante IA de Cethos. ` : `Hi! I'm ${s.name}, Cethos's AI assistant. `)
-          : (fr0 ? "Avec plaisir ! " : "Happy to help with that! ");
-        const ask = next === "name"
-          ? (fr0 ? "D'abord, avec qui ai-je le plaisir de clavarder ?" : "First, who am I chatting with today?")
-          : askText(next, nv, fr0);
-        await insertAi(chatId, intro + ask);
-        await setCollecting(chatId, next);
-        return;
-      }
-      v = nv; // everything was in the first message: answer it now
-    } finally {
-      await lexiTyping(v.topic, s.name, false);
-    }
-    await lexiTyping(v.topic, s.name, true);
+  // Answer first (Raminder 2026-12-21). Details given along with the question
+  // are kept; answerTurn asks for the rest after the answer. A bare first name
+  // can't be told from any other short message, so names need an email or phone.
+  const found = extractDetails(question);
+  if (!found.email && !found.phone || (found.name && looksLikeQuestion(found.name))) delete found.name;
+  for (const f of ["name", "email", "phone"] as DetailField[]) {
+    const val = found[f];
+    if (val && !v[f]) v = await saveField(v, f, val);
   }
   await answerTurn(s, v, chatId, visitorMessageId, question, startedAt);
 }
 
 /** Answer one question from the knowledge base, or hand off. */
 async function answerTurn(s: AiSettings, v: Visitor, chatId: string, visitorMessageId: string, question: string,
-  startedAt: number, afterThanks = false) {
+  startedAt: number) {
   await lexiTyping(v.topic, s.name, true);
   let r: LexiResult;
   try {
@@ -915,10 +908,6 @@ async function answerTurn(s: AiSettings, v: Visitor, chatId: string, visitorMess
   }
   try {
     // The visitor wrote again, or an agent joined, while Lexi was thinking.
-    // We just said "Thanks, Sam!": don't let the answer say it again.
-    if (afterThanks && r.reply) {
-      r.reply = r.reply.replace(/^(thanks|thank you|merci)\b[^.!?]*[.!?]\s*/i, "").trim() || r.reply;
-    }
     if (!(await stillCurrent(chatId, visitorMessageId))) return;
 
     const fr = (v.locale || "").startsWith("fr");
@@ -1126,10 +1115,10 @@ async function actionIdentify(body: Record<string, unknown>) {
   const name = clean(body.name, 120);
   const email = clean(body.email, 200).toLowerCase();
   const phone = clean(body.phone, 40);
-  // All three are required (name, email, phone).
+  // Name and email are required; the phone is optional but must be valid if given.
   if (name.length < 2) throw new HttpError(400, "invalid_name");
   if (!EMAIL_RE.test(email)) throw new HttpError(400, "invalid_email");
-  if (!validPhone(phone)) throw new HttpError(400, "invalid_phone");
+  if (phone && !validPhone(phone)) throw new HttpError(400, "invalid_phone");
 
   const patch: Record<string, unknown> = {};
   if (name) patch.name = name;
